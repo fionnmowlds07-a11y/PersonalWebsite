@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyRight Ireland</title>
+<link rel="icon" href="media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=Permanent+Marker&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE plain, direct, casually Irish: the site's own "Right. Let's get the hours in."
+   IDEA the real app acted out: a student logs an hour, drills a topic, gets an answer marked, sees the pattern
+   PICTURE the logged-in screens rebuilt in HTML from the app's own CSS and wording, numbers that move
+   COLOUR StudyRight's light theme: page #f0f2f5, white cards, green #2e7d32 → #4caf50; navy band #0a1628 for the build slides
+   TYPE Permanent Marker for headings (as on studyrightireland.com) + Lexend
+   LAYOUT 1920x1080 stage scaled to the window; arrow keys step through builds then slides */
+:root{--p:#2e7d32;--pl:#4caf50;--pd:#1b5e20;--prgb:46,125,50;--bg:#f0f2f5;--card:#fff;--bd:#e2e8f0;--tx:#1e293b;--t2:#54607a;--t3:#66748f;--band:#0a1628;--band2:#16273b;--hi:#fde68a;--warn:#f59e0b;--ok:#10b981;--info:#3b82f6;--bad:#ef4444;--fire:234,88,12}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050b14;overflow:hidden}
+body{font:28px/1.4 Lexend,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;padding:64px 96px 70px;background:radial-gradient(60% 600px at 6% 0%,#2e7d3212,transparent 70%),radial-gradient(50% 500px at 100% 100%,#3b82f60c,transparent 70%),var(--bg);opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s;transform:translateX(60px);display:flex;flex-direction:column;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.slide.past{transform:translateX(-60px)}
+.slide.dark{background:radial-gradient(70% 640px at 85% 0%,#2e7d3238,transparent 70%),var(--band);color:#f0f4ff}
+.slide.green{background:radial-gradient(80% 700px at 15% 110%,#4caf5055,transparent 70%),linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff}
+h1,h2{font-family:"Permanent Marker",cursive;font-weight:400;letter-spacing:.005em;line-height:1.05}
+h2{font-size:62px;margin-bottom:30px}
+h2 em{font-style:normal;color:var(--p)}
+.dark h2 em{color:var(--pl)}
+.lead{font-size:32px;color:var(--t2);max-width:1250px;line-height:1.45}
+.lead b{color:var(--tx)}
+.dark .lead{color:#b8c4d6}.dark .lead b{color:#fff}
+[data-at]{opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
+[data-at].on{opacity:1;transform:none}
+.bump{animation:bump .55s}
+@keyframes bump{35%{transform:scale(1.18)}}
+.row{display:flex;gap:40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.side{width:470px;flex:none}
+.note{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:22px 26px;font-size:24px;line-height:1.42;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.note b{color:var(--p)}
+.note.g{background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;border:0}
+.note.g b{color:#fff}
+.note.amber{background:#fffbeb;border-color:#f59e0b66}
+.note.amber b{color:#92400e}
+.note .k{font:800 15px Lexend;text-transform:uppercase;letter-spacing:.12em;color:var(--t3);margin-bottom:8px}
+.note.g .k{color:#ffffffc0}
+.foot{position:absolute;left:96px;right:96px;bottom:22px;font-size:17px;color:var(--t3)}
+.dark .foot,.green .foot{color:#ffffff88}
+.i{width:1em;height:1em;flex:none;vertical-align:-.12em}
+/* tap ring, as in the other decks */
+.tap{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#2e7d3240;border:3px solid var(--p);pointer-events:none;opacity:0}
+.tap.on{animation:tap 1.1s .15s both}
+@keyframes tap{0%{transform:scale(.3);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(1.7);opacity:0}}
+/* browser frame */
+.browser{background:var(--bg);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.16),0 0 0 1px #0f172a14;display:flex;flex-direction:column;min-width:0;position:relative}
+.urlbar{display:flex;align-items:center;gap:9px;padding:12px 20px;background:#e4e8ee;flex:none}
+.urlbar i{width:13px;height:13px;border-radius:50%;background:#c4cbd6}
+.urlbar span{margin-left:12px;background:#fff;border-radius:9px;padding:4px 16px;font-size:16px;color:var(--t2)}
+/* app header (home.css nav) */
+.apphd{display:flex;align-items:center;gap:18px;padding:11px 22px;background:#fff;border-bottom:1px solid var(--bd);flex:none}
+.lg{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:-.02em}
+.lgm{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(var(--prgb),.38);font-size:20px}
+.nav{display:flex;gap:2px;padding:4px;margin:0 auto;background:var(--bg);border:1px solid var(--bd);border-radius:999px}
+.nav span{font-weight:700;font-size:15px;color:var(--t2);padding:7px 14px;border-radius:999px;white-space:nowrap}
+.nav span.on{color:#fff;background:linear-gradient(135deg,var(--p),var(--pl));box-shadow:0 3px 12px rgba(var(--prgb),.35)}
+.av{width:36px;height:36px;border-radius:50%;background:#e0e7ff;color:#4f46e5;display:grid;place-items:center;font-weight:800;font-size:16px}
+.appb{flex:1;min-height:0;padding:20px 24px;position:relative;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid #fff;border-radius:22px;box-shadow:0 4px 16px rgba(0,0,0,.07);padding:18px 22px;position:relative}
+.lbl{font-size:13px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.lbl .i{color:var(--p)}
+.btnp{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;border-radius:50px;font-weight:800;font-size:18px;padding:13px 30px;box-shadow:0 6px 20px rgba(var(--prgb),.3);text-transform:uppercase;letter-spacing:.04em;position:relative;white-space:nowrap}
+.btng{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-size:15px;font-weight:700;border:1px solid var(--bd);background:var(--bg);color:var(--tx);position:relative;white-space:nowrap;transition:all .35s}
+.btng.pr{background:var(--p);border-color:var(--p);color:#fff}
+.btng.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.btng.sel{background:#2e7d3214;border-color:#2e7d3260;color:var(--p)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:6px 13px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);color:var(--t2);white-space:nowrap}
+.chip.src{color:var(--p);border-color:#2e7d3240;background:#2e7d3612}
+.gone{opacity:0!important;pointer-events:none;transform:scale(.985)}
+.scr{transition:opacity .45s,transform .45s}
+.layer{position:absolute;inset:20px 24px}
+/* ---------- 1 title ---------- */
+.brand{display:flex;align-items:center;gap:22px;font:900 50px Lexend;letter-spacing:-.03em}
+.brand img{width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 14px 40px -8px #4caf5090}
+.hero{font-size:118px;line-height:1.02;color:#fff;max-width:1000px}
+.hero em{font-style:normal;color:var(--pl)}
+.tchips{display:flex;flex-wrap:wrap;gap:14px;max-width:1000px}
+.tchip{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff26;font-size:23px;font-weight:600;color:#e6edf7}
+.tchip i{font-style:normal;color:var(--pl)}
+.live{width:12px;height:12px;border-radius:50%;background:var(--pl);box-shadow:0 0 0 0 #4caf50aa;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px #4caf5000}100%{box-shadow:0 0 0 0 #4caf5000}}
+.stack{position:absolute;right:96px;top:150px;width:640px;height:760px}
+.stack .card{position:absolute;color:var(--tx)}
+/* ---------- 2 problem ---------- */
+.script{width:640px;flex:none;background:#fffef8;border-radius:10px;box-shadow:0 20px 50px rgba(15,23,42,.18);padding:40px 46px 40px 96px;position:relative;font:500 31px/1.6 Caveat,cursive;color:#1e3a8a;background-image:repeating-linear-gradient(180deg,transparent 0 49px,#bfdbfe 49px 50px);background-position:0 30px;transform:rotate(-1.6deg)}
+.script::before{content:"";position:absolute;left:70px;top:0;bottom:0;width:2px;background:#fca5a5}
+.script .grade{position:absolute;right:34px;top:22px;font:700 76px/1 Caveat;color:#dc2626;transform:rotate(-8deg)}
+.script .q{position:absolute;right:36px;bottom:30px;font:700 34px/1.1 Caveat;color:#dc2626;transform:rotate(-4deg);text-align:right}
+.pcard{display:grid;grid-template-columns:64px 1fr;gap:6px 18px;align-items:start}
+.pcard .ic{grid-row:1/3;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:#2e7d3214;color:var(--p)}
+.pcard h3{font:800 28px Lexend;letter-spacing:-.01em}
+.pcard p{font-size:22px;color:var(--t2);line-height:1.45}
+/* ---------- 3 timer ---------- */
+.toprow{display:grid;grid-template-columns:1.05fr 1.5fr 130px;gap:12px}
+#timer .appb{padding:16px 20px;gap:12px}
+#timer .card{padding:14px 18px}
+.date b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em}
+.date small{font-size:16px;color:var(--t2)}
+.agenda{list-style:none;margin-top:6px;font-size:16px;display:grid;gap:4px}
+.agenda li{display:flex;gap:9px;align-items:center}
+.agenda li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pl)}
+.streak{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;background:linear-gradient(135deg,rgba(var(--fire),.10),rgba(var(--fire),.04));border:1.5px solid rgba(var(--fire),.22)}
+.streak b{font-size:34px;font-weight:900;line-height:1}
+.streak small{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#timer .qs .card{display:flex;align-items:center;gap:16px;padding:10px 18px}
+.qsi{width:46px;height:46px;border-radius:12px;background:#2e7d3218;color:var(--p);display:grid;place-items:center;font-size:22px;flex:none}
+.qsl{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.08em}
+.qsv{font-size:28px;font-weight:900;line-height:1.1}
+.qss{font-size:14px;color:var(--t3)}
+.three{display:grid;grid-template-columns:350px 1fr;gap:12px;flex:1;min-height:0}
+.subl{display:grid;gap:7px;margin-top:10px}
+.sb{display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:12px;border:1px solid var(--bd);font-size:17px;font-weight:700;position:relative;transition:all .35s}
+.sb i{width:12px;height:12px;border-radius:50%;flex:none}
+.sb.on{background:#2e7d3214;border-color:#2e7d3266;box-shadow:0 0 0 3px #2e7d3214}
+.bub{display:inline-flex;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);font-size:14px;font-weight:700;color:var(--t2);margin:0 6px 7px 0;position:relative;transition:all .35s}
+.bub.on{background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;border-color:transparent}
+.tcard{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.modes{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--bd)}
+.mode{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 6px;border-radius:14px;font-size:15px;font-weight:700;color:var(--t2);position:relative;transition:all .35s}
+.mode .i{font-size:20px}
+.mode.on{color:#fff;background:linear-gradient(135deg,var(--p),var(--pl));box-shadow:0 3px 10px rgba(var(--prgb),.32)}
+.mode small{font-size:11px;color:var(--t3)}
+.tbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tdisp{font-size:128px;font-weight:900;letter-spacing:-7px;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(160deg,var(--tx) 30%,var(--t2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tstat{font-size:15px;font-weight:800;color:var(--t3);letter-spacing:.3em;text-transform:uppercase;margin:8px 0 20px}
+.tacts{display:flex;gap:12px}
+.btns{background:#fff;color:var(--bad);border:1.5px solid #ef444455;border-radius:50px;padding:12px 26px;font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.04em;display:inline-flex;gap:9px;align-items:center;position:relative}
+.tfoot{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--bd);font-size:16px;font-weight:700;color:var(--t2)}
+.tfoot i{width:10px;height:10px;border-radius:50%;background:var(--bd);transition:background .3s}
+.tfoot i.on{background:var(--p);box-shadow:0 0 0 4px #2e7d3222}
+.toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tx);color:#fff;border-radius:14px;padding:13px 22px;font-size:18px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 14px 30px #0003;white-space:nowrap;z-index:5}
+.toast .i{color:var(--pl)}
+/* ---------- 4 planner ---------- */
+.ph{display:flex;align-items:center;gap:14px}
+.ph h3{font-size:26px;font-weight:900;letter-spacing:-.02em;margin-right:auto}
+.pst{display:flex;flex-direction:column;align-items:center;padding:6px 18px;border-radius:14px;background:#fff;border:1px solid var(--bd);min-width:120px}
+.pst b{font-size:26px;font-weight:900;line-height:1.1}.pst small{font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.lifeb{font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;letter-spacing:.06em;position:relative}
+.grid{position:relative;display:grid;grid-template-columns:62px repeat(7,1fr);grid-template-rows:41px 1fr;flex:1;min-height:0;background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.06);overflow:hidden}
+.gh{height:41px;line-height:22px;font-size:14px;font-weight:800;text-align:center;padding:9px 0;color:var(--t2);border-bottom:1px solid var(--bd);border-left:1px solid var(--bd)}
+.gh.today{color:var(--p);background:#2e7d320d}
+.gt{font-size:12px;color:var(--t3);text-align:right;padding-right:8px}
+.gbody{position:absolute;left:62px;right:0;top:41px;bottom:0;background-image:repeating-linear-gradient(180deg,transparent 0 63px,#eef1f5 63px 64px),repeating-linear-gradient(90deg,#e8ecf1 0 1px,transparent 1px calc(100%/7))}
+.blk{position:absolute;border-radius:10px;padding:5px 9px;font-size:13.5px;font-weight:700;line-height:1.2;overflow:hidden;border-left:4px solid;transition:top .8s cubic-bezier(.4,1.3,.5,1),opacity .45s,transform .45s}
+.blk small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
+.blk.school{background:repeating-linear-gradient(135deg,#f1f5f9 0 8px,#e9eef4 8px 16px);color:var(--t3);border-color:#cbd5e1}
+.c-bio{background:#e8f5e9;color:#1b5e20;border-color:#2e7d32}.c-ma{background:#ccfbf1;color:#0f766e;border-color:#0d9488}.c-en{background:#e0e7ff;color:#4338ca;border-color:#4f46e5}.c-ga{background:#fce7f3;color:#9d174d;border-color:#be185d}.c-ch{background:#fef3c7;color:#92400e;border-color:#d97706}.c-sp{background:#dbeafe;color:#1e40af;border-color:#3b82f6}
+.cd{background:linear-gradient(160deg,#0a1628,#16273b);color:#fff;border:0}
+.cd .big{font-size:92px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.exl{display:grid;gap:8px;margin-top:6px}
+.exr{display:flex;align-items:center;gap:12px;font-size:19px;padding:8px 0;border-top:1px solid var(--bd)}
+.exr b{margin-left:auto;font-size:20px}
+.ty{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+/* ---------- 5 questions ---------- */
+.eqh{display:flex;align-items:flex-end;gap:16px}
+.eqh h3{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.eqh p{font-size:17px;color:var(--t2)}
+.chg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.chc{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;transition:all .35s}
+.chc b{display:block;font-size:17px;font-weight:800;line-height:1.3;min-height:44px}
+.chc small{font-size:14px;color:var(--t3);font-weight:600}
+.chc .n{position:absolute;right:16px;bottom:13px;font-size:13px;font-weight:800;color:var(--p);background:#2e7d3214;border-radius:99px;padding:3px 10px}
+.chc.on{border-color:#2e7d3280;box-shadow:0 10px 26px rgba(var(--prgb),.18);transform:translateY(-3px)}
+.qmeta{display:flex;align-items:center;gap:16px;padding:14px 20px}
+.qmi{width:52px;height:52px;border-radius:14px;background:#2e7d3218;color:var(--p);display:grid;place-items:center;font-size:26px;flex:none}
+.qmeta b{display:block;font-size:19px;font-weight:800}
+.qmeta small{font-size:14.5px;color:var(--t3)}
+.qtags{margin-left:auto;display:flex;gap:8px}
+.qwrap{display:grid;grid-template-columns:1fr 0fr;gap:0;flex:1;min-height:0;transition:grid-template-columns .6s,gap .6s}
+.qwrap.split{grid-template-columns:1fr 1fr;gap:14px}
+.paper{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.07);padding:24px 30px;font:400 21px/1.48 "Times New Roman",Georgia,serif;color:#111;overflow:hidden;min-width:0}
+.paper .qn{font-weight:700}
+.paper .pt{display:grid;grid-template-columns:38px 1fr;gap:3px 0;margin-top:9px}
+.paper .mk{float:right;font-style:italic;color:#444}
+.scheme{background:#f8fafc;border:1px solid var(--bd);border-radius:18px;padding:18px 22px;overflow:hidden;min-width:0;opacity:0;transition:opacity .5s .2s}
+.split .scheme{opacity:1}
+.scheme .lbl{margin-bottom:10px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:12px;font:400 19.5px/1.45 "Times New Roman",Georgia,serif;padding:8px 0;border-top:1px solid var(--bd)}
+.srow b{font-family:Lexend;font-size:15px;color:var(--p)}
+.qbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:2px}
+/* ---------- 6/7 corrector ---------- */
+.phone{width:470px;height:880px;border-radius:58px;background:#0f172a;padding:15px;box-shadow:0 30px 60px rgba(15,23,42,.28);flex:none}
+.pscr{height:100%;border-radius:44px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.pbar{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:600 16px Lexend;background:#fff;flex:none}
+.phd{display:flex;align-items:center;gap:10px;padding:8px 18px 12px;background:#fff;border-bottom:1px solid var(--bd);font-weight:900;font-size:19px;flex:none}
+.phd .lgm{width:30px;height:30px;font-size:16px;border-radius:9px}
+.phd span{margin-left:auto;font-size:14px;font-weight:700;color:var(--t2)}
+.pin{padding:12px 14px;display:flex;flex-direction:column;gap:9px;transition:transform .8s cubic-bezier(.5,0,.3,1)}
+.pin.down{transform:translateY(-300px)}
+.prail{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rs{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:12px;font-size:11px;font-weight:700;color:var(--t3);text-align:center;transition:all .35s}
+.rs b{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bd);display:grid;place-items:center;font-size:12px;background:#fff;transition:all .35s}
+.rs.act{background:#2e7d3214;color:var(--p)}.rs.act b{background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;border-color:transparent}
+.rs.done{color:var(--ok)}.rs.done b{background:#10b98124;border-color:#10b98170;color:var(--ok)}
+.pc{background:#fff;border-radius:18px;padding:11px 14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.pc h4{font-size:17px;font-weight:800;margin-bottom:7px;display:flex;justify-content:space-between}
+.pc h4 small{font-size:11px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.seg{display:flex;gap:6px}
+.seg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--bd);font-size:14px;font-weight:700;color:var(--t2);transition:all .35s;position:relative}
+.seg span.on{background:#2e7d3214;border-color:#2e7d3270;color:var(--p)}
+.fld{border:1.5px solid var(--bd);border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;color:var(--tx);min-height:40px}
+.pages{display:flex;gap:9px}
+.pg{width:118px;height:124px;border-radius:8px;background:#fffef8;background-image:repeating-linear-gradient(180deg,transparent 0 13px,#bfdbfe 13px 14px);box-shadow:0 4px 10px #0002;padding:6px 8px 6px 16px;font:500 12.5px/14px Caveat;color:#1e3a8a;overflow:hidden;position:relative}
+.pg[data-n]::after{content:attr(data-n);position:absolute;right:5px;bottom:4px;font:800 9px Lexend;color:#fff;background:#0f172a99;border-radius:5px;padding:1px 5px}
+.quota{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--t2)}
+.pip{width:26px;height:7px;border-radius:99px;background:linear-gradient(90deg,var(--p),var(--pl));transition:all .4s}
+.pip.spent{background:var(--bd)}
+.console{background:#0b1220;color:#cbd5e1;border-radius:22px;padding:24px 28px;box-shadow:0 20px 50px #0f172a40}
+.console .lbl{color:#94a3b8;margin-bottom:14px}
+.ps{display:flex;align-items:center;gap:16px;padding:11px 14px;border-radius:12px;font-size:21px;color:#64748b;transition:all .3s}
+.ps .i{font-size:22px}
+.ps.run{background:#2e7d3226;color:#fff}
+.ps.run .i{color:var(--pl);animation:spin 1s linear infinite}
+.ps.done{color:#cbd5e1}.ps.done .i{color:var(--ok)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pbarw{height:8px;border-radius:9px;background:#ffffff14;margin-top:16px;overflow:hidden}
+.pbarw span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--pl));transition:width .5s}
+.res{display:grid;grid-template-columns:330px 1fr;gap:16px;flex:1;min-height:0}
+.ringc{display:flex;flex-direction:column;align-items:center;gap:14px}
+.ring{position:relative;width:250px;height:250px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .v b{font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--ok)}
+.ring .v small{font-size:17px;color:var(--t3);font-weight:600}
+.arc{stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.4s cubic-bezier(.3,0,.2,1)}
+.gb{display:inline-flex;align-items:center;gap:10px;padding:9px 18px;border-radius:99px;background:#10b9811c;color:#047857;font-weight:800;font-size:20px}
+.gb span{font-size:15px;padding-left:10px;border-left:1px solid currentColor;opacity:.85}
+.trend{width:100%}
+.tb{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:10px}
+.tb i{flex:1;border-radius:6px 6px 2px 2px;background:#cbd5e1;height:0;transition:height .8s cubic-bezier(.3,1.3,.5,1)}
+.tb i.now{background:linear-gradient(180deg,var(--pl),var(--p))}
+.mb{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:13px 0;border-top:1px solid var(--bd);font-size:21px}
+.mb:first-of-type{border-top:0}
+.mb b{font-weight:700}.mb em{font-style:normal;font-weight:800;color:var(--p);white-space:nowrap}
+.mb small{grid-column:1/3;font-size:16.5px;color:var(--t2)}
+.mtr{grid-column:1/3;height:10px;border-radius:9px;background:#eef1f5;overflow:hidden}
+.mtr span{display:block;height:100%;width:0;border-radius:9px;background:var(--ok);transition:width .9s cubic-bezier(.3,1.2,.5,1)}
+.mtr span.w{background:var(--warn)}
+.fb{font-size:21px;line-height:1.62;color:var(--tx)}
+.fb mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;padding:0 2px}
+/* ---------- 8 stats ---------- */
+.kpis{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:14px}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:16px 20px}
+.kpi .qsv{font-size:36px}
+.kpi.goal{flex-direction:row;align-items:center;gap:16px}
+.mring{width:92px;height:92px;flex:none;position:relative}
+.mring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900}
+.srow2{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;flex:1;min-height:0}
+.sbar{display:grid;grid-template-columns:150px 1fr 86px;gap:12px;align-items:center;font-size:18px;font-weight:700;padding:10px 0}
+.sbar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.sbar .tr{height:14px;border-radius:9px;background:#eef1f5;overflow:hidden}
+.sbar .tr span{display:block;height:100%;width:0;border-radius:9px;transition:width 1s cubic-bezier(.3,1.2,.5,1)}
+.hm{display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:5px;margin-top:12px;height:184px}
+.fq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.fq div{border-radius:14px;background:var(--bg);padding:16px 16px;font-size:14px;font-weight:700;color:var(--t2)}
+.fq b{display:block;font-size:28px;font-weight:900;color:var(--tx)}
+.hm i{border-radius:4px;background:#eef1f5;transition:background .3s}
+.hmk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t3);justify-content:flex-end;margin-top:6px}
+.hmk i{width:13px;height:13px;border-radius:3px}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
+.draw.on{stroke-dashoffset:0}
+.neural{background:linear-gradient(160deg,#0a1628,#16273b);color:#fff;border:0}
+.neural .lbl{color:#94a3b8}.neural .lbl .i{color:var(--pl)}
+/* ---------- 9 classroom ---------- */
+.modal{position:absolute;left:50%;top:50%;width:560px;transform:translate(-50%,-50%);background:#fff;border-radius:22px;box-shadow:0 30px 80px #0f172a40;padding:28px 30px;z-index:3;transition:opacity .45s,transform .45s}
+.modal.gone{transform:translate(-50%,-46%)}
+.modal h4{font-size:26px;font-weight:900;margin-bottom:6px}
+.modal p{font-size:16px;color:var(--t2);margin-bottom:16px;line-height:1.45}
+.fl{font-size:13px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}
+.dim{position:absolute;inset:0;background:#0f172a55;z-index:2;transition:opacity .45s}
+.clh{display:flex;align-items:center;gap:18px}
+.clh h3{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.clh small{font-size:16px;color:var(--t2)}
+.jc{margin-left:auto;display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:10px 18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.jc code{font:800 30px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--p)}
+.tabs{display:flex;gap:6px}
+.tabs span{padding:8px 16px;border-radius:12px;font-size:15px;font-weight:700;color:var(--t2)}
+.tabs span.on{background:#fff;color:var(--tx);box-shadow:0 2px 8px #0000000f}
+.qpick{display:grid;gap:8px}
+.qp{display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;font-size:16px;transition:all .35s;position:relative}
+.qp .bx{width:24px;height:24px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;color:#fff;font-size:15px;flex:none;transition:all .3s}
+.qp.on{border-color:#2e7d3266;background:#2e7d320b}.qp.on .bx{background:var(--p);border-color:var(--p)}
+.qp small{margin-left:auto;color:var(--t3);font-size:14px}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.prog div{border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700}
+.prog b{display:block;font-size:30px;font-weight:900}
+.st{display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--bd);font-size:17px}
+.st .av{width:40px;height:40px;font-size:15px}
+.pill{font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.p-ok{background:#d1fae5;color:#047857}.p-ip{background:#fef3c7;color:#92400e}.p-ns{background:#f1f5f9;color:#64748b}
+/* ---------- 10/11 flows ---------- */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.stg{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:20px;padding:20px 22px;min-height:236px;transition:background .4s,border-color .4s,transform .4s,color .4s}
+.stg.lit{background:linear-gradient(160deg,var(--p),var(--pl));border-color:var(--pl);transform:translateY(-8px);color:#fff}
+.stg h3{font:800 26px Lexend;letter-spacing:-.01em;margin-bottom:10px}
+.stg p{font-size:18.5px;line-height:1.4;color:#cbd5e1}
+.stg.lit p{color:#fff}
+.tag{display:inline-block;font:700 14px Lexend;padding:3px 10px;border-radius:8px;background:#ffffff16;margin:10px 5px 0 0}
+.stg.lit .tag{background:#00000026}
+.rail{position:relative;height:8px;border-radius:5px;background:#ffffff1a;margin:30px 0 22px}
+.dot{position:absolute;top:-12px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:var(--pl);box-shadow:0 0 0 8px #4caf5040;transition:left .9s cubic-bezier(.5,0,.3,1)}
+.cap{font-size:28px;min-height:84px;color:#e2e8f0;line-height:1.4}
+.exam{width:760px;flex:none;background:#fff;color:#111;border-radius:6px;padding:30px 40px;font:400 21px/1.5 "Times New Roman",Georgia,serif;position:relative;overflow:hidden;box-shadow:0 24px 50px #0006}
+.exam .hd{display:flex;justify-content:space-between;font-size:16px;border-bottom:1.5px solid #111;padding-bottom:6px;margin-bottom:12px}
+.part{position:relative;padding:6px 10px;margin:0 -10px;border-radius:4px;transition:background .4s}
+.part::after{content:"";position:absolute;inset:0;border:3px solid var(--pl);border-radius:6px;opacity:0;transition:opacity .4s}
+.cut .part::after{opacity:1}
+.cut .part.x::after{opacity:.25;border-style:dashed}
+.scanl{position:absolute;left:0;right:0;height:80px;top:-80px;background:linear-gradient(#4caf5000,#4caf5055,#4caf5000)}
+.scanl.on{animation:scan 1.6s ease-in-out 1 both}
+@keyframes scan{to{top:100%}}
+.outp{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+.fn{font:600 19px ui-monospace,Menlo,monospace;background:#ffffff0f;border:1px solid #ffffff1c;border-radius:12px;padding:10px 16px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn b{color:var(--pl);font-weight:700}
+.json{font:500 19px/1.55 ui-monospace,Menlo,monospace;background:#050b14;border:1px solid #ffffff1c;border-radius:14px;padding:14px 18px;color:#cbd5e1;white-space:pre}
+.json .k{color:#93c5fd}.json .s{color:#86efac}.json .n{color:#fcd34d}
+.ci{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;width:560px;flex:none}
+.wr{flex:1;border-collapse:collapse;font-size:22px}
+.wr th{text-align:left;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;padding:6px 14px;border-bottom:2px solid #ffffff30}
+.wr td{padding:15px 14px;border-bottom:1px solid #ffffff14;color:#e2e8f0;vertical-align:top}
+.wr td:first-child{font-weight:700;color:#fff;white-space:nowrap}
+.wr code{font:600 15.5px ui-monospace,Menlo,monospace;background:#ffffff12;padding:2px 8px;border-radius:6px;white-space:nowrap;display:inline-block;margin:1px 0}
+.ci span{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#ffffff10;border:1px solid #ffffff22;font-size:21px;font-weight:600}
+.ci span .i{color:var(--pl)}
+/* ---------- 12 close ---------- */
+.big4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:10px}
+.big4 div{background:#ffffff14;border:1px solid #ffffff2a;border-radius:24px;padding:26px 28px}
+.big4 b{display:block;font:800 76px/1 Lexend;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big4 span{display:block;font-size:22px;color:#e8f5e9;margin-top:12px;line-height:1.35}
+.url{font:400 84px/1 "Permanent Marker";color:#fff}
+#hud{position:fixed;left:0;right:0;bottom:0;height:6px;background:#ffffff18}
+#hud span{display:block;height:100%;background:var(--pl);transition:width .4s}
+#hint{position:fixed;right:18px;bottom:14px;font:500 14px Lexend;color:#ffffff80;text-shadow:0 1px 2px #0006}
+@media (max-width:1100px){#hint{display:none}}
+@media (prefers-reduced-motion:reduce){.live,.ps.run .i,.scanl.on{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-cap" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 8.5l11 5.5 9-4.5V16h2V8.5z"/><path d="M5.5 12.6v3.6c1.6 1.7 4 2.8 6.5 2.8s4.9-1.1 6.5-2.8v-3.6L12 15.8z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 2M10 2h4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2c.6 3.3 4.9 5.6 4.9 10.6A5.4 5.4 0 0 1 12 18a5.4 5.4 0 0 1-5.4-5.4c0-2.4 1.1-4 2.4-5.2.1 1.9.9 3 2 3.3-.3-3 .2-5.9 1.5-8.7z"/><path d="M12 22a3.6 3.6 0 0 1-3.6-3.6c0-1.6.8-2.6 1.7-3.4.2 1.2.8 1.9 1.6 2.1 0-1.4.4-2.8 1.2-3.9 1.2 1.6 2.7 2.8 2.7 5.2A3.6 3.6 0 0 1 12 22z" opacity=".55"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2a10 10 0 1 0 10 10"/></symbol>
+<symbol id="i-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2c0 6 10 6 10 12s-10 6-10 8M17 2c0 6-10 6-10 12M17 22c0-2-1-3.5-3-5"/><path d="M8.5 5h7M8.5 19h7M10 9h4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M5 10l7 7 7-7M4 21h16"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+</defs>
+</svg>
+
+<div id="stage">
+
+<!-- 1 title -->
+<section class="slide dark" id="t" data-steps="2" style="justify-content:center">
+  <div style="display:flex;flex-direction:column;gap:30px;max-width:1040px">
+    <div class="brand"><img src="media/logo.png" alt="" width="96" height="96">StudyRight Ireland</div>
+    <h1 class="hero">Start making your study <em>count.</em></h1>
+    <p class="lead" style="font-size:31px;max-width:980px">A study platform for the Irish state exams. It logs <b>every hour against the subject and topic</b>, drills <b>real past exam questions by topic</b>, and marks <b>your answers against the SEC marking schemes</b>.</p>
+    <div class="tchips" data-at="1">
+      <span class="tchip"><span class="live"></span>Live at studyrightireland.com</span>
+      <span class="tchip"><i>€</i>Free to start, no card</span>
+    </div>
+    <p class="lead" data-at="2" style="font-size:28px;max-width:980px">Track the work, drill the questions, get the answer corrected, watch the graph go up. <b>One place, not five apps and a copybook.</b></p>
+  </div>
+  <div class="stack" aria-hidden="true">
+    <div class="card" style="left:110px;top:0;width:470px;padding:22px 26px">
+      <div class="lbl"><svg class="i"><use href="#i-watch"/></svg>Timer · Biology</div>
+      <div class="tdisp" style="font-size:112px;letter-spacing:-5px;margin-top:6px" id="tclock">25:00</div>
+      <div class="tstat" style="margin:6px 0 0">Focusing · Biology</div>
+    </div>
+    <div class="card" style="left:0;top:300px;width:520px;padding:18px 22px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip src"><svg class="i"><use href="#i-file"/></svg>2024 — Section C</span><span class="chip">Q15(a)</span></div>
+      <div style="font-size:18px;font-weight:800;margin-top:12px">1.4 Information of Life – Genetic Inheritance</div>
+      <div style="font-size:15px;color:var(--t3)">28 past exam questions on this topic</div>
+    </div>
+    <div class="card" style="left:200px;top:500px;width:440px;display:flex;align-items:center;gap:22px;padding:20px 24px">
+      <div style="font-size:64px;font-weight:800;color:var(--ok);letter-spacing:-.04em;line-height:1">10<small style="font-size:24px;color:var(--t3)">/12</small></div>
+      <div><span class="gb" style="font-size:17px"><svg class="i"><use href="#i-award"/></svg>Grade H2<span>88 pts</span></span><div style="font-size:15px;color:var(--t2);margin-top:8px">Marked against the SEC scheme</div></div>
+    </div>
+  </div>
+  <p class="foot">Fionn Mowlds · founder, designer and developer · studyrightireland.com &nbsp;·&nbsp; use → and ← to step through</p>
+</section>
+
+<!-- 2 problem -->
+<section class="slide" id="prob" data-steps="4">
+  <h2>Nobody actually knows if their answers are <em>any good</em></h2>
+  <div class="row" style="align-items:center;gap:70px">
+    <div class="script">
+      <span class="grade">H4</span>
+      <div>Q15 (a) Genetic inheritance</div>
+      <div>(i) genotype is the genes you have,</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;phenotype is what you look like</div>
+      <div>(ii) Tt × tt → half tall half short</div>
+      <div>(iii) ... incomplete dominance is</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;when neither one wins so you get</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;a mix of the two</div>
+      <div>&nbsp;</div>
+      <span class="q">back 14 days later.<br>where did the marks go?</span>
+    </div>
+    <div class="col" style="flex:1;gap:22px">
+      <div class="card pcard" data-at="1"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><h3>Feedback takes a fortnight</h3><p>A teacher has 120 students and a course to finish. By the time it comes back, you've moved on.</p></div>
+      <div class="card pcard" data-at="2"><span class="ic"><svg class="i"><use href="#i-target"/></svg></span><h3>“Study” is not a plan</h3><p>Four hours at a desk with your phone face-up is not four hours of study, and nobody keeps a record.</p></div>
+      <div class="card pcard" data-at="3"><span class="ic"><svg class="i"><use href="#i-award"/></svg></span><h3>Grinds cost a fortune</h3><p>The students who can't afford one are the ones who need the feedback most.</p></div>
+      <div class="note g" data-at="4" style="font-size:27px"><b>StudyRight runs both halves at once:</b> the tracking tells you where to look, the marking tells you what's wrong.</div>
+    </div>
+  </div>
+  <p class="foot">Copy on this slide is adapted from studyrightireland.com. The script is made up.</p>
+</section>
+
+<!-- 3 timer -->
+<section class="slide" id="timer" data-steps="5">
+  <h2>Every hour logged <em>against a topic</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/home.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span class="on">Timer</span><span>Weekly</span><span>Exams &amp; Deadlines</span><span>Classroom</span><span>Questions</span><span>Corrector</span><span>Stats</span><span>Journal</span></div><span class="av">AM</span></div>
+      <div class="appb">
+        <div class="toprow">
+          <div class="card date"><b>Friday 4 December</b><small>Good to see you. Let's focus.</small></div>
+          <div class="card" style="padding:14px 20px"><div class="lbl"><svg class="i"><use href="#i-cal"/></svg>Today's Focus</div><ul class="agenda"><li>Biology · Genetic Inheritance</li><li>Maths · Paper 1 revision</li></ul></div>
+          <div class="streak"><svg class="i" style="font-size:30px;color:#ea580c"><use href="#i-flame"/></svg><b data-num="6|6|6|6|6|7">6</b><small>Day Streak</small></div>
+        </div>
+        <div class="qs">
+          <div class="card"><span class="qsi"><svg class="i"><use href="#i-clock"/></svg></span><div><div class="qsl">This Week</div><div class="qsv" data-num="11.2|11.2|11.2|11.2|11.2|11.6" data-dp="1">11.2</div><div class="qss">hrs studied</div></div></div>
+          <div class="card"><span class="qsi" style="background:#3b82f61a;color:var(--info)"><svg class="i"><use href="#i-cal"/></svg></span><div><div class="qsl">Today</div><div class="qsv" data-num="1.5|1.5|1.5|1.5|1.5|1.9" data-dp="1">1.5</div><div class="qss">hrs today</div></div></div>
+          <div class="card"><span class="qsi"><svg class="i"><use href="#i-target"/></svg></span><div><div class="qsl">Weekly Goal</div><div class="qsv"><span data-num="56|56|56|56|56|58">56</span>%</div><div class="qss">of a 20 hr target</div></div></div>
+        </div>
+        <div class="three">
+          <div class="col" style="gap:12px">
+            <div class="card"><div class="lbl"><svg class="i"><use href="#i-book"/></svg>Subjects</div>
+              <div class="subl">
+                <div class="sb" data-base="sb" data-cls="|on"><i style="background:#2e7d32"></i>Biology<span class="tap" data-at="1"></span></div>
+                <div class="sb"><i style="background:#0d9488"></i>Maths</div>
+                <div class="sb"><i style="background:#4f46e5"></i>English</div>
+                <div class="sb"><i style="background:#be185d"></i>Irish</div>
+                <div class="sb"><i style="background:#d97706"></i>Chemistry</div>
+              </div></div>
+            <div class="card" data-at="1" style="flex:1"><div class="lbl" style="margin-bottom:10px"><svg class="i"><use href="#i-layers"/></svg>Chapter</div>
+              <span class="bub" data-base="bub" data-cls="||on">1.4 Genetic Inheritance<span class="tap" data-at="2"></span></span><span class="bub">2.4 Immunity</span><span class="bub">2.1 Enzymes</span></div>
+          </div>
+          <div class="card tcard" style="padding:0">
+            <div class="modes">
+              <span class="mode on" data-base="mode" data-cls="on|on|on|"><svg class="i"><use href="#i-watch"/></svg>Stopwatch</span>
+              <span class="mode" data-base="mode" data-cls="|||on"><svg class="i"><use href="#i-clock"/></svg>25 min<span class="tap" data-at="3"></span></span>
+              <span class="mode"><svg class="i"><use href="#i-bolt"/></svg>10 min</span>
+              <span class="mode"><svg class="i"><use href="#i-spark"/></svg>90 min</span>
+              <span class="mode"><svg class="i"><use href="#i-sliders"/></svg>Custom<small>tap to set</small></span>
+            </div>
+            <div class="tbody">
+              <div class="tdisp" id="tdisp">00:00</div>
+              <div class="tstat" data-seq="Select subject to start|Pick a chapter or start|Ready · Biology|Ready · 25 min block|Focusing · Biology|Session saved">x</div>
+              <div class="tacts">
+                <span style="position:relative;display:inline-flex"><span class="btnp" data-seq="▶ Start|▶ Start|▶ Start|▶ Start|❚❚ Pause|▶ Start">x</span><span class="tap" data-at="4"></span></span>
+                <span class="btns" data-at="4"><svg class="i"><use href="#i-flag"/></svg>Finish<span class="tap" data-at="5"></span></span>
+              </div>
+            </div>
+            <div class="tfoot"><i data-base="" data-cls="|on" style=""></i><span data-seq="No subject selected|Biology|Biology · 1.4 Genetic Inheritance">x</span></div>
+            <div class="toast" data-at="5"><svg class="i"><use href="#i-check"/></svg>Session saved · 25 min of Biology</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note" data-at="1"><div class="k">Subject, then chapter</div>Every session is logged against the <b>subject and the topic</b>, so the stats are built from what you did, not what you meant to do.</div>
+      <div class="note" data-at="3"><div class="k">Pick a block</div>An open stopwatch, <b>25, 10 or 90-minute blocks</b>, or a custom study and break cycle. Ambient mode hides everything but the clock.</div>
+      <div class="note g" data-at="5"><div class="k">Finish</div>The session is saved to your account. <b>This week, today, the goal and the streak</b> all move with it.</div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: made-up student and numbers. The 25-minute block is shown sped up.</p>
+</section>
+
+<!-- 4 planner -->
+<section class="slide" id="plan" data-steps="4">
+  <h2>Plan the week around <em>real life</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/planner.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span>Timer</span><span class="on">Weekly</span><span>Exams &amp; Deadlines</span><span>Classroom</span><span>Questions</span><span>Corrector</span><span>Stats</span><span>Journal</span></div><span class="av">AM</span></div>
+      <div class="appb">
+        <div class="ph">
+          <h3>Current Week <small style="font-size:17px;font-weight:600;color:var(--t3)">30 Nov – 6 Dec</small></h3>
+          <div class="pst"><b data-num="0|14|14|14|14" data-dp="0">0</b><small>Hrs Planned</small></div>
+          <div class="pst"><b data-num="0|5|5|5|5">0</b><small>Subjects</small></div>
+          <div class="pst" style="min-width:190px"><b style="font-size:19px;line-height:1.55">Maths · 5 days</b><small>Next Exam</small></div>
+        </div>
+        <div class="tools">
+          <span class="btng pr" style="position:relative">✦ Auto-Fill<span class="tap" data-at="1"></span></span>
+          <span class="btng">Set School</span><span class="btng">Set Sleep</span><span class="btng">Copy Current</span>
+          <span class="btng" style="gap:6px">Life Blocks <span class="lifeb c-ga">REST</span><span class="lifeb c-sp">SPORT<span class="tap" data-at="2"></span></span></span>
+          <span class="btng">Export</span>
+        </div>
+        <div class="grid">
+          <div class="gt"></div><div class="gh">Mon</div><div class="gh">Tue</div><div class="gh">Wed</div><div class="gh">Thu</div><div class="gh today">Fri</div><div class="gh">Sat</div><div class="gh">Sun</div>
+          <div style="grid-column:1;display:grid;grid-template-rows:repeat(7,64px);padding-top:0">
+            <div class="gt">16:00</div><div class="gt">17:00</div><div class="gt">18:00</div><div class="gt">19:00</div><div class="gt">20:00</div><div class="gt">21:00</div><div class="gt">22:00</div>
+          </div>
+          <div class="gbody" id="pgrid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note" data-at="1"><div class="k">Auto-Fill</div>Fills the free time <b>around school and sleep</b> with study blocks for your subjects.</div>
+      <div class="note" data-at="2"><div class="k">The week changes</div>Training moved to Wednesday? Drop in a <b>Sport</b> block and drag Biology later. Sync to a calendar (.ics), export to Excel or print it.</div>
+      <div class="card cd" data-at="3" style="padding:24px 26px">
+        <div class="lbl" style="color:#94a3b8"><svg class="i" style="color:var(--pl)"><use href="#i-flag"/></svg>Exams &amp; Deadlines</div>
+        <div class="big" style="margin-top:10px"><span id="lcdays" data-num="0|0|0|180" data-live="lc">0</span></div>
+        <div style="font-size:20px;color:#cbd5e1;margin-top:4px">days until the <span id="lcyear">2027</span> Leaving Cert written exams</div>
+        <div class="exl" style="margin-top:14px">
+          <div class="exr" style="border-color:#ffffff1f"><span class="ty c-ma">Class Test</span>Maths<b>5 days</b></div>
+          <div class="exr" style="border-color:#ffffff1f"><span class="ty c-bio">Mocks</span>Biology<b>63 days</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: made-up plan and exams. The Leaving Cert countdown is worked out live, with the site's own rule (first Wednesday of June).</p>
+</section>
+
+<!-- 5 questions -->
+<section class="slide" id="qs" data-steps="5">
+  <h2>Past exam questions, <em>sorted by topic</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/exam_questions_biology.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span>Timer</span><span>Weekly</span><span>Exams &amp; Deadlines</span><span>Classroom</span><span class="on">Questions</span><span>Corrector</span><span>Stats</span><span>Journal</span></div><span class="av">AM</span></div>
+      <div class="appb">
+        <div class="layer scr" data-base="layer scr" data-cls="||gone">
+          <div class="eqh"><div><div style="font-size:15px;font-weight:700;color:var(--t3)">‹ Back to Level</div><h3>Biology · Higher Level</h3></div><p style="margin-left:auto">Pick a chapter to see real past-paper questions.</p></div>
+          <div class="chg">
+            <div class="chc"><b>1.2 Chemicals of Life – Biomolecules</b><small>Unit 1</small><span class="n">45</span></div>
+            <div class="chc"><b>1.2 DNA, RNA and the Genetic Code</b><small>Unit 1</small><span class="n">38</span></div>
+            <div class="chc" data-base="chc" data-cls="|on"><b>1.4 Information of Life – Genetic Inheritance</b><small>Unit 1</small><span class="n">28</span><span class="tap" data-at="1"></span></div>
+            <div class="chc"><b>2.1 Enzymes</b><small>Unit 2</small><span class="n">32</span></div>
+            <div class="chc"><b>2.2 Photosynthesis</b><small>Unit 2</small><span class="n">29</span></div>
+            <div class="chc"><b>2.2 Respiration</b><small>Unit 2</small><span class="n">34</span></div>
+            <div class="chc"><b>2.5 Reproduction – Plant</b><small>Unit 2</small><span class="n">46</span></div>
+            <div class="chc"><b>3.1 Ecology, Ecosystems and Biodiversity</b><small>Unit 3</small><span class="n">93</span></div>
+            <div class="chc"><b>3.2 Microorganisms</b><small>Unit 3</small><span class="n">32</span></div>
+          </div>
+          <p style="font-size:16px;color:var(--t3);margin-top:14px;text-align:center">+ 24 more topics</p>
+        </div>
+        <div class="layer scr gone" data-base="layer scr" data-cls="gone|gone|" style="display:flex;flex-direction:column;gap:14px">
+          <div class="card qmeta"><span class="qmi"><svg class="i"><use href="#i-dna"/></svg></span><div><b>1.4 Information of Life – Genetic Inheritance</b><small>Question 4 of 28 in this chapter</small></div>
+            <div class="qtags"><span class="chip src"><svg class="i"><use href="#i-file"/></svg>2024 — Section C</span><span class="chip">Q15(a)</span><span class="chip"><svg class="i"><use href="#i-watch"/></svg>Working: <span id="qwork">00:00</span></span></div></div>
+          <div class="qwrap" data-base="qwrap" data-cls="|||split">
+            <div class="paper">
+              <div><span class="qn">15.</span> <span class="mk">(60)</span></div>
+              <div class="pt"><span class="qn">(a)</span><span>(i) Distinguish between the <i>genotype</i> and the <i>phenotype</i> of an organism.</span></div>
+              <div class="pt"><span></span><span>(ii) In a species of flowering plant, the allele for red flowers (R) and the allele for white flowers (W) show incomplete dominance. Explain what is meant by <i>incomplete dominance</i>.</span></div>
+              <div class="pt"><span></span><span>(iii) Two plants with pink flowers are crossed. Using a Punnett square, show the genotypes and phenotypes of the offspring, and state the expected ratio.</span></div>
+              <div class="pt"><span></span><span>(iv) Name one other characteristic, in any organism, that shows incomplete dominance.</span></div>
+            </div>
+            <div class="scheme"><div class="lbl"><svg class="i"><use href="#i-clip"/></svg>Marking Scheme</div>
+              <div class="srow"><span>(i) genotype: genetic make-up / alleles present · phenotype: physical appearance / expressed traits</span><b>2 × 3</b></div>
+              <div class="srow"><span>(ii) neither allele dominant / heterozygote shows intermediate (blended) phenotype</span><b>3</b></div>
+              <div class="srow"><span>(iii) gametes R, W × R, W · grid · RR red, RW pink, WW white · 1 : 2 : 1</span><b>3 × 3</b></div>
+              <div class="srow"><span>(iv) named example, e.g. coat colour in shorthorn cattle</span><b>3</b></div>
+            </div>
+          </div>
+          <div class="qbar">
+            <span class="btng" data-base="btng" data-cls="|||sel" style="position:relative"><svg class="i"><use href="#i-clip"/></svg>Marking Scheme<span class="tap" data-at="3"></span></span>
+            <span class="btng"><svg class="i"><use href="#i-expand"/></svg>Fullscreen</span>
+            <span class="btng"><svg class="i"><use href="#i-left"/></svg>Previous</span>
+            <span class="btng">Next<svg class="i"><use href="#i-right"/></svg></span>
+            <span class="btng pr" data-base="btng" data-cls="pr|pr|pr|pr|done" style="position:relative"><svg class="i"><use href="#i-check"/></svg><span data-seq="Mark Complete|Mark Complete|Mark Complete|Mark Complete|Completed">Mark Complete</span><span class="tap" data-at="4"></span></span>
+            <span class="btng" data-base="btng" data-cls="|||||sel" style="position:relative"><svg class="i"><use href="#i-print"/></svg><span data-seq="Add to Print Set|Add to Print Set|Add to Print Set|Add to Print Set|Add to Print Set|Added to Print Set">Add to Print Set</span><span class="tap" data-at="5"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note"><div class="k">Biology HL bank</div><b style="font-size:40px;line-height:1.1;color:var(--tx)">772 questions</b><br>in 33 topics, from papers 2010–2026, deferred sittings included.</div>
+      <div class="note" data-at="2"><div class="k">One part, one topic</div>Each question part is cut from the SEC paper and filed under its <b>syllabus topic</b>, so you drill Genetics on its own.</div>
+      <div class="note" data-at="3"><div class="k">Then check it</div>The matching section of the <b>official marking scheme</b> opens beside it. The working timer runs while you answer.</div>
+      <div class="note g" data-at="5">Mark Complete keeps your place. <b>Add to Print Set</b> builds a worksheet to print.</div>
+    </div>
+  </div>
+  <p class="foot">Topic counts are real (Biology HL bank, Dec 2026). The question and scheme text is written for this deck; in the app both are the cropped images from the SEC paper and scheme.</p>
+</section>
+
+<!-- 6 submit for marking -->
+<section class="slide" id="mark" data-steps="4">
+  <h2>Photograph the answer, <em>get it marked</em></h2>
+  <div class="row" style="gap:60px;align-items:flex-start">
+    <div class="phone"><div class="pscr">
+      <div class="pbar"><span>21:14</span><span>●●● 5G</span></div>
+      <div class="phd"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>The AI Corrector<span>Log</span></div>
+      <div class="pin">
+        <div class="prail">
+          <div class="rs act" data-base="rs" data-cls="act|done|done|done|done"><b data-seq="01|✓">01</b>Subject<br><span data-seq="not set|Biology HL">not set</span></div>
+          <div class="rs" data-base="rs" data-cls="|act|done|done|done"><b data-seq="02|02|✓">02</b>Question<br><span data-seq="not set|not set|12 marks">not set</span></div>
+          <div class="rs" data-base="rs" data-cls="||done|done|done"><b data-seq="03|03|✓">03</b>Answer<br><span data-seq="not set|not set|2 pages">not set</span></div>
+          <div class="rs" data-base="rs" data-cls="|||act|done"><b data-seq="04|04|04|04|✓">04</b>Marked<br><span data-seq="pending|pending|pending|marking…|10/12">pending</span></div>
+        </div>
+        <div class="pc"><h4>Pick the subject <small>Step 01</small></h4>
+          <div class="seg" style="margin-bottom:6px"><span data-base="" data-cls="|on" style="position:relative">Biology<span class="tap" data-at="1"></span></span><span>English</span><span>Maths</span></div>
+          <div class="seg"><span data-base="" data-cls="|on">Higher</span><span>Ordinary</span></div></div>
+        <div class="pc"><h4>The question <small>Step 02</small></h4>
+          <div class="fld" data-seq="Type it, snap it, or both…|15(a) Genotype and phenotype, incomplete dominance, a cross of two pink-flowered plants, one other example.">x</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:700;color:var(--t2)">Marks available<span class="fld" style="min-height:0;padding:4px 14px;font-weight:800" data-seq="—|12">—</span></div></div>
+        <div class="pc"><h4>Your answer <small>Step 03</small></h4>
+          <div class="seg" style="margin-bottom:8px"><span class="on"><svg class="i"><use href="#i-camera"/></svg> Photos of my work</span><span>Type it out</span></div>
+          <div class="pages">
+            <div class="pg" data-n="PAGE 1" data-at="2">(i) The genotype is the set of alleles an organism has, e.g. RW. The phenotype is what it looks like, its physical traits.<br>(ii) Neither allele is dominant so the heterozygote is in between, pink.</div>
+            <div class="pg" data-n="PAGE 2" data-at="2" style="transition-delay:.25s">(iii) RW × RW<br>gametes R, W and R, W<br>RR red · RW pink<br>RW pink · WW white<br>1 red : 2 pink : 1 white<br>(iv) blood groups?</div>
+            <div class="pg" style="background:#f8fafc;display:grid;place-items:center;color:var(--t3);font:700 12px Lexend;box-shadow:none;border:1.5px dashed #cbd5e1">+ page</div>
+          </div></div>
+        <div class="quota"><span class="pip" data-base="pip" data-cls="|||spent"></span><span class="pip"></span><span class="pip"></span><span data-seq="3 corrections left this week|3 corrections left this week|3 corrections left this week|2 corrections left this week">x</span></div>
+        <span class="btnp" style="font-size:17px;padding:14px 0;width:100%;position:relative">Correct My Answer<span class="tap" data-at="3"></span></span>
+      </div>
+    </div></div>
+    <div class="col" style="flex:1;gap:20px">
+      <div class="note" data-at="1"><div class="k">Higher and Ordinary are marked differently</div>The subject and level decide <b>which marking scheme</b> the answer is held to.</div>
+      <div class="note" data-at="2"><div class="k">Straight out of the copy</div>Up to 12 pages of handwriting, or typed text. Photos are <b>resized in the browser</b> before upload.</div>
+      <div class="console" data-at="3">
+        <div class="lbl"><svg class="i"><use href="#i-spark"/></svg>AI marking</div>
+        <div id="pipe">
+          <div class="ps"><svg class="i"><use href="#i-img"/></svg>Preparing your pages</div>
+          <div class="ps"><svg class="i"><use href="#i-lock"/></svg>Verifying your session</div>
+          <div class="ps"><svg class="i"><use href="#i-search"/></svg>Reading your question</div>
+          <div class="ps"><svg class="i"><use href="#i-db"/></svg>Loading marking criteria</div>
+          <div class="ps"><svg class="i"><use href="#i-pen"/></svg>AI examiner marking your answer</div>
+          <div class="ps"><svg class="i"><use href="#i-list"/></svg>Compiling your report</div>
+        </div>
+        <div class="pbarw"><span id="pipebar"></span></div>
+      </div>
+      <div class="note g" data-at="4">These are the app's own stages. <b>Claude</b> marks against the subject's SEC scheme and Chief Examiner reports; <b>OpenAI</b> reads the handwriting. Free accounts get 3 a week.</div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: the question summary, answer and handwriting are made up.</p>
+</section>
+
+<!-- 7 the report -->
+<section class="slide" id="rep" data-steps="4">
+  <h2>A mark, a breakdown, and <em>what to fix</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/ai corrector.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span>Timer</span><span>Weekly</span><span>Exams &amp; Deadlines</span><span>Classroom</span><span>Questions</span><span class="on">Corrector</span><span>Stats</span><span>Journal</span></div><span class="av">AM</span></div>
+      <div class="appb">
+        <div class="res">
+          <div class="card ringc">
+            <div class="lbl" style="align-self:flex-start"><svg class="i"><use href="#i-award"/></svg>Examiner Report</div>
+            <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#eef1f5" stroke-width="11"/><circle class="arc" data-arc="0|83" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" pathLength="100"/></svg>
+              <div class="v"><b data-num="0|10">0</b><small>out of 12</small></div></div>
+            <span class="gb" data-at="1"><svg class="i"><use href="#i-award"/></svg>Grade H2<span>88 pts</span></span>
+            <div class="trend" data-at="4"><div class="lbl" style="font-size:11.5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></span>Biology · avg 66% · up 17</div>
+              <div class="tb"><i data-h="0|0|0|0|52|52"></i><i data-h="0|0|0|0|58|58"></i><i data-h="0|0|0|0|61|61"></i><i data-h="0|0|0|0|67|67"></i><i data-h="0|0|0|0|72|72"></i><i data-h="0|0|0|0|75|75"></i><i class="now" data-h="0|0|0|0|83|83"></i></div></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;overflow:hidden">
+            <div class="lbl"><svg class="i"><use href="#i-list"/></svg>Where the marks came from</div>
+            <div data-at="2">
+              <div class="mb"><b>(i) Genotype and phenotype</b><em>3 / 3</em><div class="mtr"><span data-w="0|0|0|100"></span></div></div>
+              <div class="mb"><b>(ii) Incomplete dominance explained</b><em>3 / 3</em><div class="mtr"><span data-w="0|0|0|100"></span></div></div>
+              <div class="mb"><b>(iii) Cross, phenotypes and 1 : 2 : 1 ratio</b><em>3 / 3</em><div class="mtr"><span data-w="0|0|0|100"></span></div></div>
+              <div class="mb"><b>(iv) Second named example</b><em style="color:#b45309">1 / 3</em><small>“Blood groups” is codominance, not incomplete dominance.</small><div class="mtr"><span class="w" data-w="0|0|0|33"></span></div></div>
+            </div>
+            <div class="fb" data-at="3" style="border-top:1px solid var(--bd);padding-top:12px"><div class="lbl" style="margin-bottom:6px"><svg class="i"><use href="#i-pen"/></svg>Feedback</div>Strong on the cross: gametes, all four offspring and the <mark>1 : 2 : 1 ratio</mark> are all there. You lost marks in (iv). Blood groups are <mark>codominance</mark>. Give a true case of incomplete dominance, like <mark>coat colour in shorthorn cattle</mark>, and this is 12/12.</div>
+            <div style="display:flex;gap:8px;margin-top:auto">
+              <span class="btng pr" data-base="btng" data-cls="pr|pr|pr|pr|done" style="position:relative"><svg class="i"><use href="#i-check"/></svg><span data-seq="Save to Log|Save to Log|Save to Log|Save to Log|Saved to Log">Save to Log</span><span class="tap" data-at="4"></span></span>
+              <span class="btng"><svg class="i"><use href="#i-copy"/></svg>Copy</span><span class="btng"><svg class="i"><use href="#i-down"/></svg>Export</span><span class="btng">Mark Another</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note" data-at="1"><div class="k">Score to grade</div>The percentage maps to the <b>Leaving Cert grade band and CAO points</b> for that level: 83% at Higher is a H2, 88 points.</div>
+      <div class="note" data-at="2"><div class="k">Mark by mark</div>Each line of the scheme gets its own score, so you see <b>exactly which mark slipped</b>. Saved corrections build a <b>trend per subject</b>.</div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: made-up answer, marks, feedback and history. The grade bands and CAO points are the app's own table.</p>
+</section>
+
+<!-- 8 stats -->
+<section class="slide" id="stats" data-steps="4">
+  <h2>See where the week <em>actually went</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/stats.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span>Timer</span><span>Weekly</span><span>Exams &amp; Deadlines</span><span>Classroom</span><span>Questions</span><span>Corrector</span><span class="on">Stats</span><span>Journal</span></div><span class="av">AM</span></div>
+      <div class="appb">
+        <div style="display:flex;align-items:flex-end;gap:16px"><div><div style="font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1">Analytics</div><div style="font-size:16px;color:var(--t2)">Tracking your academic momentum</div></div>
+          <div class="tabs" style="margin-left:auto;background:#e8ecf1;border-radius:14px;padding:4px"><span>All Subjects</span><span class="on">This Week</span><span>4 Weeks</span><span>All Time</span></div></div>
+        <div class="kpis">
+          <div class="card kpi goal"><div class="mring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#eef1f5" stroke-width="5"/><circle class="arc" data-arc="0|58" cx="20" cy="20" r="16" fill="none" stroke="#2e7d32" stroke-width="5" stroke-linecap="round" pathLength="100"/></svg><b><span data-num="0|58">0</span>%</b></div><div><div class="qsl">Weekly Goal</div><div class="qsv" style="font-size:28px;white-space:nowrap"><span data-num="0|11.6" data-dp="1">0</span><small style="font-size:17px;color:var(--t3)"> / 20 hrs</small></div></div></div>
+          <div class="card kpi"><div class="qsl">Total Effort</div><div class="qsv" data-num="0|696" data-fmt="hm">0h 0m</div><div class="qss" style="color:var(--ok);font-weight:700">+2h 10m vs last week</div></div>
+          <div class="card kpi"><div class="qsl">Study Streak</div><div class="qsv"><span data-num="0|7">0</span> <small style="font-size:16px;color:var(--t3)">days · Best: 12</small></div><div class="qss" style="display:flex;gap:6px;align-items:center"><svg class="i" style="color:#ea580c"><use href="#i-flame"/></svg>keep it going</div></div>
+          <div class="card kpi"><div class="qsl">Sessions This Week</div><div class="qsv" data-num="0|14">0</div><div class="qss">Avg: 50m per session</div></div>
+        </div>
+        <div class="srow2">
+          <div class="card"><div class="lbl" style="margin-bottom:8px"><svg class="i"><use href="#i-chart"/></svg>Subject Breakdown</div>
+            <div class="sbar">Biology<div class="tr"><span style="background:#2e7d32" data-w="0|0|100"></span></div><em>4h 20m</em></div>
+            <div class="sbar">Maths<div class="tr"><span style="background:#0d9488" data-w="0|0|71"></span></div><em>3h 05m</em></div>
+            <div class="sbar">Chemistry<div class="tr"><span style="background:#d97706" data-w="0|0|68"></span></div><em>2h 56m</em></div>
+            <div class="sbar">English<div class="tr"><span style="background:#4f46e5" data-w="0|0|29"></span></div><em>1h 15m</em></div>
+            <div class="sbar" style="color:var(--bad)">Irish<div class="tr"><span style="background:#be185d" data-w="0|0|0"></span></div><em>0h 00m</em></div>
+            <div class="lbl" style="margin-top:16px"><svg class="i"><use href="#i-target"/></svg>Focus Quality</div>
+            <div class="fq"><div><b><span data-num="0|0|0|57">0</span>%</b>Deep (45m+)</div><div><b><span data-num="0|0|0|29">0</span>%</b>Medium (25m+)</div><div><b><span data-num="0|0|0|14">0</span>%</b>Short (&lt;25m)</div></div>
+          </div>
+          <div class="col" style="gap:14px">
+            <div class="card" style="padding:14px 20px"><div class="lbl"><svg class="i"><use href="#i-cal"/></svg>Activity Heatmap · Last 14 Weeks</div><div class="hm" id="hm"></div>
+              <div class="hmk">Less <i style="background:#eef1f5"></i><i style="background:#c8e6c9"></i><i style="background:#81c784"></i><i style="background:#4caf50"></i><i style="background:#2e7d32"></i> More</div></div>
+            <div class="card" style="padding:14px 20px;flex:1"><div class="lbl"><svg class="i"><use href="#i-chart"/></svg>Rolling Weekly Trend · Last 12 Weeks</div>
+              <svg viewBox="0 0 600 120" style="width:100%;height:128px;margin-top:10px" preserveAspectRatio="none">
+                <path d="M0 30H600M0 70H600M0 110H600" stroke="#eef1f5" stroke-width="1.5"/>
+                <path class="draw" data-at="3" pathLength="1" d="M10 96 L63 90 L117 94 L170 80 L224 84 L277 70 L331 72 L384 58 L438 62 L491 46 L545 50 L590 38" fill="none" stroke="#2e7d32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note" data-at="2"><div class="k">The drift shows up</div>Four hours of Biology and <b>nothing in Irish</b> is a fact, and facts are easier to act on than a guilty feeling.</div>
+      <div class="note" data-at="3"><div class="k">Patterns</div>A 14-week heatmap, the weekly trend, when in the day you study, and how many sessions were <b>deep focus (45m+)</b>.</div>
+      <div class="card neural" data-at="4" style="padding:22px 24px">
+        <div class="lbl"><svg class="i"><use href="#i-spark"/></svg>AI insight</div>
+        <p style="font-size:24px;line-height:1.45;margin-top:10px">You haven't opened <b style="color:#86efac">Irish in 11 days</b>. Put two blocks in before Sunday.</p>
+        <p style="font-size:16px;color:#94a3b8;margin-top:10px">One a day on Free, unlimited on Plus. Written by OpenAI from your logged sessions.</p>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: made-up student and numbers. Subject hours are the example used on studyrightireland.com.</p>
+</section>
+
+<!-- 9 classroom -->
+<section class="slide" id="cls" data-steps="4">
+  <h2>Teachers set it, <em>the class does it</em></h2>
+  <div class="row">
+    <div class="browser" style="flex:1">
+      <div class="urlbar"><i></i><i></i><i></i><span>studyrightireland.com/classroom_teacher.html</span></div>
+      <div class="apphd"><span class="lg"><span class="lgm"><svg class="i"><use href="#i-cap"/></svg></span>StudyRight</span>
+        <div class="nav"><span>Home</span><span class="on">Classes</span><span>Settings</span></div><span class="av" style="background:#fce7f3;color:#be185d">MB</span></div>
+      <div class="appb">
+        <div class="clh"><div><h3>6th Year Biology</h3><small>Higher Level · <span data-num="0|0|24|24|24">0</span> students</small></div>
+          <div class="jc"><svg class="i" style="color:var(--t3);font-size:22px"><use href="#i-key"/></svg><div><div class="qsl">Class Join Code</div><code data-seq="------|K7QM4D">------</code></div><span class="btng">Copy Code</span></div></div>
+        <div class="tabs"><span>Announcements</span><span class="on">Assignments</span><span>Tests</span><span>Roster</span></div>
+        <div style="position:relative;flex:1;min-height:0">
+          <div class="card scr" data-base="card scr" data-cls="|||gone|gone" style="position:absolute;inset:0;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px"><b style="font-size:22px">New Assignment</b><span style="margin-left:auto;font-size:15px;color:var(--t3)">Due Friday 11 December</span></div>
+            <div class="fld" style="font-size:17px">Genetics revision — Section C</div>
+            <div class="lbl">Pick Questions · <span data-num="0|0|0|3">0</span> selected</div>
+            <div class="qpick">
+              <div class="qp" data-base="qp" data-cls="|||on"><span class="bx">✓</span>2024 — Section C · Q15(a)<small>1.4 Genetic Inheritance</small><span class="tap" data-at="3" style="left:4%"></span></div>
+              <div class="qp" data-base="qp" data-cls="|||on"><span class="bx">✓</span>2023 — Section C · Q13(b)<small>1.4 Genetic Inheritance</small></div>
+              <div class="qp" data-base="qp" data-cls="|||on"><span class="bx">✓</span>2022 — Sections A &amp; B · Q3(b)<small>1.4 Genetic Inheritance</small></div>
+              <div class="qp"><span class="bx"></span>2021 — Section C · Q12(b)<small>1.4 Genetic Inheritance</small></div>
+            </div>
+            <span class="btnp" style="align-self:flex-end;font-size:16px;padding:12px 24px">Assign to Class</span>
+          </div>
+          <div class="card scr gone" data-base="card scr" data-cls="gone|gone|gone|gone|" style="position:absolute;inset:0;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center"><div><b style="font-size:22px">Genetics revision — Section C</b><div style="font-size:15px;color:var(--t3)">6th Year Biology · 3 questions · Due Fri 11 Dec</div></div><b style="margin-left:auto;font-size:26px"><span data-num="0|0|0|0|17">0</span> / 24 complete</b></div>
+            <div class="prog"><div class="p-ok"><b data-num="0|0|0|0|17">0</b>Complete</div><div class="p-ip"><b data-num="0|0|0|0|4">0</b>In Progress</div><div class="p-ns"><b data-num="24|24|24|24|3">24</b>Not Started</div></div>
+            <div>
+              <div class="st"><span class="av">AK</span><b>Aoife K.</b><span class="pill p-ok">Complete</span><span style="font-size:15px;color:var(--p);font-weight:800">11 / 12 returned</span></div>
+              <div class="st"><span class="av" style="background:#ccfbf1;color:#0d9488">CD</span><b>Cian D.</b><span class="pill p-ok">Complete</span><span class="btng pr" style="font-size:14px;padding:6px 12px">Return marks</span></div>
+              <div class="st"><span class="av" style="background:#fef3c7;color:#92400e">SO</span><b>Saoirse O.</b><span class="pill p-ip">In Progress</span><span style="font-size:15px;color:var(--t3)">2 of 3 photos</span></div>
+              <div class="st"><span class="av" style="background:#e8f5e9;color:#2e7d32">RT</span><b>Róisín T.</b><span class="pill p-ok">Complete</span><span style="font-size:15px;color:var(--p);font-weight:800">9 / 12 returned</span></div>
+              <div class="st"><span class="av" style="background:#fef3c7;color:#92400e">EM</span><b>Eoin M.</b><span class="pill p-ip">In Progress</span><span style="font-size:15px;color:var(--t3)">1 of 3 photos</span></div>
+              <div class="st"><span class="av" style="background:#f1f5f9;color:#64748b">TR</span><b>Tadhg R.</b><span class="pill p-ns">Not Started</span><span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dim" data-base="dim" data-cls="|gone"></div>
+        <div class="modal" data-base="modal" data-cls="|gone">
+          <h4>Create a Class</h4><p>You'll get a join code your students can use to enrol themselves — no need to add them one by one.</p>
+          <div class="fl">Class Name</div><div class="fld" style="font-size:17px">6th Year Biology</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="fl">Subject</div><div class="fld" style="font-size:17px">Biology</div></div><div><div class="fl">Level</div><div class="fld" style="font-size:17px">Higher Level</div></div></div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><span class="btng">Cancel</span><span class="btnp" style="font-size:16px;padding:11px 22px">Create Class<span class="tap" data-at="1"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col side">
+      <div class="note" data-at="1"><div class="k">One code</div>The class gets a <b>join code</b>, and students enrol themselves with it.</div>
+      <div class="note" data-at="3"><div class="k">Same question bank</div>Assignments are picked from the <b>same topic-tagged past questions</b> the students drill.</div>
+      <div class="note g" data-at="4">Students send photos of their work. The teacher sees who is done and <b>returns marks and feedback per question</b>. Free for teachers.</div>
+    </div>
+  </div>
+  <p class="foot">Illustrative: made-up teacher, class, join code and students.</p>
+</section>
+
+<!-- 10 question pipeline -->
+<section class="slide dark" id="qpipe" data-steps="4">
+  <h2>How a question gets into <em>the bank</em></h2>
+  <div class="flow">
+    <div class="stg" data-base="stg" data-cls="lit||||"><h3>1 · Download</h3><p>Every paper and marking scheme from the SEC archive, 2010–2026</p><span class="tag">Python</span><span class="tag">examinations.ie</span></div>
+    <div class="stg" data-base="stg" data-cls="|lit|||"><h3>2 · Split</h3><p>Each paper is cut into its question parts, one image per part</p><span class="tag">PNG / WebP</span></div>
+    <div class="stg" data-base="stg" data-cls="||lit||"><h3>3 · Tag</h3><p>Every part is filed under its syllabus topic</p><span class="tag">topic folders</span></div>
+    <div class="stg" data-base="stg" data-cls="|||lit|"><h3>4 · Pair</h3><p>The matching section of the marking scheme is cut out too</p><span class="tag">scheme crops</span></div>
+    <div class="stg" data-base="stg" data-cls="||||lit"><h3>5 · Publish</h3><p>A manifest per subject and level; the app reads it</p><span class="tag">JSON</span><span class="tag">Vercel cache</span></div>
+  </div>
+  <div class="rail"><span class="dot" data-lpos="10|30|50|70|90"></span></div>
+  <p class="cap" style="margin-bottom:24px" data-seq="Papers and schemes come from the SEC archive at examinations.ie, with deferred sittings from 2020 on.|The paper is split into question parts. The file name carries the year, paper, question and part.|Each part goes into its topic's folder. That folder is the chapter a student opens.|The scheme section for that part sits beside it, so “Marking Scheme” opens the right lines.|One manifest per subject and level. Vercel caches the images for a week and the manifests for five minutes.">x</p>
+
+  <div class="row" style="gap:44px;align-items:flex-start">
+    <div class="exam" data-base="exam" data-cls="|cut|cut|cut|cut">
+      <div class="hd"><span>Leaving Certificate 2024 · Biology · Higher Level</span><span>Section C</span></div>
+      <div style="font-style:italic;font-size:17px;margin-bottom:8px">Answer any four questions from this section.</div>
+      <div class="part"><b>15.</b> (a) (i) Distinguish between the genotype and the phenotype of an organism. (ii) Explain what is meant by incomplete dominance. (iii) Using a Punnett square, show the offspring of two pink-flowered plants …</div>
+      <div class="part">(b) (i) What is meant by a sex-linked characteristic? (ii) A colour-blind man and a woman who is a carrier have children. Show the possible genotypes …</div>
+      <div class="part x">(c) Answer any two of the following: …</div>
+      <span class="scanl" data-base="scanl" data-cls="on|"></span>
+    </div>
+    <div class="outp">
+      <div class="fn"><span style="color:#94a3b8">download_papers.py →</span> <b>2024</b> Biology HL paper + marking scheme (PDF)</div>
+      <div class="fn" data-at="1"><b>2024_c_question_15_a</b>_1_4_information_of_life_genetic_inheritance.png</div>
+      <div class="fn" data-at="2"><span style="color:#94a3b8">Biology-higher/</span><b>1.4 Information of Life - Genetic Inheritance/</b> · 28 parts</div>
+      <div class="fn" data-at="3"><span style="color:#94a3b8">Biology-higher/marking-schemes/</span><b>2024_c_question_15_a_scheme.png</b></div>
+      <div class="json" data-at="4">{ <span class="k">"year"</span>: <span class="n">2024</span>, <span class="k">"paper"</span>: <span class="s">"C"</span>,
+  <span class="k">"question"</span>: <span class="n">15</span>, <span class="k">"parts"</span>: <span class="s">"a"</span>,
+  <span class="k">"deferred"</span>: <span class="n">false</span>,
+  <span class="k">"scheme"</span>: <span class="s">"…/2024_c_question_15_a_scheme.png"</span> }</div>
+    </div>
+  </div>
+  
+  <p class="foot">File names, folder and manifest entry are real, from the Biology HL bank.</p>
+</section>
+
+<!-- 11 stack -->
+<section class="slide dark" id="stack" data-steps="5">
+  <h2>How it's <em>built</em></h2>
+  <div class="flow">
+    <div class="stg" data-base="stg" data-cls="lit|||||"><h3>1 · Pages</h3><p>Plain HTML, CSS and JavaScript. No build step: Vercel serves the repo with CSP and cache headers</p><span class="tag">Vercel</span><span class="tag">vanilla JS</span></div>
+    <div class="stg" data-base="stg" data-cls="|lit||||"><h3>2 · Accounts</h3><p>Email or Google sign-in. Postgres with row-level security, schema kept as migrations</p><span class="tag">Supabase</span><span class="tag">RLS</span></div>
+    <div class="stg" data-base="stg" data-cls="||lit|||"><h3>3 · Functions</h3><p>mark-answer-rag, ai-analysis and subject-deep-dive check the plan's limit, then call the AI</p><span class="tag">Edge Functions</span></div>
+    <div class="stg" data-base="stg" data-cls="|||lit||"><h3>4 · AI</h3><p>Claude marks against the scheme and Chief Examiner reports. OpenAI reads photos and writes insights</p><span class="tag">Claude</span><span class="tag">OpenAI</span></div>
+    <div class="stg" data-base="stg" data-cls="||||lit|"><h3>5 · Plans</h3><p>Free, Plus and Premium through Stripe Checkout and the billing portal</p><span class="tag">Stripe</span></div>
+  </div>
+  <div class="rail"><span class="dot" data-lpos="10|30|50|70|90|90"></span></div>
+  <p class="cap" data-seq="A student opens the corrector. It's a static page, cached at the edge, that works the same on a phone.|Supabase checks who they are. Row-level security means the browser can only ever read that student's own rows.|The edge function checks this week's allowance first. Over the limit, it answers 429 and nothing is spent.|The answer is read, the right scheme criteria are loaded, and Claude marks it against them.|The report comes back and is saved to the student's log. Paid plans raise the limits.|Every pull request runs the checks below and gets its own Vercel preview. Merging to main deploys.">x</p>
+  <div class="row" style="gap:40px;flex:none;margin-top:24px">
+    <table class="wr">
+      <tr><th>Part</th><th>Where</th><th>Kept in the repo as</th></tr>
+      <tr><td>Site</td><td>Vercel, static</td><td><code>*.html</code> <code>js/</code> <code>css/</code> <code>vercel.json</code></td></tr>
+      <tr><td>Auth and data</td><td>Supabase, hosted in the EU</td><td><code>supabase/migrations/</code></td></tr>
+      <tr><td>Question banks</td><td>Served with the site</td><td><code>exam-questions/*/questions_manifest.json</code></td></tr>
+      <tr><td>Marking and insights</td><td>Supabase Edge Functions</td><td><code>mark-answer-rag</code> <code>ai-analysis</code> <code>subject-deep-dive</code></td></tr>
+      <tr><td>Payments</td><td>Stripe</td><td><code>stripe-checkout</code> <code>stripe-portal</code></td></tr>
+    </table>
+    <div class="ci" data-at="5">
+      <div class="lbl" style="color:#94a3b8;font-size:15px;width:100%">Every pull request</div>
+      <span><svg class="i"><use href="#i-check"/></svg>ESLint</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Playwright, desktop and phone</span>
+      <span><svg class="i"><use href="#i-check"/></svg>axe: WCAG 2.1 AA</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Every asset path checked</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Supabase schema lint</span>
+      <span><svg class="i"><use href="#i-globe"/></svg>Vercel preview URL</span>
+    </div>
+  </div>
+  <p class="foot">From the repo's runbook and CI workflow. Function names are the ones the site calls.</p>
+</section>
+
+<!-- 12 close -->
+<section class="slide green" id="end" data-steps="2" style="justify-content:center">
+  <h2 style="font-size:76px">Built around the Irish exams</h2>
+  <div class="row" style="margin-top:20px;gap:44px;flex:none">
+    <div class="col" style="flex:1" data-at="1"><div class="lbl" style="color:#c8e6c9;font-size:16px">Live now</div><p style="font-size:27px;line-height:1.45">Timer, planner, countdown, stats, journal, question banks and classrooms. The tracker covers <b>23 Leaving Cert and 16 Junior Cycle subjects</b>. AI marking is <b>paused for an upgrade</b> (since 1 Dec 2026).</p></div>
+    <div class="col" style="flex:1" data-at="2"><div class="lbl" style="color:#c8e6c9;font-size:16px">Try it</div><p class="url">studyrightireland.com</p><p style="font-size:22px;color:#e8f5e9;margin-top:12px">Free to start, no card. Not affiliated with the State Examinations Commission.</p></div>
+  </div>
+  </section>
+
+</div>
+<div id="hud"><span></span></div>
+<div id="hint">← → step · ↑ ↓ slide</div>
+<script>
+(() => {
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0, enteredAt = 0, stepAt = 0, lastCur = -1;
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+const pick = str => { const v = String(str).split('|'); return v[Math.min(step, v.length - 1)]; };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad = n => String(Math.floor(n)).padStart(2, '0');
+const mmss = s => pad(s / 60) + ':' + pad(s % 60);
+
+// ---------- numbers that count ----------
+const fmt = (e, v) => {
+  const f = e.dataset.fmt, dp = +(e.dataset.dp || 0);
+  if (f === 'hm') { const m = Math.round(v); return `${Math.floor(m / 60)}h ${m % 60}m`; }
+  if (f === ',') return Math.round(v).toLocaleString('en-IE');
+  return v.toFixed(dp);
+};
+const tween = (e, from, to) => {
+  const id = (e._tw = (e._tw || 0) + 1), t0 = performance.now(), d = 1000;
+  if (still || from === to) { e.textContent = fmt(e, to); return; }
+  const go = now => { if (e._tw !== id) return; const k = Math.min(1, (now - t0) / d), q = 1 - Math.pow(1 - k, 3); e.textContent = fmt(e, from + (to - from) * q); if (k < 1) requestAnimationFrame(go); else if (from < to) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } };
+  requestAnimationFrame(go);
+};
+
+// ---------- built content ----------
+{ // Leaving Cert countdown: the site's own rule, first Wednesday of June (js/site.js)
+  const fw = y => { const d = new Date(Date.UTC(y, 5, 1)); while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1); return d; };
+  const now = new Date(); let t = fw(now.getUTCFullYear()); if (now > t) t = fw(now.getUTCFullYear() + 1);
+  const days = Math.max(0, Math.ceil((t - now) / 86400000));
+  const el = $('#lcdays'); el.dataset.num = `0|0|0|${days}|${days}`; $('#lcyear').textContent = t.getUTCFullYear();
+}
+{ // planner blocks: [day 0-6, start hour, end hour, class, label, at]
+  const B = [
+    [0, 16.5, 17.5, 'c-ma', 'Maths'], [0, 19, 20, 'c-bio', 'Biology'],
+    [1, 17, 18, 'c-en', 'English'], [1, 19.5, 20.5, 'c-ch', 'Chemistry'],
+    [2, 16.5, 17.25, 'c-ga', 'Irish'], [2, 18, 19, 'c-bio', 'Biology', 'move'],
+    [3, 17, 18.5, 'c-ma', 'Maths'], [3, 19.5, 20.25, 'c-ga', 'Irish'],
+    [4, 16.5, 17.5, 'c-bio', 'Biology'],
+    [5, 17, 18.5, 'c-en', 'English'], [5, 19, 20, 'c-ma', 'Maths'],
+    [6, 17, 18.5, 'c-bio', 'Biology'], [6, 19, 20, 'c-ga', 'Irish'],
+  ];
+  const g = $('#pgrid'), H = 64, col = d => `calc(${d} * 100% / 7 + 4px)`, w = 'calc(100% / 7 - 8px)';
+  const t = h => `${Math.floor(h)}:${pad((h % 1) * 60)}`;
+  const top = h => (h - 16) * H + 2;
+  let html = '';
+  B.forEach(([d, s, e, c, l, mv], i) => {
+    const pos = mv ? `data-top="${top(s)}|${top(s)}|${top(20)}"` : '';
+    html += `<div class="blk ${c}" data-at="1" ${pos} style="left:${col(d)};width:${w};top:${top(s)}px;height:${(e - s) * H - 4}px;transition-delay:${i * 50}ms">${l}<small data-seq="${mv ? `${t(s)}–${t(e)}|${t(s)}–${t(e)}|20:00–21:00` : `${t(s)}–${t(e)}`}">${t(s)}–${t(e)}</small></div>`;
+  });
+  html += `<div class="blk c-sp" data-at="2" style="left:${col(2)};width:${w};top:${top(18)}px;height:${1.5 * H - 4}px">Training<small>Sport · 18:00–19:30</small></div>`;
+  g.innerHTML = html;
+}
+{ // 14-week heatmap, 7 days a column, today is the 6th day of the last column
+  const hm = $('#hm'), pal = ['#eef1f5', '#c8e6c9', '#81c784', '#4caf50', '#2e7d32'];
+  let seed = 7, html = '';
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let w = 0; w < 14; w++) for (let d = 0; d < 7; d++) {
+    const future = w === 13 && d > 4;
+    const lvl = future ? 0 : Math.min(4, Math.floor(rnd() * 3 + rnd() * (1 + w / 6)));
+    html += `<i data-c="${pal[lvl]}" style="transition-delay:${w * 45}ms"></i>`;
+  }
+  hm.innerHTML = html;
+}
+
+// ---------- per-slide behaviour ----------
+const S = {};
+let timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+S.t = { tick(now) { const left = 1500 - ((now - enteredAt) / 1000) % 1500; $('#tclock').textContent = mmss(left); } };
+S.timer = { tick(now) {
+  const d = $('#tdisp');
+  if (step < 3) d.textContent = '00:00';
+  else if (step === 3) d.textContent = '25:00';
+  else if (step === 4) d.textContent = mmss(Math.max(0, Math.ceil(1500 - (now - stepAt) / 1000 * 60)));
+  else d.textContent = '00:00';
+} };
+S.qs = { t0: 0, enter(k) { if (k < 2) this.t0 = 0; else if (!this.t0) this.t0 = performance.now(); }, tick(now) { $('#qwork').textContent = this.t0 ? mmss((now - this.t0) / 1000) : '00:00'; } };
+S.stats = { enter(k) { $$('#hm i').forEach(i => i.style.background = k >= 3 ? i.dataset.c : '#eef1f5'); } };
+S.mark = { enter(k) {
+  const ps = $$('#pipe .ps'), bar = $('#pipebar');
+  ps.forEach(p => p.className = 'ps' + (k >= 4 ? ' done' : ''));
+  bar.style.width = k >= 4 ? '100%' : '0%';
+  ps.forEach(p => { const ic = $('use', p); ic.setAttribute('href', ic.dataset.h || (ic.dataset.h = ic.getAttribute('href'))); });
+  if (k !== 3) return;
+  ps.forEach((p, i) => {
+    later(() => { p.className = 'ps run'; $('use', p).setAttribute('href', '#i-spin'); bar.style.width = (i / ps.length * 100 + 8) + '%'; }, 500 + i * 650);
+    later(() => { p.className = 'ps done'; $('use', p).setAttribute('href', '#i-check'); bar.style.width = ((i + 1) / ps.length * 100) + '%'; }, 500 + i * 650 + 600);
+  });
+} };
+
+// ---------- the deck ----------
+const render = () => {
+  timers.forEach(clearTimeout); timers = [];
+  slides.forEach((s, i) => { s.classList.toggle('active', i === cur); s.classList.toggle('past', i < cur); });
+  const s = slides[cur], fresh = cur !== lastCur;
+  if (fresh) { enteredAt = performance.now(); lastCur = cur; }
+  stepAt = performance.now();
+  $$('[data-at]', s).forEach(e => e.classList.toggle('on', step >= +e.dataset.at));
+  $$('[data-seq]', s).forEach(e => { const t = pick(e.dataset.seq); if (e.dataset.shown !== t) { const first = e.dataset.shown == null || fresh; e.dataset.shown = t; e.textContent = t; if (!first) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } } });
+  $$('[data-num]', s).forEach(e => {
+    const to = +pick(e.dataset.num);
+    let from = e._v;
+    if (fresh) from = e.dataset.from != null ? +e.dataset.from : to;
+    e._v = to; tween(e, from ?? to, to);
+  });
+  $$('[data-w]', s).forEach(e => e.style.width = pick(e.dataset.w) + '%');
+  $$('[data-h]', s).forEach(e => e.style.height = pick(e.dataset.h) + '%');
+  $$('[data-top]', s).forEach(e => e.style.top = pick(e.dataset.top) + 'px');
+  $$('[data-arc]', s).forEach(e => e.style.strokeDashoffset = 100 - +pick(e.dataset.arc));
+  $$('[data-cls]', s).forEach(e => { e.className = ((e.dataset.base || '') + ' ' + pick(e.dataset.cls)).trim(); });
+  $$('[data-lpos]', s).forEach(e => e.style.left = pick(e.dataset.lpos) + '%');
+  S[s.id]?.enter?.(step);
+  $('#hud span').style.width = ((cur + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', `#${cur + 1}.${step}`);
+};
+const loop = now => { S[slides[cur].id]?.tick?.(now); requestAnimationFrame(loop); };
+const max = i => +slides[i].dataset.steps || 0;
+const next = () => { if (step < max(cur)) step++; else if (cur < slides.length - 1) { cur++; step = 0; } render(); };
+const prev = () => { if (step > 0) step--; else if (cur > 0) { cur--; step = max(cur); } render(); };
+const go = i => { cur = Math.max(0, Math.min(slides.length - 1, i)); step = 0; render(); };
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key === 'f') document.documentElement.requestFullscreen?.().catch(() => {});
+});
+addEventListener('click', e => (e.clientX > innerWidth / 2 ? next : prev)());
+const m = /^#(\d+)\.(\d+)$/.exec(location.hash); if (m) { cur = Math.min(slides.length - 1, +m[1] - 1); step = Math.min(max(cur), +m[2]); }
+render(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

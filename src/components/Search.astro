@@ -1,0 +1,158 @@
+---
+// Search across every tab and project. The index is built in the browser the first time search opens,
+// from the pages themselves, so it always matches what is published. Draft placeholders are left out.
+---
+<button type="button" class="search-open" data-search-open aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  <span>Search</span>
+  <span class="search-open__hint" data-search-hint>Ctrl K</span>
+</button>
+<dialog class="search" data-search aria-label="Search the portfolio" transition:persist="search">
+  <div class="search__field">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input type="search" data-search-input placeholder="Search projects, values, talks…" aria-label="Search" aria-controls="search-results" autocomplete="off" spellcheck="false" />
+    <button type="button" class="search__close" data-search-close>Esc</button>
+  </div>
+  <ul id="search-results" class="search__results" role="listbox" data-search-results></ul>
+  <p class="search__status" data-search-status aria-live="polite"></p>
+</dialog>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  // Show the shortcut the way this computer writes it: ⌘ K on a Mac, Ctrl K elsewhere
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const label = () => document.querySelectorAll('[data-search-hint]').forEach((el) => { el.textContent = mac ? '⌘ K' : 'Ctrl K'; });
+  label();
+  document.addEventListener('astro:page-load', label);
+
+  interface Entry { url: string; page: string; heading: string; text: string }
+  const norm = (p: string) => (p === '/' ? '/' : p.replace(/\/$/, ''));
+  const SKIP = '.slot, .target, .draft, .todo, .eyebrow, .sweep, [aria-hidden="true"]';
+  let index: Promise<Entry[]> | undefined;
+  let hits: Entry[] = [], active = 0;
+
+  const dialog = () => document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = () => document.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const list = () => document.querySelector<HTMLUListElement>('[data-search-results]')!;
+  const status = () => document.querySelector<HTMLElement>('[data-search-status]')!;
+
+  const pages = () => {
+    const tabs: string[] = JSON.parse(document.body.dataset.tabs ?? '[]');
+    const projects: Record<string, unknown> = JSON.parse(document.body.dataset.projects ?? '{}');
+    return [...tabs, ...Object.keys(projects).map((s) => `/projects/${s}`)];
+  };
+
+  // One entry per heading or block of prose, labelled with its page and the heading above it
+  const read = (url: string, html: string): Entry[] => {
+    const main = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
+    if (!main) return [];
+    main.querySelectorAll(SKIP).forEach((el) => el.remove());
+    // Keep words in neighbouring elements apart, e.g. a label and the text after it
+    main.querySelectorAll('*').forEach((el) => el.append(' '));
+    const page = main.querySelector('h1')?.textContent?.trim() ?? url;
+    const out: Entry[] = [];
+    let heading = page;
+    main.querySelectorAll('h1, h2, h3, p, li, dd, dt, figcaption').forEach((el) => {
+      if (el.closest('li') && el.tagName !== 'LI' && el.closest('li') !== el) return; // read list items whole
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      if (/^H[12]$/.test(el.tagName)) heading = text;
+      out.push({ url, page, heading, text });
+    });
+    return out;
+  };
+
+  const build = () => (index ??= Promise.all(pages().map(async (url) => {
+    try { const r = await fetch(url); return r.ok ? read(url, await r.text()) : []; } catch { return []; }
+  })).then((all) => all.flat()));
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const terms = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean);
+
+  // A short window of text around the first match, with every match marked
+  const snippet = (text: string, words: string[]) => {
+    const at = Math.max(0, text.toLowerCase().indexOf(words[0]));
+    const start = Math.max(0, at - 50), end = Math.min(text.length, at + 110);
+    let s = esc((start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : ''));
+    for (const w of words) s = s.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
+    return s;
+  };
+
+  const render = async () => {
+    const q = input().value.trim();
+    const words = terms(q);
+    if (!words.length) { hits = []; list().innerHTML = ''; status().textContent = ''; return; }
+    const all = await build();
+    if (q !== input().value.trim()) return; // typed on while loading
+    const score = (e: Entry) => {
+      const t = e.text.toLowerCase(), h = e.heading.toLowerCase(), p = e.page.toLowerCase();
+      if (!words.every((w) => t.includes(w) || h.includes(w) || p.includes(w))) return 0;
+      return words.reduce((n, w) => n + (p.includes(w) ? 3 : 0) + (h.includes(w) ? 2 : 0) + (t.includes(w) ? 1 : 0), 0) + (e.text === e.heading ? 1 : 0);
+    };
+    // At most three results from any one page, so a search shows everywhere a thing comes up
+    const seen = new Set<string>(), perPage = new Map<string, number>();
+    hits = all.map((e) => ({ e, s: score(e) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.e)
+      .filter((e) => {
+        const k = e.url + '|' + e.text, n = perPage.get(e.url) ?? 0;
+        if (seen.has(k) || n >= 3) return false;
+        seen.add(k); perPage.set(e.url, n + 1); return true;
+      }).slice(0, 12);
+    active = 0;
+    list().innerHTML = hits.map((e, i) => `<li role="option" id="search-hit-${i}" data-i="${i}" aria-selected="${i === 0}">
+        <span class="search__where">${esc(e.page)}${e.heading !== e.page ? ` <span>/ ${esc(e.heading)}</span>` : ''}</span>
+        <span class="search__text">${snippet(e.text, words)}</span></li>`).join('');
+    status().textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : `Nothing found for “${q}”`;
+    input().setAttribute('aria-activedescendant', hits.length ? 'search-hit-0' : '');
+  };
+
+  const move = (d: number) => {
+    if (!hits.length) return;
+    active = (active + d + hits.length) % hits.length;
+    list().querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    list().children[active]?.scrollIntoView({ block: 'nearest' });
+    input().setAttribute('aria-activedescendant', `search-hit-${active}`);
+  };
+
+  // Go to the page, then scroll to the matching text and flash it
+  const go = (e: Entry) => {
+    dialog().close();
+    sessionStorage.setItem('search-target', e.text);
+    if (norm(location.pathname) === e.url) reveal(); else navigate(e.url);
+  };
+  const squash = (s: string) => s.replace(/\s+/g, '');
+  const reveal = () => {
+    const text = sessionStorage.getItem('search-target');
+    if (!text) return;
+    sessionStorage.removeItem('search-target');
+    const el = [...document.querySelectorAll<HTMLElement>('main h1, main h2, main h3, main p, main li, main dd, main dt, main figcaption')]
+      .find((x) => squash(x.textContent ?? '').includes(squash(text).slice(0, 80)));
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el.classList.remove('search-hit'); void el.offsetWidth; el.classList.add('search-hit');
+  };
+
+  const open = () => {
+    const d = dialog();
+    if (d.open) return;
+    d.showModal();
+    input().select();
+    build(); // start loading while the person types
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t.closest?.('[data-search-open]')) open();
+    else if (t.closest?.('[data-search-close]') || t === dialog()) dialog().close();
+    else { const li = t.closest?.<HTMLElement>('[data-search-results] li'); if (li) go(hits[+li.dataset.i!]); }
+  });
+  document.addEventListener('input', (e) => { if ((e.target as Element).matches?.('[data-search-input]')) render(); });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); return; }
+    if (!dialog()?.open) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter' && hits[active]) { e.preventDefault(); go(hits[active]); }
+  });
+  document.addEventListener('astro:page-load', () => setTimeout(reveal, 50));
+</script>

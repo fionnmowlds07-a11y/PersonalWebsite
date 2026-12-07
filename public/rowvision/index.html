@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RowVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, exact, a coach who only says what the footage shows
+   IDEA the real app acted out over real footage: Fionn's own pair clip, with the skeleton and angles drawn live from its pose data
+   COLOUR RowVision's "black water": near-black ground, footage as the colour, green #35d07f kept for data and the main button
+   TYPE Bricolage Grotesque 800 for headings + DM Sans
+   LAYOUT 1920x1080 stage scaled to the window; arrow keys step through builds then slides */
+:root{--water:#020403;--ground:#070b09;--panel:#121a15;--quiet:#1f2b24;--line:#ffffff1f;--soft:#a9bdb0;--hl:#35d07f;--hl2:#4be38a;--pale:#b6f2c9;--ink:#04140b;--link:#7fe3ad;--cbg:#fff1d6;--caution:#6b4700;--amber:#e9b949;--danger:#ff8f85}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font:28px/1.4 "DM Sans",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;padding:72px 100px;background:radial-gradient(70% 640px at 80% 0%,#0d1f17,transparent 72%),var(--water);opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s;transform:translateX(60px);display:flex;flex-direction:column;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.slide.past{transform:translateX(-60px)}
+.slide.green{background:radial-gradient(80% 700px at 20% 110%,#35d07f33,transparent 70%),#06160e}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1}
+h2{font-size:62px;margin-bottom:34px}
+h2 em{font-style:normal;color:var(--hl2)}
+.lead{font-size:34px;color:var(--soft);max-width:1300px}
+.lead b{color:#fff}
+[data-at]{opacity:0;transform:translateY(18px);transition:opacity .45s,transform .45s}
+[data-at].on{opacity:1;transform:none}
+.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.18);color:var(--hl2)}}
+.row{display:flex;gap:48px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:#ffffff0d;border:1px solid var(--line);border-radius:18px;padding:24px 28px}
+.card.hl{background:var(--hl);color:var(--ink);border-color:var(--hl)}
+.k{font-size:19px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.hl .k{color:#04140bb0}
+.foot{position:absolute;left:100px;bottom:34px;font-size:18px;color:#a9bdb0b0}
+.tap{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#35d07f55;border:3px solid var(--hl2);pointer-events:none;opacity:0}
+.tap.on{animation:tap 1.1s .15s both}
+@keyframes tap{0%{transform:scale(.3);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.btn-tap{position:relative}
+.btn-tap .tap{left:50%;top:50%}
+/* app window */
+.app{background:var(--ground);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 60px 120px -50px #35d07f40,0 30px 60px -30px #000;font-size:18px;line-height:1.4}
+.tb{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;background:#050807;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.tbi{width:18px;height:18px;border-radius:4px;vertical-align:-4px;margin-right:8px}
+.tb i{font-style:normal;display:inline-block;width:40px;text-align:center;font-size:15px}
+.body{flex:1;display:flex;min-height:0}
+.side{width:210px;flex:none;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.side .logo{font:800 21px "Bricolage Grotesque";letter-spacing:-.02em;padding:0 12px 16px}
+.side a{display:flex;gap:10px;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:16px}
+.side a.cur{background:#ffffff1f;font-weight:700}
+.side a svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8}
+.side .space{margin-top:auto;background:var(--panel);border-radius:12px;padding:14px;font-size:13px;color:var(--soft)}
+.side .space b{display:block;color:#fff;font:800 15px "Bricolage Grotesque";margin-bottom:8px}
+.side .space span{display:block;height:5px;border-radius:3px;background:var(--quiet);margin-bottom:8px}
+.side .space span::before{content:"";display:block;width:6%;height:100%;border-radius:3px;background:var(--hl)}
+.side .upd{background:#35d07f1f;color:var(--pale);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+.main{flex:1;min-width:0;padding:22px 26px;display:flex;flex-direction:column;gap:14px;position:relative}
+.main h3{font-size:34px}
+.sub{color:var(--soft);font-size:16px}
+.pn{background:var(--panel);border-radius:14px;padding:16px 18px}
+.pn h4{font:800 22px "Bricolage Grotesque";letter-spacing:-.02em;margin-bottom:8px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;background:var(--quiet);font-weight:500;font-size:16px;white-space:nowrap;transition:background .3s,color .3s}
+.b.go{background:var(--hl);color:var(--ink);font-weight:700}
+.b.on{background:var(--hl);color:var(--ink);font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .b{min-width:54px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{background:var(--panel);border-radius:14px;padding:12px 16px;min-height:104px}
+.tile .k{font-size:14px;color:#fff;margin-bottom:0}
+.tile .n{font:800 52px/1.05 "Bricolage Grotesque";letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tile small{display:block;font-size:13px;color:var(--soft);line-height:1.3}
+.tile.big{background:var(--hl);color:var(--ink)}
+.tile.big .k,.tile.big small{color:var(--ink)}
+.warn{background:var(--cbg);color:var(--caution);border-radius:10px;padding:9px 16px;font-size:15px}
+/* video stage */
+.vs{position:relative;overflow:hidden;border-radius:12px;background:#000;aspect-ratio:848/478}
+.vs .vz{position:absolute;inset:0;transform-origin:0 0}
+.vs video,.vs canvas,.vs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.strip{display:flex;gap:0;align-items:center;height:22px;background:#ffffff10;border-radius:11px;position:relative;overflow:hidden}
+.strip i{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;background:var(--hl)}
+.strip i.f{border-radius:2px;background:#fff}
+.strip u{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 2px #000}
+.reads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reads div{background:var(--panel);border-radius:12px;padding:8px 14px}
+.reads b{display:block;font:800 34px "Bricolage Grotesque";font-variant-numeric:tabular-nums}
+.reads span{font-size:14px;font-weight:700}
+.sc{padding:12px 0;border-top:1px solid var(--line)}
+.sc:first-of-type{border-top:0}
+.sc .h{display:flex;justify-content:space-between;font-size:17px}
+.sc .h b{font-weight:700}
+.sc p{font-size:14px;color:var(--soft);margin:2px 0 8px}
+.lane{position:relative;height:10px;border-radius:5px;background:#ffffff14}
+.lane .t{position:absolute;top:0;bottom:0;background:#35d07fa0;border-radius:5px;transition:left .7s,width .7s}
+.lane .y{position:absolute;top:-4px;width:8px;height:18px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #000;transition:left .9s cubic-bezier(.3,1.3,.5,1)}
+.wn a{color:var(--link);text-decoration:underline;text-underline-offset:4px}
+/* phone */
+.lphone{width:900px;height:470px;border-radius:54px;background:#111;padding:16px;box-shadow:0 30px 70px #000a;flex:none;position:relative}
+.lphone .scr{position:relative;height:100%;border-radius:40px;overflow:hidden;background:#000}
+.lphone video{width:100%;height:100%;object-fit:cover;display:block}
+.rec{position:absolute;left:26px;top:20px;font:700 18px "DM Sans";display:flex;gap:8px;align-items:center;background:#0008;padding:4px 12px;border-radius:99px}
+.rec::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff4d4d;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.scan{position:absolute;left:0;right:0;top:-120px;height:120px;background:linear-gradient(#35d07f00,#35d07f55,#35d07f00);opacity:0}
+.scan.on{opacity:1;animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{to{top:100%}}
+/* chips */
+.chips{display:flex;gap:16px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#ffffff14;border:1px solid var(--line);border-radius:99px;padding:8px 22px 8px 10px;font-weight:700;font-size:23px;backdrop-filter:blur(6px)}
+.chip i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--ink);font:800 17px "DM Sans";font-style:normal}
+/* steps list */
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 0;font-size:17px;color:var(--soft);transition:color .3s}
+.steps li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #ffffff40;transition:all .3s}
+.steps li.done{color:#fff}
+.steps li.done::before{background:var(--hl) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="%2304140b" stroke-width="3.4"/></svg>') center/16px no-repeat;border-color:var(--hl)}
+.steps li.now{color:#fff;font-weight:700}
+.steps li.now::before{border-color:var(--hl);border-top-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{height:10px;border-radius:5px;background:#ffffff14;overflow:hidden}
+.prog span{display:block;height:100%;width:0;background:var(--hl);transition:width 2.4s cubic-bezier(.4,0,.2,1)}
+/* rig */
+.boat{position:relative;height:74px;width:470px}
+.hull{position:absolute;left:0;right:0;top:27px;height:20px;border-radius:50%/100%;background:#e6e18a;opacity:.85}
+.seat{position:absolute;top:13px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 15px "DM Sans";color:var(--ink);background:var(--hl);border:3px solid var(--ground)}
+.seat.bs{background:#7fb3ff}
+.oar{position:absolute;width:6px;height:70px;border-radius:3px;background:#ddd;left:21px}
+.oar.up{top:-56px}.oar.dn{top:34px}
+/* chart */
+svg text{font-family:"DM Sans";fill:var(--soft)}
+#line{transition:stroke-dashoffset 2.4s ease-in-out}
+.dotc{opacity:0;transition:opacity .4s}
+.dotc.on{opacity:1}
+/* honest cards */
+.hc{flex:1;display:flex;flex-direction:column;gap:14px}
+.hc .vs{border-radius:14px}
+.verdict{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:10px;align-items:center;background:#000c;border-radius:12px;padding:10px 14px;font-size:20px;font-weight:700;opacity:0;transform:translateY(10px);transition:all .4s}
+.verdict.on{opacity:1;transform:none}
+.verdict i{font-style:normal;background:var(--cbg);color:var(--caution);border-radius:8px;padding:2px 10px;font-size:16px}
+.bands{display:grid;gap:6px}
+.bands div{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:#ffffff0d;font-size:18px;transition:background .4s,color .4s}
+.bands b{font:800 22px "Bricolage Grotesque"}
+.bands span{color:var(--soft)}
+.bands div.me{background:var(--hl);color:var(--ink)}
+.bands div.me span{color:var(--ink)}
+.bands .poor b{color:var(--danger)}
+/* crew board */
+table{border-collapse:collapse;width:100%;font-size:20px}
+th{text-align:left;font-size:14px;color:var(--soft);padding:8px 12px;border-bottom:1px solid #ffffff40;white-space:nowrap}
+th.sorted{color:#fff}
+th.sorted::after{content:" ▾"}
+td{padding:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.a{color:var(--amber);font-weight:700}
+.hand{display:grid;grid-template-columns:110px 1fr;gap:10px 14px;align-items:center;font-size:16px}
+.hand .lane{height:14px}
+.hand .m{position:absolute;top:-3px;width:20px;height:20px;margin-left:-10px;border-radius:50%;transition:left .9s cubic-bezier(.3,1.3,.5,1)}
+/* targets */
+.trow{display:grid;grid-template-columns:1fr 330px 150px 190px;gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.trow .nm{font-size:17px;font-weight:700}
+.trow .nm small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.rbar{position:relative;height:12px;border-radius:6px;background:#ffffff14}
+.rbar .r{position:absolute;top:0;bottom:0;background:#35d07f90;border-radius:6px;transition:left .8s,width .8s}
+.rbar .r::before,.rbar .r::after{content:"";position:absolute;top:-6px;width:8px;height:24px;border-radius:4px;background:#fff}
+.rbar .r::before{left:-4px}.rbar .r::after{right:-4px}
+.rbar .g{position:absolute;top:-5px;bottom:-5px;border:1px dashed #ffffff60;border-radius:6px}
+.nums{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--soft)}
+.nums b{display:inline-block;min-width:48px;text-align:center;padding:6px 0;border-radius:8px;background:var(--quiet);color:#fff;font-weight:700;font-size:16px}
+.tg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.tg span{width:44px;height:26px;border-radius:13px;background:var(--quiet);position:relative;flex:none;transition:background .3s}
+.tg span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .3s}
+.tg.on span{background:var(--hl)}
+.tg.on span::after{left:21px}
+/* pdf */
+.lay{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.lay div{border-radius:12px;padding:10px;background:#ffffff0d;border:2px solid transparent;font-size:14px;text-align:center;transition:all .3s}
+.lay div.sel{border-color:var(--hl);background:#35d07f1f}
+.lay i{display:block;aspect-ratio:210/297;background:#fff;border-radius:4px;margin-bottom:8px;position:relative;overflow:hidden}
+.lay i::before,.lay i::after{content:"";position:absolute;left:12%;right:12%;background:#c9d6cf;border-radius:2px}.lay i::before{top:9%;height:30%;background:#7fa894}.lay i::after{top:44%;height:30%;background:repeating-linear-gradient(#c9d6cf 0 6px,transparent 6px 14px)}.lay div:nth-child(3) i::before{height:18%}.lay div:nth-child(3) i::after{top:32%;height:60%}.lay div:nth-child(4) i::before{background:linear-gradient(135deg,transparent 45%,#0c7a43 46% 50%,transparent 51%)}
+.pages{position:relative;flex:1}
+.page{position:absolute;width:300px;aspect-ratio:210/297;background:#fff;color:#111;border-radius:6px;box-shadow:0 30px 60px #000a;padding:22px;font-size:12px;line-height:1.35;transition:all .9s cubic-bezier(.3,1.2,.4,1);opacity:0;left:200px;top:120px;transform:scale(.5)}
+.page h5{font:800 22px "Bricolage Grotesque";letter-spacing:-.02em;margin-bottom:4px}
+.page canvas{width:100%;display:block;border-radius:4px;margin:10px 0}
+.page .pr{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #0001}
+.page .gn{color:#0c7a43;font-weight:700}
+.fan .page{opacity:1;transform:none}
+.fan .p1{left:0;top:0;transform:rotate(-5deg)}
+.fan .p2{left:305px;top:40px;transform:rotate(1deg)}
+.fan .p3{left:610px;top:10px;transform:rotate(4deg)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:20px}
+.st{background:#ffffff0a;border:1px solid var(--line);border-radius:20px;padding:22px;min-height:250px;transition:background .4s,border-color .4s,transform .4s,color .4s}
+.st.lit{background:var(--hl);color:var(--ink);border-color:var(--hl);transform:translateY(-8px)}
+.st h3{font-size:30px;margin-bottom:12px}
+.st p{font-size:19px;line-height:1.38}
+.st .tag{display:inline-block;font:700 15px "DM Sans";padding:3px 10px;border-radius:8px;background:#ffffff18;margin:10px 4px 0 0}
+.st.lit .tag{background:#04140b22}
+.rail{position:relative;height:8px;border-radius:4px;background:#ffffff1c;margin:34px 0 28px}
+.dot{position:absolute;top:-12px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:var(--hl);box-shadow:0 0 0 8px #35d07f40;transition:left .9s cubic-bezier(.5,0,.3,1)}
+.cap{font-size:30px;min-height:90px}
+.big4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.big4 .n{font:800 92px/1 "Bricolage Grotesque";letter-spacing:-.04em;color:var(--hl2)}
+.big4 .l{font-size:22px;margin-top:10px;color:var(--soft)}
+/* title */
+#t{padding:0}
+#t .bg{position:absolute;left:0;top:-1px;width:1920px;height:1082px}
+#t .bg video,#t .bg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#t .shade{position:absolute;inset:0;background:linear-gradient(90deg,#020403f2 0%,#020403d0 38%,#02040340 70%,#02040300),linear-gradient(0deg,#020403c0,#02040300 40%)}
+#t .txt{position:absolute;left:100px;top:0;bottom:0;width:1000px;display:flex;flex-direction:column;justify-content:center;gap:30px}
+.logo-xl{font:800 176px/.9 "Bricolage Grotesque";letter-spacing:-.05em;display:flex;align-items:center;gap:26px}
+.logo-xl img{width:132px;height:132px;flex:none;border-radius:24%;box-shadow:0 0 0 1px #ffffff1f,0 18px 50px -10px #35d07f80}
+.live{position:absolute;right:60px;bottom:60px;display:flex;gap:10px}
+.live div{background:#000b;border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:150px;backdrop-filter:blur(6px)}
+.live span{display:block;font-size:15px;color:var(--soft);font-weight:700}
+.live b{font:800 40px "Bricolage Grotesque";font-variant-numeric:tabular-nums}
+.live small{position:absolute;right:0;top:-28px;font-size:15px;color:var(--soft);white-space:nowrap}
+#hud{position:fixed;left:0;right:0;bottom:0;height:6px;background:#ffffff14}
+#hud span{display:block;height:100%;background:var(--hl);transition:width .4s}
+#hint{position:fixed;right:18px;bottom:14px;font:500 14px "DM Sans";color:#ffffff60}
+@media (max-width:1100px){#hint{display:none}}
+@media (prefers-reduced-motion:reduce){.scan.on,.rec::before,.steps li.now::before{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 title: Fionn at stroke in a pair, skeleton drawn live -->
+<section class="slide" id="t" data-steps="2">
+  <div class="bg"><video src="media/pair.mp4" muted loop playsinline preload="auto" data-auto></video><canvas width="1696" height="956"></canvas></div>
+  <div class="shade"></div>
+  <div class="txt">
+    <h1 class="logo-xl" aria-label="RowVision"><img src="media/logo.png" alt="" width="132" height="132">RowVision</h1>
+    <p style="font:800 58px/1.05 'Bricolage Grotesque';letter-spacing:-.03em">See every stroke you row.</p>
+    <p class="lead" style="font-size:32px;max-width:920px">Phone footage from the coaching launch in, <b>a breakdown of every stroke, for every rower in the boat</b> out. Measured on your own computer.</p>
+    <div class="chips" data-at="1">
+      <span class="chip"><i>●</i>Live: version 0.3.1</span>
+      <span class="chip"><i>⊞</i>Windows and Linux</span>
+      <span class="chip"><i>€</i>Free</span>
+      <span class="chip"><i>⌂</i>Video stays on your computer</span>
+    </div>
+    <p class="lead" data-at="2" style="font-size:30px;max-width:920px">It would rather say <b>“not scored”</b> than show a number it can't defend.</p>
+  </div>
+  <div class="live" aria-hidden="true"><small>Read live from this clip · that's me at stroke</small><div><span>Body</span><b data-live="body">–</b></div><div><span>Knee</span><b data-live="knee">–</b></div><div><span>Elbow</span><b data-live="elbow">–</b></div></div>
+  <p class="foot" style="left:100px">Fionn Mowlds · founder and sole developer · rowvision.app &nbsp;·&nbsp; use → and ← to step through</p>
+</section>
+
+<!-- 2 problem -->
+<section class="slide" data-steps="3" id="prob">
+  <h2>You can't see yourself row</h2>
+  <div class="row" style="align-items:center;padding-bottom:60px">
+    <div class="lphone" style="width:1000px;height:560px"><div class="scr"><video src="media/bank.mp4" muted loop playsinline preload="auto" data-auto></video><span class="rec">Coach's phone</span><span class="scan" data-cls="||| on" data-base="scan"></span></div></div>
+    <div class="col" style="flex:1">
+      <div class="card" data-at="1"><p style="font-size:28px">A coach in the launch sees a few strokes at a time, from one side, <b>while steering.</b></p></div>
+      <div class="card" data-at="2"><p style="font-size:28px">The footage is already on their phone. Nobody measures it.</p></div>
+      <div class="card hl" data-at="3"><p style="font-size:28px;font-weight:700">RowVision measures every stroke of the outing from that clip. Nothing to fit to the boat, nothing to wear.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 add a video -->
+<section class="slide" data-steps="4" id="add">
+  <h2>Add a clip, say who you are</h2>
+  <div class="row">
+    <div class="app" style="width:1150px;flex:none;height:820px">
+      <div class="tb"><span><img class="tbi" src="media/logo.png" alt="">RowVision</span><span><i>–</i><i>□</i><i>✕</i></span></div>
+      <div class="body">
+        <nav class="side"><div class="logo">RowVision</div>
+          <a class="cur"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Clips</a>
+          <a><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Filming guide</a>
+          <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</a>
+          <div class="space"><b>Space on this computer</b><span></span>Videos 125 MB<br>15.2 GB free</div>
+        </nav>
+        <div class="main">
+          <h3>Add a video</h3>
+          <div class="pn" style="display:flex;gap:16px;align-items:center"><img src="media/catch.jpg" alt="" style="width:150px;border-radius:8px"><div style="flex:1"><b>outing-sunday.mp4</b><div class="sub">0:16 · 848 × 478 · the video stays where it is and is read from there</div></div><span class="b">Change video</span></div>
+          <div class="pn"><h4>Who to measure</h4>
+            <div class="seg"><span class="b on">Just me</span><span class="b">Whole crew</span></div>
+            <p class="sub" style="margin-top:8px">Only you are measured, which is quickest.</p></div>
+          <div class="pn"><h4>Boat and seat</h4>
+            <div class="seg" style="margin-bottom:12px"><span class="b">1x</span><span class="b">2x</span><span class="b btn-tap" data-base="b btn-tap" data-cls="|on|on|on|on">2-<span class="tap" data-at="1"></span></span><span class="b">4x</span><span class="b">4-</span><span class="b">4+</span><span class="b">8+</span>
+              <span style="width:20px"></span><span class="b" data-base="b" data-cls="|on|on|on|on">Stroke seat</span><span class="b">Bow seat</span></div>
+            <div data-at="1" style="display:flex;gap:28px;align-items:center">
+              <div class="boat"><div class="hull"></div>
+                <div class="seat bs" style="left:120px">B</div>
+                <div class="seat" style="left:290px">S</div>
+              </div>
+              <div class="sub"><b style="color:var(--hl)">●</b> Stroke side, oar on the rower's right<br><b style="color:#7fb3ff">●</b> Bow side, oar on the rower's left<br>Click a seat to move it to the other side.</div>
+            </div></div>
+          <div class="pn" data-at="2"><h4>Model</h4>
+            <div class="seg"><span class="b">Quicker</span><span class="b on">More accurate: places knees and legs better</span></div></div>
+          <div style="display:flex;gap:14px;align-items:center;margin-top:auto"><span class="b go btn-tap" style="min-height:50px;font-size:18px;padding:0 24px">Add to your clips<span class="tap" data-at="3"></span></span><span class="sub">Analysing uses a lot of your computer's power for several minutes.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="flex:1;justify-content:center">
+      <p class="lead" style="font-size:32px" data-seq="Choose a video from the computer. Side-on and close up works best.|A pair, stroke seat. Sweep boats are rigged seat by seat, so nothing assumes the sides alternate.|Pick the model per clip: quicker, or slower and better on knees and legs.|Clips queue up and run one after another on your own computer. Nothing is uploaded.|Clips queue up and run one after another on your own computer. Nothing is uploaded.">x</p>
+      <div class="card" data-at="4"><div class="k">Whole crew mode</div><p style="font-size:24px">A coach can measure every seat at once: just the boat and the rig, no “you”.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 tap yourself, then analyse -->
+<section class="slide" data-steps="3" id="run">
+  <h2>Tap yourself once. It follows you from there</h2>
+  <div class="app" style="flex:1">
+    <div class="tb"><span><img class="tbi" src="media/logo.png" alt="">RowVision</span><span><i>–</i><i>□</i><i>✕</i></span></div>
+    <div class="body">
+      <nav class="side"><div class="logo">RowVision</div>
+        <a class="cur"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Clips</a>
+        <a><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Filming guide</a>
+        <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</a>
+        <div class="space"><b>Space on this computer</b><span></span>Videos 125 MB<br>15.2 GB free</div>
+      </nav>
+      <div class="main" style="flex-direction:row;gap:26px">
+        <div class="col" style="width:1060px;flex:none;gap:12px">
+          <h3 data-seq="Which one is you?|Which one is you?|Analysing your clip|Your clip is ready">x</h3>
+          <p class="sub" data-seq="Tap yourself on this frame.|Tap yourself on this frame.|Measuring your rower. A 30 second clip takes about 10 minutes.|16 seconds, 5 strokes, 1 rower measured.">x</p>
+          <div class="vs" id="runv"><div class="vz"><video src="media/pair.mp4" muted playsinline preload="auto"></video><canvas width="1696" height="956"></canvas></div><span class="tap" id="runtap" data-at="1"></span></div>
+        </div>
+        <div class="col" style="flex:1;gap:16px;padding-top:6px">
+          <div class="pn"><h4>Analysis progress</h4>
+            <div class="prog" style="margin:10px 0 14px"><span data-w="0|0|72|100"></span></div>
+            <ul class="steps">
+              <li data-base="" data-cls="||done|done">Preparing the video</li>
+              <li data-base="" data-cls="||done|done">Finding every person</li>
+              <li data-base="" data-cls="||done|done">Following the crew</li>
+              <li data-base="" data-cls="||now|done">Measuring your rower</li>
+              <li data-base="" data-cls="|||done">Marking every catch and finish</li>
+            </ul></div>
+          <div class="pn" data-at="2"><p style="font-size:15px;color:var(--soft)">Running balanced: about half the computer's power, leaving room for your other programs.</p><p style="margin-top:8px"><span class="b" style="min-height:34px;font-size:14px">Change the speed</span></p></div>
+          <div class="pn" data-at="2"><h4>Waiting next</h4><p class="sub">tuesday-eight.mp4 · seat 3<br>saturday-single.mp4</p></div>
+          <span class="b go btn-tap" data-at="3" style="min-height:52px;font-size:18px;align-self:flex-start">See your results</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 results -->
+<section class="slide" data-steps="4" id="res" style="padding-top:44px;padding-bottom:40px">
+  <h2 style="font-size:50px;margin-bottom:20px">Every stroke, measured over the footage</h2>
+  <div class="app" style="flex:1">
+    <div class="tb"><span><img class="tbi" src="media/logo.png" alt="">RowVision</span><span><i>–</i><i>□</i><i>✕</i></span></div>
+    <div class="body">
+      <nav class="side"><div class="logo">RowVision</div>
+        <a class="cur"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Clips</a>
+        <a><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Filming guide</a>
+        <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</a>
+        <div class="space"><b>Space on this computer</b><span></span>Videos 125 MB<br>Scores and notes 334 KB<br>15.2 GB free</div>
+      </nav>
+      <div class="main" style="gap:10px;padding:16px 22px">
+        <div style="display:flex;align-items:baseline;gap:16px"><h3 style="font-size:30px">Sunday 21 September</h3><span class="sub" id="resstrokes">2- · stroke seat</span></div>
+        <div class="tiles">
+          <div class="tile big"><div class="k">Overall</div><div class="n" data-count="overall">0</div></div>
+          <div class="tile"><div class="k">Accuracy</div><div class="n" style="font-size:40px;padding-top:6px">Good</div><small>calibrated on 108 hand-labelled frames</small></div>
+          <div class="tile"><div class="k">Catch</div><div class="n" data-count="catch">0</div></div>
+          <div class="tile"><div class="k">Finish</div><div class="n" data-count="finish">0</div></div>
+          <div class="tile"><div class="k">Rate</div><div class="n" data-count="rate">0</div><small>strokes a minute</small></div>
+        </div>
+        <div style="display:flex;gap:18px;flex:1;min-height:0">
+          <div class="col" style="width:820px;flex:none;gap:8px">
+            <div style="font-size:16px"><b id="rest">Playing</b> <span class="sub" id="restime">0:00</span></div>
+            <div class="vs" id="resv"><div class="vz"><video src="media/pair.mp4" muted loop playsinline preload="auto"></video><canvas width="1696" height="956"></canvas></div></div>
+            <div class="strip" id="resstrip"><u></u></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="b" data-base="b" data-cls="go|go|||">Play</span><span class="b">Back 1</span><span class="b">Forward 1</span><span class="b">Last catch</span><span class="b btn-tap" data-base="b btn-tap" data-cls="||on|on|on">Next catch<span class="tap" data-at="2"></span></span><span class="b">Next finish</span><span class="b btn-tap" data-base="b btn-tap" data-cls="|on|on|on|on">Zoom to rower<span class="tap" data-at="1"></span></span>
+            </div>
+            <div class="reads"><div><span>Body</span><b data-live="body">–</b></div><div><span>Knee</span><b data-live="knee">–</b></div><div><span>Elbow</span><b data-live="elbow">–</b></div></div>
+          </div>
+          <div class="col" style="flex:1;gap:10px">
+            <div class="pn" style="padding:10px 18px">
+              <div class="sc"><div class="h"><span>Body angle at the catch</span><b data-score="catch">–</b></div><p data-text="catch">–</p><div class="lane"><span class="t" data-band="26,31,-10,45"></span><span class="y" data-you="catch"></span></div></div>
+              <div class="sc"><div class="h"><span>Knee angle at the catch</span><b>Not scored</b></div><p>Shown as a rough guide. Knee angles are hard to measure.</p><div class="lane"><span class="t" data-band="50,55,40,130"></span><span class="y" data-you="knee"></span></div></div>
+              <div class="sc"><div class="h"><span>Layback at the finish</span><b data-score="finish">–</b></div><p data-text="finish">–</p><div class="lane"><span class="t" data-band="-30,-20,-45,10"></span><span class="y" data-you="finish"></span></div></div>
+              <div class="sc"><div class="h"><span>Rate</span><b>Shown</b></div><p data-text="rate">–</p></div>
+            </div>
+            <div class="pn wn" data-at="4"><h4>Work on next</h4><p style="font-size:16px" data-text="next">–</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot" style="bottom:12px;font-size:15px">Mock-up of the 0.3.1 results screen. Angles and scores are worked out live in this page from the clip's pose, with RowVision's scoring rules but without its camera-angle correction. Accuracy shown as a sample.</p>
+</section>
+
+<!-- 6 stroke chart and pose against target -->
+<section class="slide" data-steps="3" id="chart">
+  <h2>Your body angle, through every stroke</h2>
+  <div class="row">
+    <div class="col" style="flex:1.55">
+      <div class="card" style="padding:18px 20px">
+        <svg viewBox="0 0 1060 640" width="100%" id="chartsvg" aria-label="Body angle through the clip">
+          <g id="grid"></g>
+          <rect id="bandC" x="50" width="1000" fill="#35d07f2a"/>
+          <rect id="bandF" x="50" width="1000" fill="#35d07f2a"/>
+          <text id="bandCt" x="1046" text-anchor="end" font-size="15" style="fill:var(--pale)">catch target 26–31° forward</text>
+          <text id="bandFt" x="1046" text-anchor="end" font-size="15" style="fill:var(--pale)">finish target 20–30° back</text>
+          <path id="line" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+          <g id="marks"></g>
+          <line id="ph" y1="10" y2="620" stroke="var(--hl2)" stroke-width="2"/>
+          <circle id="phd" r="7" fill="var(--hl2)"/>
+        </svg>
+      </div>
+      <p class="lead" style="font-size:26px" data-seq="Forward of upright is positive, back is negative. Green bands are the targets.|One line, read frame by frame from the skeleton.|Every catch and finish is marked and checked against its band.|Every catch and finish is marked and checked against its band.">x</p>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="vs" style="border-radius:16px"><video src="media/pair.mp4" muted loop playsinline preload="auto" data-auto id="chartv"></video></div>
+      <div class="card" data-at="3" style="flex:1;display:flex;flex-direction:column;padding:16px 20px">
+        <div class="k">Your pose against the target · the app shows it on a 3D model you can turn</div>
+        <svg viewBox="0 0 640 330" width="100%" id="fig" style="flex:1"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 honesty -->
+<section class="slide" data-steps="4" id="honest">
+  <h2>When it can't measure, it <em>says so</em></h2>
+  <div class="row" style="gap:28px">
+    <div class="hc"><div class="vs"><video src="media/far.mp4" muted loop playsinline preload="auto" data-auto></video><div class="verdict" data-base="verdict" data-cls="|on|on|on|on"><i>No scores</i>Rowers too small to measure. Film closer.</div></div>
+      <div class="tiles" style="grid-template-columns:repeat(3,1fr)" data-at="1"><div class="tile"><div class="k">Overall</div><div class="n" style="color:var(--soft)">–</div></div><div class="tile"><div class="k">Catch</div><div class="n" style="color:var(--soft)">–</div></div><div class="tile"><div class="k">Finish</div><div class="n" style="color:var(--soft)">–</div></div></div>
+      <p style="font-size:22px;color:var(--soft)">Too far away to place the joints, so no number at all, and advice instead.</p></div>
+    <div class="hc"><div class="vs"><video src="media/astern.mp4" muted loop playsinline preload="auto" data-auto></video><div class="verdict" data-base="verdict" data-cls="||on|on|on"><i>Not scored</i>Filmed from behind. Timing only.</div></div>
+      <div class="tiles" style="grid-template-columns:repeat(3,1fr)" data-at="2"><div class="tile"><div class="k">Overall</div><div class="n" style="font-size:30px;padding-top:8px">Not scored</div></div><div class="tile"><div class="k">Catch timing</div><div class="n" style="font-size:30px;padding-top:8px">In time</div><small>from hand movement</small></div><div class="tile"><div class="k">Rate</div><div class="n" data-text="ratev">–</div></div></div>
+      <p style="font-size:22px;color:var(--soft)">Up to 25° off side-on is measured as filmed, up to 60° is corrected, end-on gets no score.</p></div>
+    <div class="hc" style="flex:.9"><div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+      <div class="k">Every result carries an accuracy rating</div>
+      <div class="bands">
+        <div data-base="" data-cls="||||"><b>Excellent</b><span>almost every angle within 5°</span></div>
+        <div data-base="" data-cls="|||me|me"><b>Good</b><span>most angles within 5°</span></div>
+        <div><b>Fair</b><span>read with care</span></div>
+        <div class="poor"><b>Poor</b><span>overall score hidden behind a warning</span></div>
+      </div>
+      <p data-at="3" style="font-size:20px">Calibrated against my own hand labels: <b>108 frames from 12 clips, 2 px keypoint error.</b></p>
+      <p data-at="4" style="font-size:20px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line)">Knees are shown as a rough guide and <b>never scored</b>: they matched my hand labels within 5° only 21% of the time.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- 8 whole crew -->
+<section class="slide" data-steps="3" id="crew">
+  <h2>The whole crew, side by side</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <div class="card" style="padding:20px 24px">
+        <div class="k" style="color:#fff;font-size:22px;font-family:'Bricolage Grotesque';font-weight:800">Every rower, every number</div>
+        <p style="font-size:15px;color:var(--soft);margin-bottom:10px">Press a heading to sort, or a rower to open their results.</p>
+        <table id="crewt">
+          <thead><tr><th>Seat</th><th>Side</th><th data-base="" data-cls="|sorted|sorted|sorted">Catch angle</th><th>Layback</th><th>Drive time</th><th>Catch timing</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr data-r="s"><td><b>Stroke</b> · me</td><td>Stroke</td><td data-text="catchdeg">–</td><td data-text="findeg">–</td><td>0.82 s</td><td>leads</td><td data-text="overall">–</td></tr>
+            <tr data-r="b"><td><b>Bow</b></td><td>Bow</td><td class="a">22° fwd</td><td>24° back</td><td>0.86 s</td><td data-base="" data-cls="||a|a">~40 ms late</td><td>81</td></tr>
+          </tbody>
+        </table>
+        <p data-at="2" style="font-size:18px;margin-top:12px;color:var(--soft)">Each seat is timed against the rower it follows: in a pair, bow follows stroke. Amber is outside the target.</p>
+      </div>
+      <div class="card" data-at="3" style="padding:20px 24px">
+        <div class="k" style="color:#fff;font-size:22px;font-family:'Bricolage Grotesque';font-weight:800">Hand-over, part by part</div>
+        <p style="font-size:15px;color:var(--soft);margin-bottom:14px">When legs, body and arms do their work in the drive. Worked out from the angles, not from force on the handle.</p>
+        <div class="hand">
+          <span>Stroke</span><div class="lane"><span class="m" style="background:#fff;left:22%"></span><span class="m" style="background:var(--hl);left:50%"></span><span class="m" style="background:#7fb3ff;left:78%"></span></div>
+          <span>Bow</span><div class="lane"><span class="m" style="background:#fff;left:26%"></span><span class="m" style="background:var(--amber);left:38%"></span><span class="m" style="background:#7fb3ff;left:80%"></span></div>
+          <span></span><div class="sub" style="display:flex;gap:22px"><span>○ legs</span><span style="color:var(--hl)">● body</span><span style="color:#7fb3ff">● arms</span><span style="color:var(--amber)">● bow's body opens early</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="card" style="padding:20px 24px" data-at="3">
+        <div class="k" style="color:#fff;font-size:22px;font-family:'Bricolage Grotesque';font-weight:800">Compare two rowers</div>
+        <p style="font-size:15px;color:var(--soft);margin-bottom:16px">Every measure, on one lane each. Gaps over a tenth of the lane are marked in amber.</p>
+        <div class="hand" style="grid-template-columns:150px 1fr;gap:18px 14px">
+          <span>Catch angle</span><div class="lane"><span class="m" style="background:var(--hl);left:56%"></span><span class="m" style="background:#7fb3ff;left:58%"></span></div>
+          <span>Layback</span><div class="lane"><span class="m" style="background:var(--hl);left:40%"></span><span class="m" style="background:#7fb3ff;left:44%"></span></div>
+          <span>Drive time</span><div class="lane"><span class="m" style="background:var(--hl);left:46%"></span><span class="m" style="background:var(--amber);left:61%"></span></div>
+          <span></span><div class="sub" style="display:flex;gap:22px"><span style="color:var(--hl)">● stroke</span><span style="color:#7fb3ff">● bow</span></div>
+        </div>
+      </div>
+      <div class="vs" id="crewv" style="border-radius:16px"><div class="vz"><video src="media/pair.mp4" muted loop playsinline preload="auto" data-auto></video><canvas width="1696" height="956"></canvas></div></div>
+      <p class="lead" style="font-size:28px" data-seq="A coach can measure every seat in one clip, from a single to an eight.|Sort by any measure to see who sits outside the target.|Timing comes from hand movement, good to about 50 ms, and is never scored.|Compare any two rowers, or the same rower on another day.">x</p>
+    </div>
+  </div>
+  <p class="foot">Mock-up of the 0.3.1 crew board. Stroke's numbers come from this clip; bow's are illustrative.</p>
+</section>
+
+<!-- 9 targets in settings -->
+<section class="slide" data-steps="3" id="tgt">
+  <h2>Coaches set the targets. Scores update instantly</h2>
+  <div class="row">
+    <div class="app" style="width:1280px;flex:none;height:600px">
+      <div class="tb"><span><img class="tbi" src="media/logo.png" alt="">RowVision</span><span><i>–</i><i>□</i><i>✕</i></span></div>
+      <div class="body">
+        <nav class="side"><div class="logo">RowVision</div>
+          <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Clips</a>
+          <a><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Filming guide</a>
+          <a class="cur"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Settings</a>
+          <div class="upd">Version 0.3.1 is installed. You're up to date.</div>
+          <div class="space" style="margin-top:0"><b>Space on this computer</b><span></span>15.2 GB free</div>
+        </nav>
+        <div class="main">
+          <h3>Technique targets</h3>
+          <div class="seg"><span class="b" data-base="b" data-cls="on|||">General standard</span><span class="b" data-base="b" data-cls="|on|on|on">Your own setup</span></div>
+          <div class="pn" style="padding:6px 18px">
+            <div class="trow"><div class="nm">Body angle at the catch<small>degrees forward</small></div><div class="rbar"><span class="g" style="left:40%;width:12.5%"></span><span class="r" data-l="40|32.5|32.5|32.5" data-wd="12.5|12.5|12.5|12.5"></span></div><div class="nums"><b data-seq="26|23|23|23">26</b>to<b data-seq="31|28|28|28">31</b></div><label class="tg on"><span></span>Counts</label></div>
+            <div class="trow"><div class="nm">Layback at the finish<small>degrees back</small></div><div class="rbar"><span class="g" style="left:25%;width:25%"></span><span class="r" style="left:25%;width:25%"></span></div><div class="nums"><b>20</b>to<b>30</b></div><label class="tg on"><span></span>Counts</label></div>
+            <div class="trow"><div class="nm">Knee angle at the catch<small>a rough guide</small></div><div class="rbar"><span class="r" style="left:30%;width:12.5%;background:#ffffff40"></span></div><div class="nums"><b>50</b>to<b>55</b></div><label class="tg"><span></span>Shown only, no points</label></div>
+            <div class="trow"><div class="nm">Drive and recovery rhythm<small>share of the stroke in the drive</small></div><div class="rbar"><span class="r" style="left:42%;width:10%"></span></div><div class="nums"><b>42</b>to<b>52</b></div><label data-base="tg" data-cls="on|on|||"><span></span><em style="font-style:normal" data-seq="Counts|Counts|Shown only, no points|Shown only, no points">Counts</em></label></div>
+          </div>
+          <p class="sub" data-at="3">Angle ranges are 5° wide at most. <u>Reset everything to the general standard</u></p>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="card hl" style="padding:30px"><div class="k">Your latest clip scores</div><div style="font:800 140px/1 'Bricolage Grotesque';letter-spacing:-.04em" data-seq="x|x|x|x" id="tscore">–</div>
+        <p style="font-size:20px;margin-top:10px">With these ranges, worked out again from what was measured. Nothing is analysed again.</p></div>
+      <p class="lead" style="font-size:26px" data-seq="One general standard, drawn from 130 published studies.|A coach moves the catch range for a younger crew…|…and chooses what counts towards the score.|Every saved clip is rescored in an instant.">x</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 pdf -->
+<section class="slide" data-steps="3" id="pdf">
+  <h2>Print it for the coach</h2>
+  <div class="row">
+    <div class="app" style="width:760px;flex:none;align-self:flex-start">
+      <div class="tb"><span><img class="tbi" src="media/logo.png" alt="">Export a PDF</span><span><i>✕</i></span></div>
+      <div class="main" style="gap:16px">
+        <h3 style="font-size:28px">Export a PDF</h3>
+        <div class="lay">
+          <div><i></i>Every catch</div>
+          <div data-base="" data-cls="|sel|sel|sel"><i></i>Catch and finish</div>
+          <div><i></i>One page</div>
+          <div><i></i>Statistics</div>
+        </div>
+        <div class="pn" style="padding:12px 16px"><div class="k">Rowers in the PDF</div><span class="b on" style="min-height:32px">Stroke · me</span> <span class="b" style="min-height:32px">Bow</span></div>
+        <div data-at="2"><div class="sub" data-seq="x|x|Taking the pictures…|Saved. Show in folder">x</div><div class="prog" style="margin-top:8px"><span data-w="0|0|100|100"></span></div></div>
+        <span class="b go btn-tap" style="align-self:flex-start;min-height:48px">Export PDF<span class="tap" data-at="2"></span></span>
+      </div>
+    </div>
+    <div class="pages" id="pages">
+      <div class="page p1"><h5>Stroke · catch</h5><div style="color:#555">Sunday 21 September · 2-</div><canvas data-grab="catch" width="848" height="478"></canvas><div class="pr"><span>Body angle</span><b data-text="catchdeg">–</b></div><div class="pr"><span>Target</span><span>26–31° forward</span></div><div class="pr"><span>Score</span><b class="gn" data-score="catch">–</b></div><div class="pr"><span>Knee</span><span>Not scored, a rough guide</span></div><div class="pr"><span>Rate</span><span data-text="ratev">–</span></div><p style="color:#555;margin-top:10px">Work on next: reach a little further forward at the catch, from the hips.</p></div>
+      <div class="page p2"><h5>Stroke · finish</h5><div style="color:#555">Sunday 21 September · 2-</div><canvas data-grab="finish" width="848" height="478"></canvas><div class="pr"><span>Layback</span><b data-text="findeg">–</b></div><div class="pr"><span>Target</span><span>20–30° back</span></div><div class="pr"><span>Score</span><b class="gn" data-score="finish">–</b></div><div class="pr"><span>Elbow</span><span>Shown</span></div><div class="pr"><span>Accuracy</span><span>Good</span></div><p style="color:#555;margin-top:10px">Every picture is the exact frame the score came from.</p></div>
+      <div class="page p3"><h5>Crew statistics</h5><div style="color:#555">every rower, every number</div>
+        <div style="margin-top:12px"><div class="pr"><b>Seat</b><b>Catch</b><b>Finish</b><b>Rate</b></div><div class="pr"><span>Stroke</span><span data-text="catchdeg">–</span><span data-text="findeg">–</span><span data-text="ratev">–</span></div><div class="pr"><span>Bow</span><span>22° fwd</span><span>24° back</span><span data-text="ratev">–</span></div></div>
+        <svg viewBox="0 0 200 90" style="width:100%;margin-top:14px"><polyline id="minil" fill="none" stroke="#0c7a43" stroke-width="2"/></svg>
+        <p style="color:#555;margin-top:8px">Coaching feedback, not medical advice.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 pipeline -->
+<section class="slide" data-steps="5" id="pipe">
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="st" data-base="st" data-cls="lit|||||"><h3>1 · Video</h3><p>A phone clip, read frame by frame and re-encoded once so every frame lands at its own time</p><span class="tag">OpenCV</span><span class="tag">ffmpeg</span></div>
+    <div class="st" data-base="st" data-cls="|lit||||"><h3>2 · People</h3><p>A detector finds every person in every frame: crew, cox, coach, bank</p><span class="tag">YOLOX</span><span class="tag">ONNX Runtime</span></div>
+    <div class="st" data-base="st" data-cls="||lit|||"><h3>3 · Joints</h3><p>A pose model places 17 joints on each one. A larger model can be picked for knees and legs</p><span class="tag">RTMPose</span></div>
+    <div class="st" data-base="st" data-cls="|||lit||"><h3>4 · Crew</h3><p>People moving with a stroke rhythm are rowers. A crew always falls on one line, which keeps two boats apart</p><span class="tag">tracking</span><span class="tag">seats</span></div>
+    <div class="st" data-base="st" data-cls="||||lit|lit"><h3>5 · Strokes</h3><p>Catch, drive, finish, recovery. Angles corrected for camera angle, scored against the targets</p><span class="tag">NumPy</span><span class="tag">130 studies</span></div>
+  </div>
+  <div class="rail"><span class="dot" data-lpos="10|30|50|70|90|90"></span></div>
+  <div style="display:flex;gap:44px;align-items:flex-start">
+  <div class="vs" id="pipev" style="width:700px;flex:none"><div class="vz"><video src="media/pair.mp4" muted loop playsinline preload="auto" data-auto></video><canvas width="1696" height="956"></canvas></div></div>
+  <p class="cap" style="flex:1" data-seq="Everything runs in a Python engine shipped inside the app. Nothing goes to a server.|The cox, the launch and people on the bank are found too, then left out.|Knee and elbow come from the side nearest the camera, found from the way the rower faces.|Seats are numbered from the way the crew faces, and sweep rigs are given seat by seat.|Every catch and finish is marked, so every score links back to the exact frames.|Electron and React on top, built for Windows and Linux in GitHub Actions, with 900+ tests on every change.">x</p>
+  </div>
+</section>
+
+<!-- 12 close -->
+<section class="slide green" data-steps="2" id="end" style="justify-content:center">
+  <h2 style="font-size:80px">Honest numbers, from footage you already have</h2>
+  <div class="big4">
+    <div class="card"><div class="n">2 px</div><div class="l">keypoint error on 108 hand-labelled frames</div></div>
+    <div class="card"><div class="n">130</div><div class="l">published studies behind the targets</div></div>
+    <div class="card"><div class="n">900+</div><div class="l">automated tests in GitHub Actions</div></div>
+    <div class="card"><div class="n">0.3.1</div><div class="l">live for Windows and Linux</div></div>
+  </div>
+  <div class="row" style="margin-top:44px;gap:40px;flex:none">
+    <div class="col" style="flex:1" data-at="1"><div class="k" style="color:var(--pale)">Private by design</div><p style="font-size:27px">The video never leaves your computer unless you press Send. Real footage never goes into the public repository: CI fails if a video is ever tracked.</p></div>
+    <div class="col" style="flex:1" data-at="2"><div class="k" style="color:var(--pale)">Try it</div><p style="font:800 64px/1 'Bricolage Grotesque';letter-spacing:-.03em">rowvision.app</p><p style="font-size:24px;color:var(--soft);margin-top:10px">Free, open source under the GPL. Made by Fionn Mowlds.</p></div>
+  </div>
+</section>
+
+</div>
+<div id="hud"><span></span></div>
+<div id="hint">← → step · ↑ ↓ slide</div>
+<script>
+(async () => {
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0;
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+const pick = str => { const v = str.split('|'); return v[Math.min(step, v.length - 1)]; };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// ---------- pose: 17 joints a frame from the pose model, near side picked from the way the rower faces ----------
+const P = await (async () => {
+  const D = await (await fetch('media/pose-pair.json')).json(), F = D.frames, ar = D.w / D.h, fps = D.fps, N = F.length;
+  const facing = Math.sign(F.reduce((s, f) => s + f[15][0] + f[16][0] - f[11][0] - f[12][0], 0)) || 1;
+  const nr = facing > 0 ? [6, 8, 10, 12, 14, 16] : [5, 7, 9, 11, 13, 15];
+  const mid = (f, a, b) => [(f[a][0] + f[b][0]) / 2, (f[a][1] + f[b][1]) / 2];
+  const KEYS = ['sh', 'el', 'wr', 'hp', 'kn', 'an', 'hd'];
+  const raw = F.map(f => ({ sh: mid(f, 5, 6), el: f[nr[1]], wr: f[nr[2]], hp: mid(f, 11, 12), kn: f[nr[4]], an: f[nr[5]], hd: [(f[0][0] + f[3][0] + f[4][0]) / 3, (f[0][1] + f[3][1] + f[4][1]) / 3] }));
+  const S = raw.map((_, i) => { const o = {}; KEYS.forEach(k => { let x = 0, y = 0, n = 0; for (let d = -3; d <= 3; d++) { const q = raw[i + d]; if (q) { const w = 4 - Math.abs(d); x += q[k][0] * w; y += q[k][1] * w; n += w; } } o[k] = [x / n, y / n]; }); return o; });
+  const deg = (a, b, c) => { const v1 = [(a[0] - b[0]) * ar, a[1] - b[1]], v2 = [(c[0] - b[0]) * ar, c[1] - b[1]]; return Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1)))) * 180 / Math.PI; };
+  const knee = S.map(b => deg(b.hp, b.kn, b.an)), elbow = S.map(b => deg(b.sh, b.el, b.wr));
+  const back = S.map(b => Math.atan2((b.sh[0] - b.hp[0]) * facing * ar, b.hp[1] - b.sh[1]) * 180 / Math.PI);
+  const catches = [], finishes = [];
+  for (let i = 4; i < N - 4; i++) if (knee[i] < 95 && back[i] > 10 && knee.slice(i - 4, i + 5).every(v => v >= knee[i]) && (!catches.length || i - catches.at(-1) > 30)) catches.push(i);
+  for (let c = 0; c < catches.length - 1; c++) { let best = catches[c]; for (let i = catches[c]; i < catches[c + 1]; i++) if (back[i] < back[best]) best = i; finishes.push(best); }
+  const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  const at = t => { t = Math.max(0, Math.min(N - 1.001, t)); const i = Math.floor(t), u = t - i, o = {}; KEYS.forEach(k => o[k] = lerp(S[i][k], S[i + 1][k], u)); return o; };
+  const val = (arr, t) => { t = Math.max(0, Math.min(N - 1.001, t)); const i = Math.floor(t); return arr[i] + (arr[i + 1] - arr[i]) * (t - i); };
+  return { N, fps, ar, facing, knee, elbow, back, catches, finishes, at, val };
+})();
+const fr = v => Math.min(P.N - 1, v.currentTime * P.fps);
+const fmtBody = a => `${Math.abs(Math.round(a))}° ${a >= 0 ? 'forward' : 'back'}`;
+const fmtT = s => `0:${String(Math.floor(s)).padStart(2, '0')}`;
+
+// ---------- the numbers, worked out from this clip with RowVision's own rules ----------
+// Each body angle scores 100 inside its target and loses every point 10° outside it. Knees are shown, never scored.
+const sc = (v, lo, hi) => { const d = v < lo ? lo - v : v > hi ? v - hi : 0; return Math.max(0, 100 * (1 - d / 10)); };
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const catchDeg = mean(P.catches.map(i => P.back[i])), finDeg = mean(P.finishes.map(i => P.back[i])), catchKnee = mean(P.catches.map(i => P.knee[i]));
+const scoreWith = (lo, hi) => Math.round(mean(P.catches.map(i => sc(P.back[i], lo, hi))));
+const V = {
+  catch: scoreWith(26, 31),
+  finish: Math.round(mean(P.finishes.map(i => sc(P.back[i], -30, -20)))),
+  rate: Math.round(60 * P.fps / mean(P.catches.slice(1).map((c, i) => c - P.catches[i]))),
+};
+V.overall = Math.round((V.catch + V.finish) / 2);
+const TXT = {
+  catchdeg: fmtBody(catchDeg), findeg: fmtBody(finDeg), overall: String(V.overall), ratev: String(V.rate),
+  catch: `You ${fmtBody(catchDeg)}. Target 26–31° forward.`,
+  finish: `You ${fmtBody(finDeg)}. Target 20–30° back.`,
+  rate: `${V.rate} strokes a minute over ${P.catches.length} strokes.`,
+  next: V.catch < 100 ? `1. <a>Your body angle at the catch is ${Math.max(1, Math.round(26 - catchDeg))}° short of the target.</a>` : V.finish < 100 ? '1. <a>Your layback at the finish is outside the target.</a>' : 'Every scored measure is inside its target.',
+};
+$$('[data-text]').forEach(e => e.innerHTML = TXT[e.dataset.text] ?? '–');
+$$('[data-score]').forEach(e => e.textContent = V[e.dataset.score]);
+$('#resstrokes').textContent = `2- · stroke seat · ${P.catches.length} strokes`;
+const YOU = { catch: catchDeg, finish: finDeg, knee: catchKnee };
+// settings slide: the same clip rescored with a coach's range, then with rhythm left out (it never counted here)
+const t2 = Math.round((scoreWith(23, 28) + V.finish) / 2);
+$('#tscore').dataset.seq = `${V.overall}|${t2}|${t2}|${t2}`;
+
+// ---------- drawing a skeleton over a frame ----------
+function arcAt(g, c, p, q, r, label, fs) {
+  const a1 = Math.atan2(p[1] - c[1], p[0] - c[0]), a2 = Math.atan2(q[1] - c[1], q[0] - c[0]); let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  g.save(); g.strokeStyle = '#fff'; g.fillStyle = 'rgba(53,208,127,.3)'; g.lineWidth = fs * .14;
+  g.beginPath(); g.moveTo(...c); g.arc(c[0], c[1], r, a1, a1 + d, d < 0); g.closePath(); g.fill(); g.stroke();
+  const am = a1 + d / 2 + Math.PI; tag(g, label, c[0] + Math.cos(am) * (r + fs * 1.4), c[1] + Math.sin(am) * (r + fs * 1.4), fs); g.restore();
+}
+function tag(g, label, x, y, fs) {
+  g.font = `800 ${fs}px "Bricolage Grotesque", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(label).width + fs * .8; g.fillStyle = '#04140bee'; g.beginPath(); g.roundRect(x - w / 2, y - fs * .75, w, fs * 1.5, fs * .35); g.fill(); g.fillStyle = '#fff'; g.fillText(label, x, y + fs * .05);
+}
+function drawPose(cv, t, o = {}) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, s = (o.s || 1) * W / 1696;
+  if (o.clear !== false) g.clearRect(0, 0, W, H);
+  if (o.img) g.drawImage(o.img, 0, 0, W, H);
+  const p = P.at(t), X = k => [p[k][0] * W, p[k][1] * H];
+  if (o.box) {
+    const pts = ['sh', 'el', 'wr', 'hp', 'kn', 'an', 'hd'].map(X), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), m = 18 * s;
+    const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m * 2, x1 = Math.max(...xs) + m, y1 = Math.max(...ys) + m;
+    g.strokeStyle = '#4be38a'; g.lineWidth = 3 * s; g.setLineDash([]); g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    tag(g, o.box, x0 + 40 * s, y0 - 16 * s, 20 * s);
+  }
+  if (o.limbs === false) return;
+  const chain = ['wr', 'el', 'sh', 'hp', 'kn', 'an'].map(X);
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 11 * s; g.beginPath(); chain.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke();
+  g.strokeStyle = o.faint ? 'rgba(75,227,138,.6)' : '#4be38a'; g.lineWidth = 6 * s; g.beginPath(); chain.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke();
+  g.fillStyle = '#fff'; chain.forEach(q => { g.beginPath(); g.arc(q[0], q[1], 5.5 * s, 0, 7); g.fill(); });
+  const hd = X('hd'); g.beginPath(); g.arc(hd[0], hd[1], 7 * s, 0, 7); g.fill();
+  if (o.arcs) {
+    const fs = 20 * s, hp = X('hp'), sh = X('sh');
+    g.save(); g.setLineDash([8 * s, 8 * s]); g.strokeStyle = '#ffffffb0'; g.lineWidth = 3 * s; const len = Math.hypot(sh[0] - hp[0], sh[1] - hp[1]);
+    g.beginPath(); g.moveTo(...hp); g.lineTo(hp[0], hp[1] - len); g.stroke(); g.restore();
+    arcAt(g, X('kn'), X('hp'), X('an'), 26 * s, `${Math.round(P.val(P.knee, t))}°`, fs);
+    arcAt(g, X('el'), X('sh'), X('wr'), 22 * s, `${Math.round(P.val(P.elbow, t))}°`, fs);
+    tag(g, fmtBody(P.val(P.back, t)), hp[0] - 70 * s * P.facing, hp[1] + 34 * s, fs);
+  }
+}
+function setLive(root, t) {
+  const vals = { body: fmtBody(P.val(P.back, t)).replace(' forward', ' fwd'), knee: Math.round(P.val(P.knee, t)) + '°', elbow: Math.round(P.val(P.elbow, t)) + '°' };
+  $$('[data-live]', root).forEach(e => { const v = vals[e.dataset.live]; if (e.textContent !== v) e.textContent = v; });
+}
+// zoom a frame onto the rower, following them as the camera moves
+function zoomer(box) {
+  const vz = $('.vz', box); let z = 1, cx = .5, cy = .5;
+  return (target, t) => {
+    const p = P.at(t), tx = (p.sh[0] + p.hp[0] + p.kn[0]) / 3, ty = (p.sh[1] + p.hp[1] + p.kn[1]) / 3;
+    z += (target - z) * .08; cx += (tx - cx) * .12; cy += (ty - cy) * .12;
+    const W = box.offsetWidth, H = box.offsetHeight;
+    const x = Math.min(0, Math.max(W - W * z, W / 2 - cx * W * z)), y = Math.min(0, Math.max(H - H * z, H / 2 - cy * H * z));
+    vz.style.transform = `translate(${x}px,${y}px) scale(${z})`; return z;
+  };
+}
+
+// ---------- per-slide behaviour ----------
+const S = {};
+{ // title
+  const v = $('#t video'), cv = $('#t canvas');
+  S.t = { tick() { const t = fr(v); drawPose(cv, t, { s: 1.15 }); setLive($('#t'), t); } };
+}
+{ // tap yourself, then analyse
+  const box = $('#runv'), v = $('video', box), cv = $('canvas', box), T0 = 30;
+  v.addEventListener('loadedmetadata', () => { v.currentTime = T0 / P.fps; }, { once: true });
+  const p = P.at(T0), tp = $('#runtap'); tp.style.left = (p.hp[0] + p.sh[0]) / 2 * 100 + '%'; tp.style.top = (p.hp[1] + p.sh[1]) / 2 * 100 + '%';
+  S.run = {
+    enter(k) { if (k < 2) { v.pause(); v.currentTime = T0 / P.fps; } else if (k === 2) { v.loop = true; v.play().catch(() => {}); } else { v.pause(); } },
+    tick() { const t = fr(v); drawPose(cv, t, step === 0 ? { limbs: false, box: null } : step === 1 ? { limbs: false, box: 'You' } : { box: 'You · stroke', faint: true }); },
+  };
+}
+{ // results
+  const box = $('#resv'), v = $('video', box), cv = $('canvas', box), zoom = zoomer(box), C = P.catches[1] ?? P.catches[0];
+  const strip = $('#resstrip');
+  P.catches.forEach(i => { const e = document.createElement('i'); e.style.left = `calc(${i / P.N * 100}% - 6px)`; strip.append(e); });
+  P.finishes.forEach(i => { const e = document.createElement('i'); e.className = 'f'; e.style.left = `calc(${i / P.N * 100}% - 6px)`; strip.append(e); });
+  const pos = (val, lo, hi) => Math.max(0, Math.min(100, (val - lo) / (hi - lo) * 100));
+  S.res = {
+    enter(k) {
+      if (k < 2) { if (v.paused) v.play().catch(() => {}); } else { v.pause(); v.currentTime = C / P.fps; }
+      $$('[data-band]', $('#res')).forEach(e => { const [a, b, lo, hi] = e.dataset.band.split(',').map(Number); e.style.left = pos(a, lo, hi) + '%'; e.style.width = (pos(b, lo, hi) - pos(a, lo, hi)) + '%'; });
+      $$('[data-you]', $('#res')).forEach(e => { const [, , lo, hi] = e.previousElementSibling.dataset.band.split(',').map(Number); e.style.left = k >= 3 ? pos(YOU[e.dataset.you], lo, hi) + '%' : '0%'; e.style.opacity = k >= 3 ? 1 : 0; });
+      $$('[data-count]', $('#res')).forEach(e => count(e, V[e.dataset.count]));
+    },
+    tick() {
+      const t = fr(v), z = zoom(step >= 1 ? 2 : 1, t);
+      drawPose(cv, t, { s: 1 / z * 1.3, arcs: step >= 2 });
+      setLive($('#res'), t);
+      $('#rest').textContent = step >= 2 ? `Catch, frame ${Math.round(t)}` : 'Playing'; $('#restime').textContent = fmtT(v.currentTime);
+      $('u', strip).style.left = t / P.N * 100 + '%';
+    },
+  };
+}
+function count(e, to) {
+  if (e.dataset.done === String(to)) return; e.dataset.done = to; const t0 = performance.now();
+  const f = now => { const u = Math.min(1, (now - t0) / 900); e.textContent = Math.round(to * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+{ // stroke chart
+  const svg = $('#chartsvg'), v = $('#chartv'), x0 = 50, x1 = 1050, y = a => 315 - a * 7.2, x = i => x0 + i / (P.N - 1) * (x1 - x0);
+  const grid = $('#grid');
+  for (let a = -40; a <= 40; a += 20) grid.insertAdjacentHTML('beforeend', `<line x1="${x0}" x2="${x1}" y1="${y(a)}" y2="${y(a)}" stroke="#ffffff${a ? '14' : '40'}"/><text x="${x0 - 10}" y="${y(a) + 5}" text-anchor="end" font-size="15">${a > 0 ? '+' : ''}${a}°</text>`);
+  $('#bandC').setAttribute('y', y(31)); $('#bandC').setAttribute('height', y(26) - y(31)); $('#bandCt').setAttribute('y', y(31) - 8);
+  $('#bandF').setAttribute('y', y(-20)); $('#bandF').setAttribute('height', y(-30) - y(-20)); $('#bandFt').setAttribute('y', y(-30) + 22);
+  const line = $('#line'); line.setAttribute('d', 'M' + P.back.map((a, i) => `${x(i).toFixed(1)},${y(a).toFixed(1)}`).join('L'));
+  const L = line.getTotalLength(); line.style.strokeDasharray = L;
+  const marks = $('#marks');
+  const mk = (i, isC) => { const a = P.back[i], ok = isC ? a >= 26 && a <= 31 : a >= -30 && a <= -20; marks.insertAdjacentHTML('beforeend', `<g class="dotc"><circle cx="${x(i)}" cy="${y(a)}" r="9" fill="${ok ? '#4be38a' : '#e9b949'}" stroke="#020403" stroke-width="3"/><text x="${x(i)}" y="${y(a) + (isC ? -18 : 30)}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#fff">${Math.round(a)}°</text></g>`); };
+  P.catches.forEach(i => mk(i, true)); P.finishes.forEach(i => mk(i, false));
+  // pose against target: the rower's own frame, ankle fixed, facing right
+  const fig = $('#fig');
+  S.chart = {
+    enter(k) { line.style.strokeDashoffset = k >= 1 ? 0 : L; $$('.dotc', marks).forEach(e => e.classList.toggle('on', k >= 2)); },
+    tick() {
+      const t = fr(v); $('#ph').setAttribute('x1', x(t)); $('#ph').setAttribute('x2', x(t)); $('#phd').setAttribute('cx', x(t)); $('#phd').setAttribute('cy', y(P.val(P.back, t)));
+      if (step < 3) return;
+      const p = P.at(t), an = p.an, R = q => [(q[0] - an[0]) * P.ar * P.facing, an[1] - q[1]];
+      const pts = { wr: R(p.wr), el: R(p.el), sh: R(p.sh), hp: R(p.hp), kn: R(p.kn), an: [0, 0], hd: R(p.hd) };
+      const leg = Math.hypot(pts.hp[0] - pts.kn[0], pts.hp[1] - pts.kn[1]) + Math.hypot(pts.kn[0], pts.kn[1]), k = 190 / leg;
+      const Q = q => [470 + q[0] * k, 300 - q[1] * k], hp = Q(pts.hp), tl = Math.hypot(pts.sh[0] - pts.hp[0], pts.sh[1] - pts.hp[1]) * k;
+      const ray = a => [hp[0] + Math.sin(a * Math.PI / 180) * tl, hp[1] - Math.cos(a * Math.PI / 180) * tl];
+      const a = P.val(P.back, t), inC = a >= 26 && a <= 31;
+      const ch = ['wr', 'el', 'sh', 'hp', 'kn', 'an'].map(n => Q(pts[n]).map(c => c.toFixed(1)).join(',')).join(' ');
+      const c1 = ray(26), c2 = ray(31), f1 = ray(-30), f2 = ray(-20);
+      fig.innerHTML = `<line x1="60" x2="620" y1="312" y2="312" stroke="#ffffff30"/>
+        <path d="M${hp} L${c1} A${tl} ${tl} 0 0 1 ${c2} Z" fill="#35d07f40"/><path d="M${hp} L${f1} A${tl} ${tl} 0 0 1 ${f2} Z" fill="#35d07f40"/>
+        <line x1="${hp[0]}" y1="${hp[1]}" x2="${hp[0]}" y2="${hp[1] - tl}" stroke="#ffffff70" stroke-dasharray="6 6"/>
+        <polyline points="${ch}" fill="none" stroke="${inC ? '#4be38a' : '#fff'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${Q(pts.hd)[0]}" cy="${Q(pts.hd)[1]}" r="13" fill="#fff"/>
+        <text x="30" y="40" font-size="26" font-weight="700" style="fill:#fff">${fmtBody(a)}</text>
+        <text x="30" y="70" font-size="18">targets: catch 26–31° forward, finish 20–30° back</text>`;
+    },
+  };
+}
+{ // pdf pages: real frames at a catch and a finish, with the skeleton drawn on
+  const grabV = document.createElement('video'); grabV.src = 'media/pair.mp4'; grabV.muted = true; grabV.preload = 'auto';
+  const seek = t => new Promise(r => { grabV.addEventListener('seeked', r, { once: true }); grabV.currentTime = t; });
+  const fill = async () => {
+    for (const cv of $$('[data-grab]')) { const i = cv.dataset.grab === 'catch' ? P.catches[1] : P.finishes[1]; await seek(i / P.fps + .001); drawPose(cv, i, { img: grabV, s: 1.7, arcs: true }); }
+  };
+  grabV.addEventListener('loadeddata', fill, { once: true });
+  const pl = $('#minil'), lo = P.catches[0], hi = P.catches.at(-1);
+  pl.setAttribute('points', P.back.slice(lo, hi).map((a, i) => `${(i / (hi - lo) * 200).toFixed(1)},${(45 - a * 1.2).toFixed(1)}`).join(' '));
+  S.pdf = { enter(k) { $('#pages').classList.toggle('fan', k >= 3); } };
+}
+{ // pipeline: the same clip, drawn up to the stage on screen
+  const box = $('#pipev'), v = $('video', box), cv = $('canvas', box), zoom = zoomer(box);
+  S.pipe = { tick() { const t = fr(v), z = zoom(step >= 2 ? 1.7 : 1, t); const o = [{ limbs: false }, { limbs: false, box: 'person' }, { box: 'person' }, { box: 'stroke · seat 2' }, { box: 'stroke · seat 2', arcs: true }, { arcs: true }][step]; drawPose(cv, t, { ...o, s: 1.3 / z }); } };
+}
+{ const box = $('#crewv'), v = $('video', box), cv = $('canvas', box);
+  S.crewv = t => drawPose(cv, t, { box: 'Stroke · me', s: 1.2 }); S.crewvv = v; }
+{ // crew: sort by catch angle puts bow (further from target) first
+  S.crew = { tick() { S.crewv(fr(S.crewvv)); }, enter(k) { const tb = $('#crewt tbody'), s = $('tr[data-r=s]', tb), b = $('tr[data-r=b]', tb); if (k >= 1) tb.prepend(b); else tb.prepend(s); } };
+}
+{ // targets
+  S.tgt = { enter() { $$('[data-l]', $('#tgt')).forEach(e => { e.style.left = pick(e.dataset.l) + '%'; e.style.width = pick(e.dataset.wd) + '%'; }); } };
+}
+
+// ---------- the deck ----------
+const render = () => {
+  slides.forEach((s, i) => { s.classList.toggle('active', i === cur); s.classList.toggle('past', i < cur); });
+  const s = slides[cur];
+  $$('video').forEach(v => { if (v.closest('.slide') !== s) v.pause(); else if (v.hasAttribute('data-auto') && v.paused) v.play().catch(() => {}); });
+  $$('[data-at]', s).forEach(e => e.classList.toggle('on', step >= +e.dataset.at));
+  $$('[data-seq]', s).forEach(e => { const t = pick(e.dataset.seq); if (e.dataset.shown !== t) { const first = e.dataset.shown == null; e.dataset.shown = t; e.textContent = t; if (!first) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } } });
+  $$('[data-w]', s).forEach(e => e.style.width = pick(e.dataset.w) + '%');
+  $$('[data-cls]', s).forEach(e => { e.className = ((e.dataset.base || '') + ' ' + pick(e.dataset.cls)).trim(); });
+  $$('[data-lpos]', s).forEach(e => e.style.left = pick(e.dataset.lpos) + '%');
+  S[s.id]?.enter?.(step);
+  $('#hud span').style.width = ((cur + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', `#${cur + 1}.${step}`);
+};
+const loop = () => { S[slides[cur].id]?.tick?.(); requestAnimationFrame(loop); };
+const max = i => +slides[i].dataset.steps || 0;
+const next = () => { if (step < max(cur)) step++; else if (cur < slides.length - 1) { cur++; step = 0; } render(); };
+const prev = () => { if (step > 0) step--; else if (cur > 0) { cur--; step = max(cur); } render(); };
+const go = i => { cur = Math.max(0, Math.min(slides.length - 1, i)); step = 0; render(); };
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key === 'f') document.documentElement.requestFullscreen?.().catch(() => {});
+});
+addEventListener('click', e => (e.clientX > innerWidth / 2 ? next : prev)());
+const m = /^#(\d+)\.(\d+)$/.exec(location.hash); if (m) { cur = Math.min(slides.length - 1, +m[1] - 1); step = Math.min(max(cur), +m[2]); }
+render(); loop();
+})();
+</script>
+</body>
+</html>

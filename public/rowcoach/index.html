@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RowCoach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE plain and exact, a rower explaining a tool to other rowers
+   IDEA the app acted out: its own screens rebuilt in HTML, with live numbers, and the maths drawn as it happens
+   PICTURE a phone in the boat, the river under it, the current as a coral arrow
+   COLOUR RowCoach's own: black, panels #151515, yellow #FFD400 for splits, green #3DDC84 for go, coral #FF6B4A for the current and stop
+   TYPE Roboto Condensed 800 for headings, Roboto for text, Roboto Mono for numbers
+   LAYOUT 1920x1080 stage scaled to the window; arrow keys step through builds then slides */
+:root{--y:#FFD400;--dim:#9A9A9A;--panel:#151515;--g:#3DDC84;--c:#FF6B4A;--line:#ffffff1f;--soft:#b9b9b9;--water:#07121a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font:28px/1.4 Roboto,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;padding:76px 110px;background:radial-gradient(60% 600px at 85% 0%,#ffd40014,transparent 70%),#000;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s;transform:translateX(60px);display:flex;flex-direction:column;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.slide.past{transform:translateX(-60px)}
+h1,h2{font-family:"Roboto Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1}
+h2{font-size:68px;margin-bottom:30px}
+h2 em{font-style:normal;color:var(--y)}
+.lead{font-size:34px;color:var(--soft);max-width:1250px}
+.lead b{color:#fff}
+.mono{font-family:"Roboto Mono",monospace}
+[data-at]{opacity:0;transform:translateY(18px);transition:opacity .45s,transform .45s}
+[data-at].on{opacity:1;transform:none}
+.bump{animation:bump .5s}
+text.bump{transform-box:fill-box;transform-origin:center}
+@keyframes bump{30%{transform:scale(1.15)}}
+.row{display:flex;gap:70px;flex:1;min-height:0;align-items:center}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.card{background:var(--panel);border-radius:18px;padding:24px 30px;font-size:26px;color:var(--soft)}
+.card b{color:#fff}
+.card .k{font:700 18px Roboto;letter-spacing:.06em;text-transform:uppercase;color:var(--y);margin-bottom:6px}
+.foot{position:absolute;left:110px;bottom:32px;font-size:18px;color:#ffffffa0}
+.tap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#ffd40055;border:3px solid var(--y);pointer-events:none;opacity:0;z-index:5}
+.tap.on{animation:tap 1.1s .15s both}
+@keyframes tap{0%{transform:scale(.3);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(1.7);opacity:0}}
+
+/* the phone and the app's own screens */
+.phone{width:420px;height:900px;border-radius:54px;background:#0d0d0d;border:3px solid #2c2c2c;position:relative;flex:none;box-shadow:0 40px 80px -30px #000}
+.phone::before{content:"";position:absolute;top:22px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#1d1d1d;z-index:4}
+.scr{position:absolute;inset:12px;border-radius:42px;background:#000;overflow:hidden;display:flex;flex-direction:column;gap:7px;padding:40px 9px 12px;font-family:Roboto}
+.scr[data-at]{transform:none;transition:opacity .5s}
+.sb{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#cfcfcf;padding:0 5px 2px;flex:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g);margin-right:5px;vertical-align:-1px}
+.dot.c{background:var(--c);margin:0 0 0 5px}
+.tl{background:var(--panel);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;min-height:0;position:relative}
+.tl .k{font:700 13px Roboto;color:var(--dim);letter-spacing:.02em;white-space:nowrap}
+.tl .n{flex:1;display:flex;align-items:center;justify-content:center;font-weight:400;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.tl .n.y{color:var(--y)}
+.pair{display:flex;gap:7px;min-height:0}
+.pair>.tl{flex:1}
+.btns{display:flex;gap:7px;flex:none}
+.cb{flex:1;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font:900 16px/1.1 Roboto;text-transform:uppercase;padding:0 10px;position:relative}
+.cb.fill{background:var(--y);color:#000}.cb.out{border:2px solid var(--y);color:var(--y)}
+.cb.warn{background:var(--c);color:#000}.cb.outc{border:2px solid var(--c);color:var(--c)}
+.cb.go{background:var(--g);color:#000}.cb.outw{border:2px solid #fff;color:#fff}.cb.outd{border:2px solid var(--dim);color:var(--dim)}
+.bar{height:5px;border-radius:3px;background:#2a2a2a;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y);width:0}
+.sm{font-size:12px;color:var(--dim)}
+
+/* river */
+.river{background:var(--water);border-radius:22px;overflow:hidden;position:relative}
+.flow{stroke:#ffffff22;stroke-width:3;stroke-dasharray:40 60;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:100}}
+.draw{transition:stroke-dashoffset 1.6s ease}
+.num{font:700 26px "Roboto Mono";fill:#fff}
+.lbl{font:700 15px Roboto;letter-spacing:.06em;fill:var(--dim)}
+
+#hud{position:fixed;left:0;right:0;bottom:0;height:6px;background:#ffffff14}
+#hud span{display:block;height:100%;background:var(--y);transition:width .4s}
+#hint{position:fixed;right:18px;bottom:14px;font:500 14px Roboto;color:#ffffffa0}
+@media (max-width:1100px){#hint{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. title -->
+<section class="slide" id="t" data-steps="1">
+  <div class="row" style="gap:120px">
+    <div class="col" style="flex:1;gap:34px">
+      <svg viewBox="22 22 64 64" width="130" height="130" aria-hidden="true"><path fill="#fff" d="M30,74 L74,30 L78,34 L34,78 Z M74,74 L30,30 L34,26 L78,70 Z"/><path fill="#FFD400" d="M70,26 C75,24 82,31 80,36 L72,32 Z M26,70 C24,75 31,82 36,80 L32,72 Z"/></svg>
+      <h1 style="font-size:190px;color:var(--y)">RowCoach</h1>
+      <p class="lead">A rowing speed coach for Android. It shows <b>speed through the water</b>: GPS speed with the river's current removed.</p>
+      <p style="font-size:24px;color:var(--dim)">Built for training on the River Shannon, Castleconnell to O'Briensbridge.</p>
+    </div>
+    <div class="phone">
+      <div class="scr" style="justify-content:center;padding:40px 22px">
+        <div style="font:700 50px Roboto;color:var(--y);margin-bottom:6px">RowCoach</div>
+        <div style="font-size:16px;color:var(--dim);margin-bottom:34px">GPS speed with the river current removed</div>
+        <div class="cb fill" style="flex:none;height:110px;font-size:22px;margin-bottom:14px">On the water<span class="tap" data-tap="1" style="left:50%;top:50%"></span></div>
+        <div class="cb outw" style="flex:none;margin-bottom:14px">History</div>
+        <div class="cb outd" style="flex:none">Settings</div>
+      </div>
+      <div class="scr water" data-at="1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. the problem -->
+<section class="slide" id="prob" data-steps="2">
+  <h2>Same effort, <em>different split</em></h2>
+  <p class="lead">On a river, GPS speed includes the current. Rowing down, you look fast. Rowing up, you look slow.</p>
+  <div class="river" style="margin-top:40px;flex:1">
+    <svg viewBox="0 0 1700 520" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+      <g id="flows"></g>
+      <g transform="translate(1520,40)"><text class="lbl" x="0" y="0" text-anchor="end" style="fill:var(--c)">CURRENT 0.42 m/s</text><path d="M30,-6 h80" stroke="#FF6B4A" stroke-width="4"/><path d="M30,-6 l14,-9 v18 z" fill="#FF6B4A"/></g>
+      <g id="bdown"><g class="shell"></g><text class="lbl" x="0" y="-86" text-anchor="middle" data-seq="GPS /500 · DOWNSTREAM|GPS /500 · DOWNSTREAM|WATER /500 · DOWNSTREAM">GPS /500 · DOWNSTREAM</text><text class="num" x="0" y="-44" text-anchor="middle" style="font-size:40px" data-seq="1:48.9|1:48.9|2:00.0">1:48.9</text></g>
+      <g id="bup"><g class="shell"></g><text class="lbl" x="0" y="-86" text-anchor="middle" data-seq="GPS /500 · UPSTREAM|GPS /500 · UPSTREAM|WATER /500 · UPSTREAM">GPS /500 · UPSTREAM</text><text class="num" x="0" y="-44" text-anchor="middle" style="font-size:40px" data-seq="2:13.3|2:13.3|2:00.0">2:13.3</text></g>
+    </svg>
+  </div>
+  <div style="display:flex;gap:40px;margin-top:30px;min-height:96px">
+    <div class="card" style="flex:1" data-at="1"><b>Same crew, same effort: 24 seconds apart per 500 m.</b> So upstream and downstream pieces can't be compared.</div>
+    <div class="card" style="flex:1;border:2px solid var(--y)" data-at="2"><b style="color:var(--y)">Take the current away and both read 2:00.0.</b> That's the neutral split.</div>
+  </div>
+</section>
+
+<!-- 3. the fix -->
+<section class="slide" id="vec" data-steps="3">
+  <h2>The fix is a <em>subtraction</em></h2>
+  <div class="row" style="gap:80px">
+    <div class="river" style="width:900px;height:760px;flex:none">
+      <svg viewBox="0 0 900 760" width="900" height="760">
+        <defs>
+          <marker id="mkw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker>
+          <marker id="mkc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B4A"/></marker>
+          <marker id="mky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FFD400"/></marker>
+        </defs>
+        <text class="lbl" x="30" y="44">N ↑</text>
+        <circle cx="330" cy="640" r="9" fill="#fff"/>
+        <line id="vg" stroke="#fff" stroke-width="8" marker-end="url(#mkw)"/>
+        <text id="vgt" class="lbl" style="fill:#fff;font-size:18px">GROUND (GPS)</text>
+        <g data-at="1"><line id="vc" stroke="#FF6B4A" stroke-width="8" marker-end="url(#mkc)"/><text id="vct" class="lbl" style="fill:var(--c);font-size:18px">CURRENT</text></g>
+        <g data-at="2"><line id="vw" stroke="#FFD400" stroke-width="8" marker-end="url(#mky)"/><text id="vwt" class="lbl" style="fill:var(--y);font-size:18px">WATER</text></g>
+      </svg>
+    </div>
+    <div class="col" style="flex:1;gap:26px">
+      <div class="card"><div class="k" style="color:#fff">GPS gives ground velocity</div><span class="mono" style="font-size:54px;color:#fff" id="rg">2:10.9</span> <span style="font-size:22px">/500</span></div>
+      <div class="card" data-at="1"><div class="k" style="color:var(--c)">The current, measured</div><span class="mono" style="font-size:54px;color:#fff">0.42 m/s → 118°</span></div>
+      <div class="card" data-at="2" style="border:2px solid var(--y)"><div class="k">Water = ground − current</div><span class="mono" style="font-size:54px;color:var(--y)" id="rw">1:59.9</span> <span style="font-size:22px">/500</span></div>
+      <p data-at="3" style="font-size:26px;color:var(--soft)">It's done as vectors, so it holds on <b style="color:#fff">any heading</b>, round every bend. Watch the GPS split move as the boat turns while the water split stays put. Speed is smoothed over about 3 s.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. measuring the current -->
+<section class="slide" id="drift" data-steps="2">
+  <div class="row">
+    <div class="phone">
+      <div class="scr water" style="opacity:.25"></div>
+      <div class="scr" style="background:#000000ee;padding:70px 26px 22px;gap:16px">
+        <div style="font:900 34px Roboto;color:var(--y)">DRIFT</div>
+        <div style="font-size:18px">Stop rowing. Sit still, blades off the water, and let the boat drift with the stream.</div>
+        <div class="mono" style="font-size:150px;text-align:center;line-height:1.1" id="dcount">30</div>
+        <div class="bar"><i id="dbar"></i></div>
+        <div class="sm" style="font-size:15px" id="dfix">0 GPS fixes</div>
+        <div class="sm" style="font-size:15px">Wind pushes the boat too — calibrate when it's calm, or the current will include the wind.</div>
+        <div class="cb out" style="flex:none;margin-top:auto">Cancel</div>
+      </div>
+      <div class="scr" data-at="1" style="padding:60px 26px 22px;gap:18px;justify-content:center">
+        <div style="font:900 30px Roboto;color:var(--g)">CURRENT MEASURED</div>
+        <div class="mono" style="font-size:44px">0.42 m/s</div>
+        <div class="mono" style="font-size:30px;color:var(--soft)">→ 118°</div>
+        <div class="sm" style="font-size:15px">from 30 s of GPS fixes</div>
+        <div class="cb fill" style="flex:none;margin-top:40px">OK</div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <h2>Measuring <em>the current</em></h2>
+      <div class="card"><div class="k">Drift</div>Stop and sit still for about 30 s. <b>How the boat drifts is the current.</b> Only the along-river part counts; the sideways part is shown as wind push.</div>
+      <div class="card" data-at="1"><div class="k">Up and down passes</div>An up pass and a down pass at the same stroke rate give the current too, <b>with no stopping.</b></div>
+      <div class="card" data-at="2"><div class="k">River gauge</div>Reads the OPW gauge at Castleconnell every 30 min. After 5 sessions it predicts the current from the river level, <b>but only for levels it has already seen.</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. on the water -->
+<section class="slide" id="row" data-steps="2">
+  <div class="row">
+    <div class="col" style="flex:1">
+      <h2>On <em>the water</em></h2>
+      <p class="lead" style="margin-bottom:10px">Big, high-contrast numbers you can read mid-stroke.</p>
+      <div class="card"><div class="k">Four tiles</div>Tap one to change what it shows: <b>water split, GPS split, rate, speed, time, distance, metres per stroke or current.</b></div>
+      <div class="card" data-at="1"><div class="k">Stroke rate</div>From the phone's accelerometer, <b>however the phone is mounted.</b></div>
+      <div class="card" data-at="2"><div class="k">Safe to bump</div>Keeps recording with the screen off. <b>Hold to stop</b>, so a knock can't end a session.</div>
+    </div>
+    <div class="phone"><div class="scr water" data-alt="1"></div></div>
+  </div>
+</section>
+
+<!-- 6. stroke rate -->
+<section class="slide" id="spm" data-steps="3">
+  <div class="row" style="gap:60px;align-items:stretch">
+    <div class="col" style="width:620px;flex:none;justify-content:center">
+      <h2>Stroke rate <em>from the phone</em></h2>
+      <div class="card"><div class="k">1 · Raw</div>The accelerometer at 25 Hz, over an 8 s window. Three axes, all mixed up by how the phone sits.</div>
+      <div class="card" data-at="1"><div class="k">2 · Find the boat's axis</div>PCA finds the fore–aft direction, <b>so it works whatever way the phone is mounted.</b></div>
+      <div class="card" data-at="2"><div class="k">3 · Find the rhythm</div>Band-pass, then autocorrelation. <b>The strongest repeat is the stroke.</b></div>
+    </div>
+    <div class="river" style="flex:1;padding:30px">
+      <svg viewBox="0 0 1000 900" width="100%" height="100%">
+        <text class="lbl" x="0" y="24">ACCELERATION · 8 s</text>
+        <g id="raw"></g>
+        <path id="pca" class="draw" fill="none" stroke="#FFD400" stroke-width="4"/>
+        <text class="lbl" x="1000" y="24" text-anchor="end" data-at="1" style="fill:var(--y)">FORE–AFT</text>
+        <g data-at="2">
+          <text class="lbl" x="0" y="530">AUTOCORRELATION · LAG 0–6 s</text>
+          <line x1="0" x2="1000" y1="760" y2="760" stroke="#ffffff30"/>
+          <path id="ac" class="draw" fill="none" stroke="#3DDC84" stroke-width="4"/>
+          <g id="peak" style="opacity:0;transition:opacity .5s .9s"><line id="pkl" y1="560" y2="860" stroke="#FFD400" stroke-dasharray="6 6" stroke-width="2"/><circle id="pkd" r="10" fill="#FFD400"/><text id="pkt" class="num" y="610" style="font-size:30px;fill:var(--y)">2.5 s → 24 spm</text></g>
+        </g>
+        <text class="lbl" x="0" y="890" data-at="3" style="font-size:18px;fill:#fff;letter-spacing:0">Accepted between 14 and 60 spm, and only when the repeat is clear (correlation ≥ 0.35).</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 7. workouts and the course -->
+<section class="slide" id="wk" data-steps="2">
+  <div class="row">
+    <div class="phone">
+      <div class="scr">
+        <div class="sb"><span><span class="dot"></span>GPS ±3m</span><span>Current 0.42 m/s → 118°<span class="dot c"></span></span></div>
+        <div class="tl" style="flex:none;gap:2px">
+          <div style="display:flex;justify-content:space-between;font-size:14px"><b style="color:var(--y)">3/6 · 500 m</b><span style="color:var(--dim)">avg water 1:44.6 · 24.0 spm</span></div>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1"><div class="k" style="font-size:11px">PIECE TIME</div><div class="mono" style="font-size:34px;text-align:center" data-live="ptime">0:47.3</div><div class="bar"><i data-bar="ptime"></i></div></div>
+            <div style="flex:1"><div class="k" style="font-size:11px">TO GO</div><div class="mono" style="font-size:34px;text-align:center;color:var(--y)" data-live="togo">287 m</div><div class="bar"><i data-bar="togo"></i></div></div>
+          </div>
+        </div>
+        <div class="tl" style="flex:3"><div class="k">WATER /500</div><div class="n y" style="font-size:100px" data-live="psplit">1:53.6</div></div>
+        <div class="tl" style="flex:2.4"><div class="k">SPM</div><div class="n" style="font-size:130px" data-live="pspm">31</div></div>
+        <div class="pair" style="flex:2"><div class="tl"><div class="k">TIME</div><div class="n" style="font-size:58px" data-live="time">10:34</div></div><div class="tl"><div class="k">WATER m</div><div class="n" style="font-size:64px" data-live="dist">2652</div></div></div>
+        <div class="btns"><div class="cb outc">Hold to end workout</div><div class="cb out">Hold to end piece</div></div>
+      </div>
+      <div class="scr" data-at="1" style="padding:46px 14px 12px;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:900 26px Roboto;color:var(--g)">REST</b><span style="font-size:16px">next 4/6 · 500 m</span></div>
+        <div class="mono" style="font-size:150px;color:var(--g);text-align:center;margin:40px 0 30px" data-live="rest">1:25</div>
+        <b style="color:var(--y);font-size:16px">PIECE 3 · 500 m</b>
+        <div class="pair"><div class="tl"><div class="k">TIME</div><div class="mono" style="font-size:30px">1:57.8</div></div><div class="tl"><div class="k">WATER /500</div><div class="mono" style="font-size:30px;color:var(--y)">1:50.7</div></div><div class="tl"><div class="k">SPM</div><div class="mono" style="font-size:30px">31.8</div></div></div>
+        <div class="sm" style="font-size:14px">500 m over ground · GPS split 1:57.8</div>
+        <div class="btns" style="margin-top:auto"><div class="cb outc">Hold to end workout</div><div class="cb go">Go now</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <h2>Workouts <em>and the course</em></h2>
+      <div class="card"><div class="k">Workouts for the cox</div>Distance or time pieces, intervals with rest, presets or your own (<b class="mono" style="color:var(--y)">6 × 500 m / 2:00 r</b>). A 3-2-1 counted start and beeps at alarm volume.</div>
+      <div class="card" data-at="1"><div class="k">Rest</div>The next piece starts on its own. Each result comes with <b>water and GPS splits</b>.</div>
+      <div class="card" data-at="2" style="padding-bottom:30px">
+        <div class="k">Castleconnell – O'Briensbridge</div>
+        <div style="position:relative;height:96px;margin:14px 0 8px">
+          <div style="position:absolute;left:0;right:0;top:44px;height:3px;background:#777"></div>
+          <div style="position:absolute;left:0;right:0;top:62px;height:3px;background:#555"></div>
+          <div class="ck" style="left:0">BH</div><div class="ck" style="left:37%">Bridge</div><div class="ck" style="left:80.4%">Head finish</div><div class="ck" style="left:100%">Spin</div>
+          <div id="boat" style="position:absolute;top:34px;width:0;height:0;border-left:26px solid var(--y);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:-13px"></div>
+        </div>
+        <div style="display:flex;gap:40px;font-size:20px;margin-bottom:12px"><span>TO SPIN <b class="mono" style="font-size:34px" data-live="tospin">1468</b> m</span><span>→ HEAD FINISH <b class="mono" style="font-size:34px" data-live="tohead">860</b> m</span></div>
+        3,130 m, <b>built from 15 up and 15 down passes</b> in the crew's watch history. Pieces measure distance along the river, so steering wobbles don't add metres.
+      </div>
+    </div>
+  </div>
+  <style>.ck{position:absolute;top:0;transform:translateX(-50%);font:700 17px Roboto;color:#fff;white-space:nowrap}.ck::after{content:"";position:absolute;left:50%;top:30px;width:3px;height:42px;background:#fff}.ck[style*="left:0"]{transform:none}.ck[style*="left:0"]::after{left:0}.ck[style*="100%"]{transform:translateX(-100%)}.ck[style*="100%"]::after{left:auto;right:0}</style>
+</section>
+
+<!-- 8. after the session -->
+<section class="slide" id="end" data-steps="2">
+  <div class="row">
+    <div class="phone">
+      <div class="scr" style="padding:46px 14px 12px;gap:4px;font-size:15px">
+        <b style="font-size:21px;color:var(--y);margin-bottom:6px">Sun 30 Nov 2025 · 16:00</b>
+        <div class="kv"><span>Time</span><b>15:00</b></div>
+        <div class="kv"><span>Water distance</span><b>3530 m</b></div>
+        <div class="kv"><span>GPS distance</span><b>3510 m</b></div>
+        <div class="kv"><span>Avg water split</span><b>2:07.5</b></div>
+        <div class="kv"><span>Avg GPS split</span><b>2:08.2</b></div>
+        <div class="kv"><span>Current</span><b>0.42 m/s → 118°</b></div>
+        <div class="kv"><span>Avg rate</span><b>23.9 spm</b></div>
+        <b style="color:var(--y);margin:8px 0 2px">Pieces · 6 × 500 m</b>
+        <div class="mono pt"><span>#</span><span>TIME</span><span>WATER</span><span>GPS</span><span>SPM</span>
+          <span>1</span><span>1:58.6</span><span>1:51.7</span><span>1:58.6</span><span>31.2</span>
+          <span>2</span><span>1:49.9</span><span>1:57.2</span><span>1:49.9</span><span>32.0</span>
+          <span>3</span><span>1:57.8</span><span>1:50.7</span><span>1:57.8</span><span>31.8</span>
+          <span style="color:var(--y)">Σ</span><span style="color:var(--y)">11:17.6</span><span style="color:var(--y)">1:52.9</span><span style="color:var(--y)">1:52.9</span><span style="color:var(--y)">32.5</span></div>
+        <div class="sm" style="margin-top:8px">Split /500 — water (yellow) vs GPS (grey)</div>
+        <svg viewBox="0 0 380 400" preserveAspectRatio="none" style="background:var(--panel);flex:1;width:100%"><path id="cg" class="draw" fill="none" stroke="#aaa" stroke-width="2"/><path id="cw" class="draw" fill="none" stroke="#FFD400" stroke-width="2.5"/></svg>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <h2>After <em>the session</em></h2>
+      <div class="card"><div class="k">History and charts</div>Every session with water and GPS splits, the current, the river level and a piece table.</div>
+      <div class="card"><div class="k">Export</div><span class="chip">CSV</span><span class="chip">GPX</span><span class="chip">TCX</span> <b>TCX imports into Strava and Garmin.</b></div>
+      <div class="card" data-at="1"><div class="k">Private</div><b>Everything stays on the phone.</b> The only network use is public river gauge data.</div>
+      <div class="card" data-at="2" style="border:2px solid var(--y)"><div class="k">Where it's at</div>Kotlin, Jetpack Compose, Room. Tested with <b>unit tests, screenshot tests and replays of real sessions</b>. On-water testing is next.<div class="mono" style="margin-top:14px;font-size:24px;color:#fff">github.com/fionnmowlds07-a11y/Neutral-split-phone-app</div></div>
+    </div>
+  </div>
+  <style>.kv{display:flex;justify-content:space-between;color:var(--dim)}.kv b{color:#fff}.pt{display:grid;grid-template-columns:24px repeat(4,1fr);font-size:13px;gap:5px 4px;text-align:right}.pt span:nth-child(5n+1){text-align:left}.pt span:nth-child(-n+5){color:var(--dim)}.chip{display:inline-block;background:var(--y);color:#000;font:700 20px "Roboto Mono";padding:8px 16px;border-radius:8px;margin-right:8px}</style>
+</section>
+
+</div>
+<div id="hud"><span></span></div>
+<div id="hint">← → step · ↑ ↓ slide</div>
+
+<script>
+(() => {
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0, t0 = performance.now(), shownSlide = -1;
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+const pick = str => { const v = str.split('|'); return v[Math.min(step, v.length - 1)]; };
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const split = s => { s = Math.round(s * 10) / 10; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const svgN = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ---------- the water screen, the same markup on every phone that shows it ----------
+$$('.scr.water').forEach(e => {
+  const alt = e.dataset.alt;
+  e.innerHTML = `
+    <div class="sb"><span><span class="dot"></span>GPS ±3m</span><span>Current 0.42 m/s → 118°<span class="dot c"></span></span></div>
+    <div class="tl" style="flex:3.4"><div class="k">WATER /500</div><div class="n y" style="font-size:112px" data-live="wsplit">1:59.9</div></div>
+    <div class="tl" style="flex:2.8"><div class="k" ${alt ? 'data-seq="SPM|SPM|GPS /500"' : ''}>SPM</div><div class="n" style="font-size:${alt ? '' : '150px'}" ${alt ? 'data-live="spm|spm|gsplit" data-fs="150|150|104"' : 'data-live="spm"'}>24</div>${alt ? '<span class="tap" data-tap="2" style="left:50%;top:50%"></span>' : ''}</div>
+    <div class="pair" style="flex:2.4"><div class="tl"><div class="k">TIME</div><div class="n" style="font-size:62px" data-live="time">10:34</div></div><div class="tl"><div class="k">WATER m</div><div class="n" style="font-size:68px" data-live="dist">2652</div></div></div>
+    <div class="btns"><div class="cb out">Workouts</div><div class="cb fill">Piece</div><div class="cb warn">Hold to stop</div></div>`;
+});
+
+// live numbers: a short outing that starts when the slide does
+const LIVE = {
+  wsplit: t => split(119.9 + .5 * Math.sin(t * 2.5)),
+  gsplit: t => split(130.9 + .6 * Math.sin(t * 2.5 + 1)),
+  spm: t => (t % 7 < 5 ? '24' : '25'),
+  time: t => clock(634 + t),
+  dist: t => String(Math.round(2652 + t * 4.17)),
+  ptime: t => split((t + 30) % 113.6),
+  togo: t => Math.max(0, Math.round(500 - ((t + 30) % 113.6) * 4.4)) + ' m',
+  psplit: t => split(113.6 + .5 * Math.sin(t * 3.2)),
+  pspm: t => (t % 6 < 4 ? '31' : '32'),
+  rest: t => clock(85 - t % 85),
+  tospin: t => String(Math.round(3108 - course(t))),
+  tohead: t => String(Math.max(0, Math.round(2500 - course(t)))),
+};
+const BAR = { ptime: t => (t + 30) % 113.6 / 113.6 * 100, togo: t => (t + 30) % 113.6 / 113.6 * 100 };
+const course = t => 1640 + (t * 12) % 860;
+
+// ---------- per-slide behaviour ----------
+const S = {};
+{ // the problem: two boats on the river, the current running right to left
+  const fl = $('#flows');
+  for (let y = 60; y < 520; y += 46) fl.append(svgN('line', { x1: 0, x2: 1700, y1: y + (y % 3) * 6, y2: y + (y % 3) * 6, class: 'flow' }));
+  fl.querySelectorAll('line').forEach((l, i) => l.style.animationDelay = `${-i * .37}s`);
+  const shell = `<path d="M-90,0 Q0,-12 90,0 Q0,12 -90,0z" fill="#fff"/><path d="M-20,0 l-10,-30 M-20,0 l-10,30 M30,0 l-10,-30 M30,0 l-10,30" stroke="#FFD400" stroke-width="4" stroke-linecap="round"/>`;
+  $$('#prob .shell').forEach((g, i) => { g.innerHTML = shell; if (i) g.setAttribute('transform', 'scale(-1,1)'); });
+  const d = $('#bdown'), u = $('#bup');
+  S.prob = { tick(t) {
+    const xd = 1600 - (t * 4.59 * 40) % 1500, xu = 100 + (t * 3.75 * 40) % 1500;
+    d.setAttribute('transform', `translate(${xd},190)`); u.setAttribute('transform', `translate(${xu},400)`);
+  } };
+}
+{ // the fix: vectors, with the boat's heading swinging round a bend
+  const O = [330, 640], K = 110, C = { v: .42, b: 118 };
+  const vec = (v, b) => [v * Math.sin(b * Math.PI / 180), -v * Math.cos(b * Math.PI / 180)];
+  const set = (id, a, b, lid, off = 0) => {
+    const l = $(id); l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
+    const tx = $(lid); tx.setAttribute('x', (a[0] + b[0]) / 2 + 22 + off); tx.setAttribute('y', (a[1] + b[1]) / 2 - 10);
+  };
+  S.vec = { tick(t) {
+    const h = 5 + 40 * Math.sin(t / 2.2), w = vec(4.17, h), c = vec(C.v, C.b), g = [w[0] + c[0], w[1] + c[1]];
+    // the current is drawn three times its size, or it would be too short to see
+    const c3 = [c[0] * 3, c[1] * 3], gTip = [O[0] + (w[0] + c3[0]) * K, O[1] + (w[1] + c3[1]) * K], wTip = [O[0] + w[0] * K, O[1] + w[1] * K];
+    set('#vg', O, gTip, '#vgt', 16); set('#vc', wTip, gTip, '#vct', 16); set('#vw', O, wTip, '#vwt', -110);
+    $('#rg').textContent = split(500 / Math.hypot(...g)); $('#rw').textContent = split(500 / 4.17);
+  } };
+}
+{ // drift calibration, run five times faster than life
+  S.drift = { tick(t) {
+    const el = Math.min(30, t * 5);
+    $('#dcount').textContent = Math.ceil(30 - el); $('#dbar').style.width = el / 30 * 100 + '%'; $('#dfix').textContent = `${Math.floor(el)} GPS fixes`;
+  } };
+}
+{ // stroke rate: a made-up 24 spm signal, through the same steps the app takes
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
+  const N = 200, fs = 25, T = 2.5;
+  const fa = i => { const p = ((i / fs) / T + .3) % 1; return 1.7 * Math.exp(-(((p - .08) / .05) ** 2)) - .8 * Math.exp(-(((p - .32) / .1) ** 2)) - .25 * Math.sin(2 * Math.PI * p); };
+  const a = Array.from({ length: N }, (_, i) => fa(i));
+  const ax = [[.55, '#ff8f7a'], [-.32, '#7ab8ff'], [.74, '#c89bff']].map(([k, col], j) => [a.map((v, i) => k * v + rnd() * .9 + .3 * Math.sin(i / 30 + j)), col]);
+  const yA = v => 260 - v * 95, x = i => i / (N - 1) * 1000;
+  const raw = $('#raw');
+  ax.forEach(([s, col]) => raw.append(svgN('path', { d: 'M' + s.map((v, i) => `${x(i).toFixed(1)},${yA(v).toFixed(1)}`).join('L'), fill: 'none', stroke: col, 'stroke-width': 2, opacity: .8 })));
+  const fore = a.map(v => v + rnd() * .15);
+  const pca = $('#pca'); pca.setAttribute('d', 'M' + fore.map((v, i) => `${x(i).toFixed(1)},${yA(v).toFixed(1)}`).join('L'));
+  const m = fore.reduce((s, v) => s + v, 0) / N, z = fore.map(v => v - m), L = 150;
+  const r = Array.from({ length: L }, (_, k) => { let s = 0, q = 0; for (let i = 0; i + k < N; i++) s += z[i] * z[i + k]; for (let i = 0; i < N; i++) q += z[i] * z[i]; return s / q * N / (N - k); });
+  // only lags for 14–60 spm count, so a repeat two strokes apart can't win
+  const kLo = Math.ceil(fs * 60 / 60), kHi = Math.floor(fs * 60 / 14);
+  let pk = kLo; for (let k = kLo; k <= kHi; k++) if (r[k] > r[pk]) pk = k;
+  const xl = k => k / (L - 1) * 1000, yl = v => 760 - v * 170;
+  const ac = $('#ac'); ac.setAttribute('d', 'M' + r.map((v, k) => `${xl(k).toFixed(1)},${yl(v).toFixed(1)}`).join('L'));
+  $('#pkl').setAttribute('x1', xl(pk)); $('#pkl').setAttribute('x2', xl(pk)); $('#pkd').setAttribute('cx', xl(pk)); $('#pkd').setAttribute('cy', yl(r[pk]));
+  $('#pkt').setAttribute('x', xl(pk) + 20); $('#pkt').textContent = `${(pk / fs).toFixed(1)} s → ${Math.round(60 / (pk / fs))} spm`;
+  const lp = pca.getTotalLength(), la = ac.getTotalLength(); pca.style.strokeDasharray = lp; ac.style.strokeDasharray = la;
+  S.spm = { enter(k) {
+    raw.style.transition = 'opacity .6s'; raw.style.opacity = k >= 1 ? .18 : 1;
+    pca.style.strokeDashoffset = k >= 1 ? 0 : lp; ac.style.strokeDashoffset = k >= 2 ? 0 : la; $('#peak').style.opacity = k >= 2 ? 1 : 0;
+  } };
+}
+{ // workouts and the course
+  const boat = $('#boat');
+  S.wk = { tick(t) { boat.style.left = course(t) / 3108 * 100 + '%'; } };
+}
+{ // session chart: four pieces with rests between, water steady, GPS swinging with the current
+  const seg = [], gps = [];
+  for (let i = 0; i <= 380; i += 2) {
+    const p = Math.floor(i / 95), on = i % 95 < 78, wob = 2 * Math.sin(i * 1.3);
+    seg.push([i, on ? 160 + wob : 330]); gps.push([i, on ? (p % 2 ? 110 : 210) + wob : 320]);
+  }
+  const d = s => 'M' + s.map(q => q.join(',')).join('L');
+  const cw = $('#cw'), cg = $('#cg'); cw.setAttribute('d', d(seg)); cg.setAttribute('d', d(gps));
+  const lw = cw.getTotalLength(), lg = cg.getTotalLength(); cw.style.strokeDasharray = lw; cg.style.strokeDasharray = lg;
+  S.end = { enter() { cw.style.strokeDashoffset = lw; cg.style.strokeDashoffset = lg; requestAnimationFrame(() => requestAnimationFrame(() => { cw.style.strokeDashoffset = 0; cg.style.strokeDashoffset = 0; })); } };
+}
+
+// ---------- the deck ----------
+const render = () => {
+  if (shownSlide !== cur) { shownSlide = cur; t0 = performance.now(); }
+  slides.forEach((s, i) => { s.classList.toggle('active', i === cur); s.classList.toggle('past', i < cur); });
+  const s = slides[cur];
+  $$('[data-at]', s).forEach(e => e.classList.toggle('on', step >= +e.dataset.at));
+  $$('[data-seq]', s).forEach(e => { const t = pick(e.dataset.seq); if (e.dataset.shown !== t) { const first = e.dataset.shown == null; e.dataset.shown = t; e.textContent = t; if (!first) { e.classList.remove('bump'); void e.getBoundingClientRect(); e.classList.add('bump'); } } });
+  $$('[data-fs]', s).forEach(e => e.style.fontSize = pick(e.dataset.fs) + 'px');
+  $$('[data-tap]', s).forEach(e => e.classList.toggle('on', step === +e.dataset.tap));
+  if (s.id === 'drift' && step === 0) t0 = performance.now();
+  S[s.id]?.enter?.(step);
+  $('#hud span').style.width = ((cur + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', `#${cur + 1}.${step}`);
+};
+const loop = now => {
+  const s = slides[cur], t = (now - t0) / 1000;
+  $$('[data-live]', s).forEach(e => { const f = LIVE[pick(e.dataset.live)], v = f && f(t); if (v && e.textContent !== v) e.textContent = v; });
+  $$('[data-bar]', s).forEach(e => e.style.width = BAR[e.dataset.bar](t) + '%');
+  S[s.id]?.tick?.(t);
+  requestAnimationFrame(loop);
+};
+const max = i => +slides[i].dataset.steps || 0;
+const next = () => { if (step < max(cur)) step++; else if (cur < slides.length - 1) { cur++; step = 0; } render(); };
+const prev = () => { if (step > 0) step--; else if (cur > 0) { cur--; step = max(cur); } render(); };
+const go = i => { cur = Math.max(0, Math.min(slides.length - 1, i)); step = 0; render(); };
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key === 'f') document.documentElement.requestFullscreen?.().catch(() => {});
+});
+addEventListener('click', e => (e.clientX > innerWidth / 2 ? next : prev)());
+const m = /^#(\d+)\.(\d+)$/.exec(location.hash); if (m) { cur = Math.min(slides.length - 1, +m[1] - 1); step = Math.min(max(cur), +m[2]); }
+render(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

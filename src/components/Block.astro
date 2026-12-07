@@ -1,0 +1,16 @@
+---
+// One passage of writing: finished, drafted, or still to write.
+import { draftMode } from '../data/sections';
+import type { Block } from '../data/portfolio';
+interface Props { block: Block; label?: string; class?: string }
+const { block, label, class: cls } = Astro.props;
+---
+<div class:list={['block', `block--${block.status}`, cls]}>
+  {label && <h3 class="block__label">{label}</h3>}
+  {block.status === 'slot' ? (
+    <p class="slot"><span class="slot__tag">To write</span> {block.text}{draftMode && block.words && <Fragment>{' '}<span class="slot__words">About {block.words} words.</span></Fragment>}{draftMode && block.hint && <span class="slot__hint">Suggested angle: {block.hint}.</span>}</p>
+  ) : (
+    <p data-w>{block.text}</p>
+  )}
+  {block.status === 'draft' && draftMode && <span class="draft">draft</span>}
+</div>

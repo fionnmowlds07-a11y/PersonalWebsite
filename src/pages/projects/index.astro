@@ -1,11 +1,15 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import { projectThumb } from '../../data/sections';
 import Fill from '../../components/Fill.astro';
+import Status from '../../components/Status.astro';
+import { featuredById } from '../../data/featured';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="Projects" description="Projects built by Fionn Mowlds.">
+<Base title="Projects" description="Projects built by Fionn Mowlds." section="projects">
   <div class="page">
     <h1>Projects</h1>
     <ul class="rows">
@@ -14,9 +18,11 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
           <a class="row" href={`/projects/${project.id}`}>
             <h2>{project.data.title}</h2>
             <div class="row__text">
+              {featuredById(project.id)?.status && <Status text={featuredById(project.id)!.status!} award={featuredById(project.id)!.award} />}
               <p><Fill text={project.data.summary} /></p>
-              <p class="row__tech"><Fill text={project.data.tech} /></p>
+              <Tags items={project.data.tech.split(/, (?![^(]*\))/)} />
             </div>
+            <img class="row__shot" src={projectThumb[project.id].src} width={projectThumb[project.id].w} height={projectThumb[project.id].h} alt="" loading="lazy" decoding="async" />
             <svg class="row__arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h42M33 3l11 9-11 9" /></svg>
           </a>
         </li>

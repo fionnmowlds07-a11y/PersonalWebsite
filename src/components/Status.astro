@@ -1,0 +1,11 @@
+---
+// A project's standing: live, or an award. Drawn marks, no emoji.
+interface Props { text: string; award?: boolean }
+const { text, award = false } = Astro.props;
+---
+<p class:list={['status', { 'status--award': award }]}>
+  {award
+    ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6L9.5 6h-3z" /><circle cx="8" cy="10.5" r="4.25" /></svg>
+    : <i aria-hidden="true"></i>}
+  <span>{text}</span>
+</p>

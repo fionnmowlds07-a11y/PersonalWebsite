@@ -1,0 +1,58 @@
+---
+// "Beyond the course" on About me: the lead projects large, the rest as rows.
+import { getCollection } from 'astro:content';
+import Status from './Status.astro';
+import Deck from './Deck.astro';
+import { featured } from '../data/featured';
+import { projectThumb } from '../data/sections';
+
+const titles = Object.fromEntries((await getCollection('projects')).map((p) => [p.id, p.data.title]));
+const shown = featured.filter((f) => f.home !== false);
+const leads = shown.filter((f) => f.lead);
+const rest = shown.filter((f) => !f.lead);
+const shot = (id: string) => projectThumb[id];
+const arrow = '<path d="M2 12h42M33 3l11 9-11 9" />';
+const newTab = (href: string) => (href.startsWith('http') ? '_blank' : undefined);
+---
+<section class="section feat" id="beyond-the-course" aria-labelledby="feat-h">
+  <h2 id="feat-h">Beyond the course</h2>
+  <p class="feat__intro">Software I build and run outside of ISE, with real people using it.</p>
+
+  {leads.map((f, n) => (
+    <article class:list={['feat__lead reveal', { 'feat__lead--flip': n % 2 === 1 }]} style={`--n:${n}`}>
+      {f.deck
+        ? <Deck class="feat__deck" src={f.deck} title={titles[f.id]} poster={shot(f.id).src} />
+        : <a class="feat__shot" href={`/projects/${f.id}`} tabindex="-1" aria-hidden="true">
+            <img src={shot(f.id).src} width={shot(f.id).w} height={shot(f.id).h} alt="" loading="lazy" decoding="async" />
+          </a>}
+      <div class="feat__body">
+        {f.status && <Status text={f.status} award={f.award} />}
+        <h3><a href={`/projects/${f.id}`}>{titles[f.id]}</a></h3>
+        <p>{f.line}</p>
+        <p class="feat__links">
+          <a class="feat__go" href={`/projects/${f.id}`}>Read the case study<svg viewBox="0 0 48 24" aria-hidden="true" set:html={arrow} /></a>
+          {f.external && <a href={f.external.href} target={newTab(f.external.href)} rel="noopener">{f.external.label}</a>}
+        </p>
+      </div>
+    </article>
+  ))}
+
+  {rest.length > 0 && <ul class="feat__rows">
+    {rest.map((f, n) => (
+      <li class="reveal" style={`--n:${n + 1}`}>
+        <a class="feat__thumb" href={`/projects/${f.id}`} tabindex="-1" aria-hidden="true">
+          <img src={shot(f.id).src} width={shot(f.id).w} height={shot(f.id).h} alt="" loading="lazy" decoding="async" />
+        </a>
+        <div class="feat__body">
+          {f.status && <Status text={f.status} award={f.award} />}
+          <h3><a href={`/projects/${f.id}`}>{titles[f.id]}</a></h3>
+          <p>{f.line}</p>
+          <p class="feat__links">
+            <a class="feat__go" href={`/projects/${f.id}`}>Case study<svg viewBox="0 0 48 24" aria-hidden="true" set:html={arrow} /></a>
+            {f.external && <a href={f.external.href} target={newTab(f.external.href)} rel="noopener">{f.external.label}</a>}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>}
+</section>

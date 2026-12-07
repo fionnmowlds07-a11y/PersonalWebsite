@@ -1,0 +1,62 @@
+---
+// A project's own slide deck, playable in place. "Enlarge" grows the same frame over the page,
+// so the deck keeps its place; "Open in new tab" goes to the deck on its own page.
+// Print shows its title slide instead, since a frame does not print.
+interface Props { src: string; title: string; poster?: string; class?: string }
+const { src, title, poster, class: cls } = Astro.props;
+const external = '<path d="M9 2h5v5M14 2 7.5 8.5M12 9.5V14H2V4h4.5" />';
+---
+<figure class:list={['deck', cls]} data-deck>
+  <div class="deck__shade" data-deck-close aria-hidden="true"></div>
+  <div class="deck__frame" role="group" aria-label={`${title} slide deck`}>
+    <div class="deck__bar">
+      <span>{title}</span>
+      <a href={src} target="_blank" rel="noopener">Open in new tab<svg viewBox="0 0 16 16" aria-hidden="true" set:html={external} /></a>
+      <button type="button" data-deck-close>Close<kbd>Esc</kbd></button>
+    </div>
+    <iframe src={src} title={`${title} slide deck`} loading="lazy"></iframe>
+    {poster && <img class="deck__poster" src={poster} alt={`Title slide of the ${title} deck`} loading="lazy" decoding="async" />}
+  </div>
+  <figcaption>
+    <span>Click the slide, or use the arrow keys, to step through it.</span>
+    <span class="deck__actions">
+      <button type="button" data-deck-open><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5" /></svg>Enlarge</button>
+      <a href={src} target="_blank" rel="noopener">Open in new tab<svg viewBox="0 0 16 16" aria-hidden="true" set:html={external} /></a>
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  // One set of listeners for every deck, kept across page swaps.
+  let open: HTMLElement | null = null;
+  let opener: HTMLElement | null = null;
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(); } };
+  const frameOf = (deck: HTMLElement) => deck.querySelector('iframe')!;
+  const close = () => {
+    if (!open) return;
+    const deck = open;
+    try { frameOf(deck).contentWindow?.removeEventListener('keydown', onKey); } catch {}
+    deck.classList.remove('is-big');
+    document.documentElement.classList.remove('deck-open');
+    open = null;
+    opener?.focus();
+  };
+  const enlarge = (deck: HTMLElement, from: HTMLElement) => {
+    close();
+    open = deck; opener = from;
+    deck.classList.add('is-big');
+    document.documentElement.classList.add('deck-open');
+    const frame = frameOf(deck);
+    // Esc inside the deck closes too, and focus goes to the deck so the arrow keys drive it
+    try { frame.contentWindow?.addEventListener('keydown', onKey); } catch {}
+    frame.focus();
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const go = t.closest?.<HTMLElement>('[data-deck-open]');
+    if (go) { enlarge(go.closest<HTMLElement>('[data-deck]')!, go); return; }
+    if (t.closest?.('[data-deck-close]')) close();
+  });
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('astro:before-swap', close);
+</script>

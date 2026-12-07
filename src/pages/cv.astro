@@ -29,8 +29,8 @@ const icon = {
         </div>
         <div class="viewer__group">
           <a class="viewer__btn" href={cvFile} target="_blank" rel="noopener" aria-label="Open the CV as a PDF in a new tab" title="Open as a PDF in a new tab"><svg viewBox="0 0 24 24"><path d={icon.open} /></svg><span>Open</span></a>
-          <a class="viewer__btn" href={cvFile} download="Fionn_Mowlds_CV.pdf"><svg viewBox="0 0 24 24"><path d={icon.down} /></svg><span>Download</span></a>
-          <button type="button" data-full class="viewer__btn" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d={icon.full} /></svg><span data-full-label>Full screen</span></button>
+          <a class="viewer__btn" href={cvFile} download="Fionn_Mowlds_CV.pdf" aria-label="Download the CV"><svg viewBox="0 0 24 24"><path d={icon.down} /></svg><span>Download</span></a>
+          <button type="button" data-full class="viewer__btn" aria-label="Full screen" title="Full screen (e)"><svg viewBox="0 0 24 24"><path d={icon.full} /></svg><span data-full-label>Full screen</span></button>
         </div>
       </div>
       <div class="viewer__scroll" data-scroll tabindex="0" aria-label="CV pages">
@@ -166,8 +166,8 @@ const icon = {
     scroll.addEventListener('dblclick', toggleFull);
 
     const onKey = (e: KeyboardEvent) => {
-      if (!document.body.contains(root) || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
+      if (!document.body.contains(root) || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'e' || e.key === 'E') { e.preventDefault(); toggleFull(); }
       else if (e.key === '+' || e.key === '=') setZoom(scaleNow() + 0.25);
       else if (e.key === '-') setZoom(scaleNow() - 0.25);
       else if (e.key === '0') { zoom = 0; render(); }

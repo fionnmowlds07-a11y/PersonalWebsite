@@ -1,0 +1,10 @@
+---
+import { projectsTab, sections } from '../data/sections';
+interface Props { id: string }
+const i = sections.findIndex((s) => s.id === Astro.props.id);
+const prev = sections[i - 1], nextTab = sections[i + 1] ?? projectsTab;
+---
+<nav class="onward case__more" aria-label="Next and previous section">
+  {prev ? <a href={prev.href} rel="prev"><span>Previous</span>{prev.title}</a> : <span></span>}
+  <a href={nextTab.href} rel="next"><span>Next</span>{nextTab.title}</a>
+</nav>

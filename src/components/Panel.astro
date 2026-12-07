@@ -1,0 +1,28 @@
+---
+// The side panel on every page: name, numbered tabs, contact links.
+import Plaque from './Plaque.astro';
+import { about } from '../data/about';
+import { projectsTab, sections } from '../data/sections';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const tabs = [...sections, projectsTab];
+const linkedin = about.links.find((l) => l.label === 'LinkedIn')!.href;
+---
+<aside class="hull" transition:persist="panel">
+  <div class="hull__inner">
+    <div class="hull__id">
+      <p class="hull__name">{about.name}</p>
+      <p class="hull__role">{about.tagline}</p>
+    </div>
+    <nav class="tabs" id="site-tabs" aria-label="Portfolio sections">
+      <ul>
+        {tabs.map((t, i) => <li class={t === projectsTab ? 'tabs__extra' : undefined}><a href={t.href} data-tab={t.id} aria-current={path === t.href ? 'page' : undefined}><span class="tabs__n" aria-hidden="true">{t === projectsTab ? '' : String(i + 1).padStart(2, '0')}</span><span class="tabs__t">{t.title}</span></a></li>)}
+      </ul>
+      <ul class="tabs__aux">
+        <li><a href={linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="/cv" data-cv>CV</a></li>
+      </ul>
+      <span class="tabs__marker" aria-hidden="true"></span>
+    </nav>
+    <nav class="hull__links" aria-label="Contact">{about.links.map((link) => <Plaque {...link} />)}</nav>
+  </div>
+</aside>
