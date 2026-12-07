@@ -110,7 +110,7 @@ h2 em{font-style:normal;color:var(--hl2)}
 @keyframes scan{to{top:100%}}
 /* chips */
 .chips{display:flex;gap:16px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:10px;background:#ffffff14;border:1px solid var(--line);border-radius:99px;padding:8px 22px 8px 10px;font-weight:700;font-size:23px;backdrop-filter:blur(6px)}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#1b2320d9;border:1px solid var(--line);border-radius:99px;padding:8px 22px 8px 10px;font-weight:700;font-size:23px}
 .chip i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--ink);font:800 17px "DM Sans";font-style:normal}
 /* steps list */
 .steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -214,7 +214,7 @@ td.a{color:var(--amber);font-weight:700}
 .logo-xl{font:800 176px/.9 "Bricolage Grotesque";letter-spacing:-.05em;display:flex;align-items:center;gap:26px}
 .logo-xl img{width:132px;height:132px;flex:none;border-radius:24%;box-shadow:0 0 0 1px #ffffff1f,0 18px 50px -10px #35d07f80}
 .live{position:absolute;right:60px;bottom:60px;display:flex;gap:10px}
-.live div{background:#000b;border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:150px;backdrop-filter:blur(6px)}
+.live div{background:#000d;border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:150px}
 .live span{display:block;font-size:15px;color:var(--soft);font-weight:700}
 .live b{font:800 40px "Bricolage Grotesque";font-variant-numeric:tabular-nums}
 .live small{position:absolute;right:0;top:-28px;font-size:15px;color:var(--soft);white-space:nowrap}
@@ -588,23 +588,20 @@ td.a{color:var(--amber);font-weight:700}
 <div id="hint">← → step · ↑ ↓ slide</div>
 <script>
 // GitHub Pages does not serve byte ranges, so a browser cannot seek or loop a video streamed from it.
-// As on rowvision.app, each clip is fetched whole, once, and every video plays it from memory.
-// Until it arrives, the first video of each clip streams from the plain address so the opening slide is not blank.
+// As on rowvision.app, each clip is fetched whole and every video plays it from memory, showing a still until then.
+// Clips are not also streamed: Firefox makes a fetch wait behind a stream of the same file, which only moves at playback speed.
+// They come one at a time, in the order the deck first shows them.
 const CLIPS = {};
-const clip = k => CLIPS[k] ??= fetch(`media/${k}.mp4`).then(r => { if (!r.ok) throw r; return r.blob(); }).then(b => URL.createObjectURL(b)).catch(() => `media/${k}.mp4`);
-{
-  const seen = new Set();
-  document.querySelectorAll('video[data-clip]').forEach(v => {
-    const k = v.dataset.clip;
-    if (!seen.has(k)) { seen.add(k); v.src = `media/${k}.mp4`; }
-    clip(k).then(u => {
-      if (v.src === new URL(u, location.href).href) return;
-      const t = v.currentTime, playing = !v.paused || (v.hasAttribute('data-auto') && v.closest('.slide')?.classList.contains('active'));
-      v.src = u;
-      v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = t; if (playing) v.play().catch(() => {}); }, { once: true });
-    });
+let queue = Promise.resolve();
+const clip = k => CLIPS[k] ??= (queue = queue.then(() => fetch(`media/${k}.mp4`).then(r => { if (!r.ok) throw r; return r.blob(); })
+  .then(b => URL.createObjectURL(b)).catch(() => `media/${k}.mp4`)));
+document.querySelectorAll('video[data-clip]').forEach(v => {
+  v.poster = `media/${v.dataset.clip}-poster.jpg`;
+  clip(v.dataset.clip).then(u => {
+    v.src = u;
+    if (v.hasAttribute('data-auto') && v.closest('.slide')?.classList.contains('active')) v.play().catch(() => {});
   });
-}
+});
 </script>
 <script>
 (async () => {
