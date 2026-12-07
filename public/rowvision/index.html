@@ -636,7 +636,18 @@ const P = await (async () => {
   const val = (arr, t) => { t = Math.max(0, Math.min(N - 1.001, t)); const i = Math.floor(t); return arr[i] + (arr[i + 1] - arr[i]) * (t - i); };
   return { N, fps, ar, facing, knee, elbow, back, catches, finishes, at, val };
 })();
-const fr = v => Math.min(P.N - 1, v.currentTime * P.fps);
+// The pose follows the frame actually on screen, not the clock, as on rowvision.app: Firefox's clock can run ahead
+// of the picture while a clip loads or decodes. After a loop the browser may still report the old frame for a moment,
+// so a shown frame ahead of the clock is ignored; after a seek it is cleared until the new frame is up.
+const SHOWN = new WeakMap();
+$$('video').forEach(v => {
+  if (!v.requestVideoFrameCallback) return;
+  const tick = (_, m) => { SHOWN.set(v, m.mediaTime); v.requestVideoFrameCallback(tick); };
+  v.requestVideoFrameCallback(tick);
+  ['seeking', 'emptied'].forEach(e => v.addEventListener(e, () => SHOWN.delete(v)));
+});
+const shownTime = v => { const t = v.currentTime, m = SHOWN.get(v); return m != null && m <= t + .05 ? m : t; };
+const fr = v => Math.min(P.N - 1, shownTime(v) * P.fps);
 const fmtBody = a => `${Math.abs(Math.round(a))}° ${a >= 0 ? 'forward' : 'back'}`;
 const fmtT = s => `0:${String(Math.floor(s)).padStart(2, '0')}`;
 
