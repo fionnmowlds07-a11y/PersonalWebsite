@@ -161,6 +161,7 @@ const shown = featured.filter((f) => projects[f.id]);
   <p style="margin-top:3mm">{learnMore.alignment.text}</p>
   <h3 class="sub">Key strengths</h3>
   <dl class="rows">{learnMore.strengths.map((s) => <div><dt>{s.title}</dt><dd>{s.body.text}</dd></div>)}</dl>
+  <figure style="margin:3mm 0 0;width:90mm;break-inside:avoid"><img src={learnMore.teamwork.img} alt={learnMore.teamwork.alt} /><figcaption class="cap">{learnMore.teamwork.caption}</figcaption></figure>
   <h3 class="sub">Experience</h3>
   <dl class="rows">{about.experience.map((j) => <div><dt>{j.role}<span class="cap" style="display:block;font-weight:400">{j.when}</span></dt><dd><strong>{j.org}</strong><br />{j.note}</dd></div>)}</dl>
 </section>

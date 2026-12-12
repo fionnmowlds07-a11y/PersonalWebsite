@@ -50,10 +50,12 @@ export const learnMore = {
       ],
     },
   ],
+  teamwork: { img: '/evidence/hackathon/teamwork.webp', w: 1600, h: 1202, alt: 'Fionn and his teammates Jenna, Helena and Joseph working on laptops around a table at the Tines × ISE Hackathon', caption: 'Building Chimley with Jenna, Helena and Joseph at the Tines × ISE Hackathon' },
   alignment: final("Of the University of Limerick's values, mine sit closest to ethical, supportive, and ambitious and driven."),
   strengths: [
     { title: 'Asking before building', body: final('The Kidscope site came from requirements I gathered first. It is now live and in active use.') },
     { title: 'Testing what I build', body: final('RowVision has more than 900 automated tests in GitHub Actions, and every change to the measuring is rerun on real clips.') },
+    { title: 'Working in a team', body: final('At the Tines × ISE Hackathon, four of us built Chimley in one day and won Most innovative.') },
     { title: 'Finishing and shipping', body: final('RowVision, StudyRight Ireland and Kidscope are all live, with real people using them.') },
   ],
 };
@@ -108,6 +110,8 @@ export const talks: Talk[] = [
       '“Luck is the residue of design”: the harder you work, the luckier you get',
     ],
     photos: [
+      { img: '/evidence/talks/george-title.webp', w: 1400, h: 1050, alt: 'George Dierberger beside his title slide, How to do Everything right and still fail', caption: 'How to do everything right and still fail' },
+      { img: '/evidence/talks/george-creators-believe.webp', w: 1050, h: 1400, alt: 'George Dierberger pointing to a student in front of a slide titled Step 1: Creators Believe', caption: 'Step 1: creators believe' },
       { img: '/evidence/talks/george-new-product-process.webp', w: 1054, h: 1400, alt: 'A slide titled 3M New Product Process on the classroom screen', caption: 'The 3M new product process' },
       { img: '/evidence/talks/george-lessons-learned.webp', w: 1054, h: 1400, alt: 'A slide titled Lessons Learned: Why we failed', caption: 'Lessons learned: why we failed' },
     ],
@@ -202,6 +206,7 @@ export const talks: Talk[] = [
     ],
     photos: [
       { img: '/evidence/talks/michelle-workshop.webp', w: 1400, h: 1050, alt: 'Michelle Gallagher presenting a slide titled What we will cover: build, connect, contribute, protect', caption: 'Professional branding and LinkedIn, 4 November' },
+      { img: '/evidence/talks/michelle-linkedin-room.webp', w: 1400, h: 1050, alt: 'A full classroom of ISE students watching Michelle Gallagher present LinkedIn for ISE Students', caption: 'LinkedIn for ISE students' },
     ],
     prompts: prompts(
       final('Answer “tell me about yourself” in blocks: education, experience, skills, why this company. Then use STAR.'),
@@ -226,6 +231,7 @@ export const industry = {
     evidence: { img: '/evidence/tines-most-innovative-award.webp', w: 1400, h: 1068, alt: 'Tines × ISE Innovation Challenge certificate for Most innovative, awarded to Fionn Mowlds with Jenna, Helena and Joseph', caption: 'Most innovative, judged by Conor and Eoghan of Tines', project: 'chimley' },
     photo: { src: '/evidence/hackathon-winner', w: 1600, h: 1200, alt: 'Fionn holding the Most innovative certificate at the Tines × ISE Hackathon', caption: 'Hackathon winner' },
     gallery: [
+      { img: '/evidence/hackathon/teamwork.webp', w: 1600, h: 1202, alt: 'Fionn and his teammates working on laptops around a table at the hackathon', caption: 'Our team at work' },
       { img: '/evidence/hackathon/chimley-1-title.webp', w: 1400, h: 788, alt: 'Title slide of the Chimley pitch deck', caption: 'Chimley, our pitch' },
       { img: '/evidence/hackathon/chimley-2-whatsapp-reply-and-live-board.webp', w: 1400, h: 788, alt: 'A WhatsApp reply arriving on the live rota board', caption: 'A WhatsApp reply on the live board' },
       { img: '/evidence/hackathon/chimley-3-same-volunteer-counted-once-across-apps.webp', w: 1400, h: 788, alt: 'The same volunteer replying on several apps and being counted once', caption: 'The same volunteer, counted once' },

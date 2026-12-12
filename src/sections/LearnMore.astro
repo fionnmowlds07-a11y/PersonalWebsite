@@ -10,7 +10,13 @@ import { learnMore } from '../data/portfolio';
 </section>
 <section class="section">
   <h2>Key strengths</h2>
-  <ul class="jobs">{learnMore.strengths.map((s, n) => <li class="reveal" style={`--n:${n}`}><h3>{s.title}</h3><Block block={s.body} /></li>)}</ul>
+  <div class="pair">
+    <ul class="jobs">{learnMore.strengths.map((s, n) => <li class="reveal" style={`--n:${n}`}><h3>{s.title}</h3><Block block={s.body} /></li>)}</ul>
+    <figure class="portrait portrait--wide reveal">
+      <a class="portrait__img" href={learnMore.teamwork.img} data-photo aria-label={`View the photo: ${learnMore.teamwork.caption}`}><img src={learnMore.teamwork.img} width={learnMore.teamwork.w} height={learnMore.teamwork.h} alt={learnMore.teamwork.alt} loading="lazy" decoding="async" /></a>
+      <figcaption>{learnMore.teamwork.caption}</figcaption>
+    </figure>
+  </div>
 </section>
 <section class="section">
   <h2>Experience</h2>
