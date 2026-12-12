@@ -48,7 +48,7 @@ const icon = {
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
   document.addEventListener('astro:page-load', async () => {
-    const root = document.querySelector<HTMLElement>('[data-viewer]');
+    const root = document.querySelector<HTMLElement>('[data-viewer][data-src]');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = 'true';
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;

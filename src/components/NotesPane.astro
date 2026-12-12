@@ -1,0 +1,13 @@
+---
+// Verbatim lines from Fionn's own notes, shown as evidence.
+interface Props { lines: string[]; file: string }
+const { lines, file } = Astro.props;
+---
+<figure class="pane notes">
+  <figcaption class="pane__bar">{file}<span>event notes</span></figcaption>
+  {lines.length > 0 ? (
+    <ol class="pane__body">{lines.map((l) => <li class="pane__line"><span class="t-punc" aria-hidden="true">- </span>{l}</li>)}</ol>
+  ) : (
+    <p class="notes__empty">Evidence to add: your notes from this talk</p>
+  )}
+</figure>

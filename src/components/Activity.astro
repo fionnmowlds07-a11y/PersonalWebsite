@@ -1,0 +1,35 @@
+---
+// One activity: its evidence (photos, live site, trip or app) beside its reflection facets.
+// Used by Beyond the Classroom, and by Professional & Industry for the hackathon.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Block from './Block.astro';
+import Evidence from './Evidence.astro';
+import PhotoSet from './PhotoSet.astro';
+import Tags from './Tags.astro';
+import Trip from './Trip.astro';
+import RowVisionLive from './RowVisionLive.astro';
+import Browser from './Browser.astro';
+import type { Activity, EvidenceItem } from '../data/portfolio';
+interface Props { a: Activity }
+const { a } = Astro.props;
+
+// A main photo shows once its file is in public/; until then the activity's evidence stands in
+const found = (base: string) => ['webp', 'jpg', 'jpeg', 'png'].map((ext) => `${base}.${ext}`).find((f) => existsSync(join(process.cwd(), 'public', f)));
+const resolve = (a: Activity): { main: EvidenceItem; gallery: EvidenceItem[] } => {
+  const src = a.photo && found(a.photo.src);
+  if (!src || !a.photo) return { main: a.evidence, gallery: a.gallery ?? [] };
+  return { main: { img: src, w: a.photo.w, h: a.photo.h, alt: a.photo.alt, caption: a.photo.caption }, gallery: [a.evidence, ...(a.gallery ?? [])] };
+};
+const { main, gallery } = resolve(a);
+---
+<section class="section">
+  <h2>{a.title}</h2>
+  <div class:list={['activity', { 'activity--wide': main.video || a.trip }]}>
+    <div class="activity__side">
+      {a.trip ? <Trip {...a.trip} /> : a.live ? <RowVisionLive caption={main.caption} project={main.project} /> : a.site ? <Browser {...a.site} caption={main.caption} project={main.project} /> : main.img ? <PhotoSet items={[main, ...gallery]} label={`Photos: ${a.title}`} /> : <Evidence item={main} />}
+      <p class="mono">{a.when}</p><Tags items={a.tags} />
+    </div>
+    <div class="facets">{a.facets.map((f) => <Block block={f.body} label={f.label} class="reveal" />)}</div>
+  </div>
+</section>

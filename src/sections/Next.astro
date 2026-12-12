@@ -1,0 +1,16 @@
+---
+import Block from '../components/Block.astro';
+import { next } from '../data/portfolio';
+---
+<section class="section">
+  <h2>Goals for the next 12 months</h2>
+  <ol class="goals">{next.goals.map((g, n) => <li class="tile reveal" style={`--n:${n}`}><h3>{g.title}</h3><Block block={g.name} /><Block block={g.why} label="Why it matters" /><Block block={g.actions} label="Actions" /><Block block={g.target} label="Target date" /></li>)}</ol>
+</section>
+<section class="section">
+  <h2>Who I am becoming</h2>
+  <ul class="jobs">{next.reflections.map((r, n) => <li class="reveal" style={`--n:${n}`}><h3>{r.label}</h3><Block block={r.body} /></li>)}</ul>
+</section>
+<section class="section">
+  <h2>Reading and resources</h2>
+  <ul class="jobs">{next.resources.map((r) => <li><p class="jobs__when mono">{r.kind}</p><div class="stack stack--tight"><p class="resource__title"><a href={r.href}>{r.title}</a></p><p class="resource__note">{r.note}</p></div></li>)}</ul>
+</section>

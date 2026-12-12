@@ -1,0 +1,95 @@
+---
+// RowVision running on Fionn's own pair clip: the camera follows the stroke seat, the skeleton and angles are drawn
+// from the clip's pose data, and the readouts underneath update frame by frame. Every number is worked out live
+// from the pose with RowVision's own rules, the same as in the RowVision deck.
+// Without JavaScript the clip's still shows; with motion reduced it rests on a catch until played.
+interface Props { caption: string; project?: string }
+const { caption, project } = Astro.props;
+const stats = [
+  { key: 'body', label: 'Body angle' },
+  { key: 'knee', label: 'Knee' },
+  { key: 'elbow', label: 'Elbow' },
+  { key: 'rate', label: 'Rate' },
+];
+---
+<figure class="rvlive" data-rvlive>
+  <div class="rvlive__screen">
+    <div class="rvlive__top">
+      <span class="rvlive__brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2" /><path d="M12 8v6l-4 5M12 14l5 3M8 11l4-1 4 3" /></svg>RowVision</span>
+      <span class="rvlive__status"><i aria-hidden="true"></i>Measuring<span class="rvlive__seat"> · pair, stroke seat</span></span>
+    </div>
+    <div class="rvlive__clip">
+      <div class="rvlive__vz" data-vz><video muted playsinline loop preload="none" poster="/rowvision/media/pair-poster.jpg" aria-label="Fionn rowing at stroke in a pair, with RowVision drawing his body angle, knee and elbow over the video" data-clip></video><canvas aria-hidden="true" data-overlay></canvas></div>
+      <button type="button" class="rvlive__toggle" hidden data-toggle aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" /><path class="i-play" d="M7 4.5v15l12.5-7.5z" /></svg>
+      </button>
+    </div>
+    <div class="rvlive__track" aria-hidden="true" data-track><i class="rvlive__head" data-head></i></div>
+    <dl class="rvlive__stats">
+      {stats.map((s) => (
+        <div class:list={['rvlive__stat', { 'rvlive__stat--lead': s.key === 'body' }]}><dt>{s.label}</dt><dd data-stat={s.key}>–</dd></div>
+      ))}
+    </dl>
+  </div>
+  <figcaption class="rvlive__caption">
+    <span>{caption}</span>
+    {project && <a class="set__project" href={`/projects/${project}`}>See the project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>}
+  </figcaption>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+  import { loadPose, loadClip, setClip, follower, drawMeasured, frameOf, fmtBody, type Pose } from '../scripts/rowvision-pose';
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cleanups: (() => void)[] = [];
+
+  const setup = (root: HTMLElement) => {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const box = $<HTMLElement>('.rvlive__clip'), vz = $<HTMLElement>('[data-vz]'), video = $<HTMLVideoElement>('[data-clip]'), canvas = $<HTMLCanvasElement>('[data-overlay]');
+    const toggle = $<HTMLButtonElement>('[data-toggle]'), track = $<HTMLElement>('[data-track]'), head = $<HTMLElement>('[data-head]');
+    const out = Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-stat]')].map((e) => [e.dataset.stat!, e]));
+    const follow = follower(2.4);
+    let pose: Pose | undefined, onScreen = false, userPaused = reduced(), dpr = 1;
+    root.classList.add('is-live'); toggle.hidden = false;
+
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); const w = box.clientWidth, h = box.clientHeight; if (w) { canvas.width = Math.round(w * dpr * 2.4); canvas.height = Math.round(h * dpr * 2.4); } };
+    const set = (k: string, v: string) => { if (out[k] && out[k].textContent !== v) out[k].textContent = v; };
+    const draw = (snap = false) => {
+      const g = canvas.getContext('2d'); if (!g) return;
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      if (!pose || video.readyState < 2) return;
+      const f = frameOf(pose, video), { z, bw } = follow(vz, box, pose.at(f), snap), i = Math.floor(f);
+      drawMeasured(g, pose, f, canvas.width, canvas.height, (canvas.width / bw) / z);
+      set('body', fmtBody(pose.back[i] ?? 0).replace(' forward', ' fwd'));
+      set('knee', `${Math.round(pose.knee[i] ?? 0)}°`);
+      set('elbow', `${Math.round(pose.elbow[i] ?? 0)}°`);
+      head.style.left = `${(f / (pose.N - 1)) * 100}%`;
+      root.classList.toggle('is-catch', pose.catches.some((c) => Math.abs(c - f) < 4));
+    };
+    const state = () => {
+      const paused = video.paused;
+      root.classList.toggle('is-paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+    };
+    const go = () => { if (onScreen && !userPaused && pose) video.play().catch(() => {}); };
+    const tick = () => { if (!video.paused) draw(); };
+
+    Promise.all([loadPose(), loadClip()]).then(([p, u]) => {
+      pose = p; set('rate', `${p.rate}/min`);
+      p.catches.forEach((c) => { const t = document.createElement('b'); t.style.left = `${(c / (p.N - 1)) * 100}%`; track.append(t); });
+      setClip(video, u);
+      video.addEventListener('loadeddata', () => { if (userPaused) video.currentTime = (p.catches[1] ?? 0) / p.fps; size(); draw(true); go(); }, { once: true });
+      video.addEventListener('seeked', () => draw(true));
+    });
+    video.addEventListener('play', state); video.addEventListener('pause', state);
+    toggle.addEventListener('click', () => { if (video.paused) { userPaused = false; video.play().catch(() => {}); } else { userPaused = true; video.pause(); } });
+
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) go(); else video.pause(); }, { threshold: 0.3 });
+    io.observe(root);
+    size(); addEventListener('resize', size); gsap.ticker.add(tick); state();
+    cleanups.push(() => { io.disconnect(); gsap.ticker.remove(tick); removeEventListener('resize', size); video.pause(); });
+  };
+
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-rvlive]').forEach(setup));
+  document.addEventListener('astro:before-swap', () => { cleanups.forEach((c) => c()); cleanups = []; });
+</script>

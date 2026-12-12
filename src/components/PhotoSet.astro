@@ -1,0 +1,105 @@
+---
+// A set of photos shown as evidence: one large photo at a time, never cropped, with arrows, a count,
+// a caption and a thumbnail rail. Clicking the photo opens it in the photo viewer to zoom in.
+import type { EvidenceItem } from '../data/portfolio';
+interface Props { items: EvidenceItem[]; label: string }
+const { items, label } = Astro.props;
+const photos = items.filter((p) => p.img);
+const many = photos.length > 1;
+const project = photos.find((p) => p.project)?.project;
+---
+<div class="set" data-set data-board role="region" aria-roledescription="photo set" aria-label={label} tabindex="-1">
+  <div class="set__stage">
+    {photos.map((p, i) => (
+      <a class:list={['set__slide', { 'is-active': i === 0 }]} href={p.img} data-photo style={`--photo:url('${p.img}')`} aria-label={`Enlarge: ${p.caption}`} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+        <img src={p.img} width={p.w} height={p.h} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        <span hidden data-caption>{p.caption}</span>
+      </a>
+    ))}
+    {many && (
+      <>
+        <button type="button" class="set__arrow set__arrow--prev" data-set-prev aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button type="button" class="set__arrow set__arrow--next" data-set-next aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        <span class="set__count" aria-hidden="true"><span data-set-index>1</span> / {photos.length}</span>
+      </>
+    )}
+    <span class="set__zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" /></svg></span>
+  </div>
+  <p class="set__caption" aria-live="polite"><span data-set-caption>{photos[0]?.caption}</span>{many && <span class="sr-only">, photo <span data-set-index>1</span> of {photos.length}</span>}</p>
+  {many && (
+    <div class="set__rail" role="group" aria-label="Choose a photo">
+      {photos.map((p, i) => (
+        <button type="button" class="set__thumb" data-set-thumb={i} aria-label={`Show photo ${i + 1}: ${p.caption}`} aria-current={i === 0 ? 'true' : undefined}>
+          <img src={p.img} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
+        </button>
+      ))}
+    </div>
+  )}
+  {project && <a class="set__project" href={`/projects/${project}`}>See the project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>}
+</div>
+
+<script>
+  // Runs after every page change, because the router swaps pages without a reload.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-set]').forEach((set) => {
+      if (set.dataset.ready) return;
+      set.dataset.ready = '1';
+      const slides = [...set.querySelectorAll<HTMLAnchorElement>('.set__slide')];
+      const thumbs = [...set.querySelectorAll<HTMLButtonElement>('[data-set-thumb]')];
+      const rail = set.querySelector<HTMLElement>('.set__rail');
+      const caption = set.querySelector('[data-set-caption]');
+      let current = 0;
+
+      const show = (next: number, focus = false) => {
+        const target = (next + slides.length) % slides.length;
+        if (target === current) return;
+        const dir = target > current ? 1 : -1;
+        slides[current].classList.remove('is-active');
+        slides[current].setAttribute('aria-hidden', 'true');
+        slides[current].tabIndex = -1;
+        current = target;
+        const s = slides[current];
+        s.style.setProperty('--from', `${dir * 24}px`);
+        s.classList.add('is-active');
+        s.removeAttribute('aria-hidden');
+        s.removeAttribute('tabindex');
+        if (focus) s.focus({ preventScroll: true });
+        if (caption) caption.textContent = s.querySelector('[data-caption]')?.textContent ?? '';
+        set.querySelectorAll('[data-set-index]').forEach((n) => (n.textContent = String(current + 1)));
+        thumbs.forEach((t, i) => (i === current ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+        // Keep the chosen thumbnail in view without moving the page
+        const t = thumbs[current];
+        if (rail && t) rail.scrollTo({ left: t.offsetLeft - rail.clientWidth / 2 + t.clientWidth / 2, behavior: 'smooth' });
+      };
+
+      set.querySelector('[data-set-prev]')?.addEventListener('click', () => show(current - 1));
+      set.querySelector('[data-set-next]')?.addEventListener('click', () => show(current + 1));
+      thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+      set.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (slides.length < 2) return;
+        e.preventDefault();
+        e.stopPropagation(); // keep the page's own arrow keys (next tab) out of it
+        show(current + (e.key === 'ArrowRight' ? 1 : -1), true);
+      });
+      // When the viewer closes on another photo, turn to it here too
+      set.addEventListener('photoviewer:closing', (e) => {
+        const i = (e as CustomEvent<{ index: number }>).detail.index;
+        slides.forEach((s) => s.style.setProperty('--from', '0px'));
+        show(i);
+      });
+
+      // Swipe on touch screens
+      const stage = set.querySelector<HTMLElement>('.set__stage')!;
+      let startX = 0, startY = 0;
+      stage.addEventListener('pointerdown', (e) => { startX = e.clientX; startY = e.clientY; });
+      stage.addEventListener('pointerup', (e) => {
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (e.pointerType !== 'touch' || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) || slides.length < 2) return;
+        set.dataset.swiping = '';
+        setTimeout(() => delete set.dataset.swiping, 350);
+        show(current + (dx < 0 ? 1 : -1));
+      });
+    });
+  });
+</script>

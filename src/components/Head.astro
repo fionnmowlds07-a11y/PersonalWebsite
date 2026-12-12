@@ -1,0 +1,14 @@
+---
+import { draftMode, sectionById, sections } from '../data/sections';
+interface Props { id: string }
+const s = sectionById(Astro.props.id);
+const n = String(sections.indexOf(s) + 1).padStart(2, '0');
+const total = String(sections.length).padStart(2, '0');
+---
+<header class="section">
+  <p class="eyebrow" aria-hidden="true">{n} <span>/ {total}</span></p>
+  <h1 class="headline">{s.title}</h1>
+  {s.subtitle && <p class="subtitle">{s.subtitle}</p>}
+  <p class="intro">{s.intro}</p>
+  {draftMode && <p class="target">Draft mode: {s.words[0]} to {s.words[1]} words</p>}
+</header>

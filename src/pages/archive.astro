@@ -1,0 +1,43 @@
+---
+// Every graded section on one page. Print this to PDF for the Brightspace archive copy.
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import About from '../sections/About.astro';
+import LearnMore from '../sections/LearnMore.astro';
+import Others from '../sections/Others.astro';
+import Industry from '../sections/Industry.astro';
+import Beyond from '../sections/Beyond.astro';
+import Developed from '../sections/Developed.astro';
+import Next from '../sections/Next.astro';
+import { about } from '../data/about';
+import { sections } from '../data/sections';
+const site = (Astro.site?.href ?? '').replace(/\/$/, '');
+const linkedin = about.links.find((l) => l.label === 'LinkedIn')!.href;
+---
+<Base title="Archive copy" noindex>
+  <div class="archive">
+    <div class="sections"><header class="section archive__cover">
+      <div>
+        <h1>{about.name}</h1>
+        <p>CareersLab Professional Portfolio, archive copy</p>
+        <dl class="archive__meta">
+          <div><dt>Live website</dt><dd><a href={site}>{site.replace(/^https?:\/\//, '')}</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href={linkedin}>{linkedin.replace('https://www.', '').replace(/\/$/, '')}</a></dd></div>
+        </dl>
+        <p class="archive__note">The live website is the graded version. This copy keeps every section, but not the interactive parts: videos, photo sets and slide decks.</p>
+      </div>
+      <button type="button" class="link archive__print" onclick="print()">Save as PDF</button>
+    </header>
+    <nav class="section archive__toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>{sections.map((x, i) => <li><a href={`#${x.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span> {x.title}</a></li>)}</ol>
+    </nav></div>
+    <About />
+    <div class="sections" id="learn-more"><Head id="learn-more" /><div class="flow"><LearnMore /></div></div>
+    <div class="sections" id="others"><Head id="others" /><div class="flow"><Others /></div></div>
+    <div class="sections" id="industry"><Head id="industry" /><div class="flow"><Industry /></div></div>
+    <div class="sections" id="beyond"><Head id="beyond" /><div class="flow"><Beyond /></div></div>
+    <div class="sections" id="developed"><Head id="developed" /><div class="flow"><Developed /></div></div>
+    <div class="sections" id="next"><Head id="next" /><div class="flow"><Next /></div></div>
+  </div>
+</Base>

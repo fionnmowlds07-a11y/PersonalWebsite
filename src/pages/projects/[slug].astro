@@ -6,6 +6,7 @@ import Plaque from '../../components/Plaque.astro';
 import Gallery from '../../components/Gallery.astro';
 import Deck from '../../components/Deck.astro';
 import { projectThumb } from '../../data/sections';
+import { projectHome, sectionById } from '../../data/sections';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -17,6 +18,7 @@ const { Content } = await render(Astro.props.project);
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const at = all.findIndex((project) => project.id === id);
 const prev = all[(at - 1 + all.length) % all.length];
+const home = sectionById(projectHome[id] ?? 'developed');
 const next = all[(at + 1) % all.length];
 ---
 <Base title={data.title} description={`${data.title}, a project by Fionn Mowlds.`} section="projects">
@@ -39,6 +41,7 @@ const next = all[(at + 1) % all.length];
       <div><dt>My role</dt><dd><Fill text={data.role} /></dd></div>
       <div><dt>Built with</dt><dd><Fill text={data.tech} /></dd></div>
       <div class="case__highlight"><dt>Highlight</dt><dd><Fill text={data.highlight} /></dd></div>
+      <div><dt>Used as evidence in</dt><dd><a href={home.href}>{home.title}</a></dd></div>
     </dl>
     {body?.trim() && (
       <section class="case__story" aria-label={`More about ${data.title}`}>

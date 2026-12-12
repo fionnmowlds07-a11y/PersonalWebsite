@@ -1,0 +1,73 @@
+---
+// A live website, shown in a browser window that matches the dark RowVision and Cork panels: window controls,
+// the site's real address, one tab per page. With more than one page the tabs take turns while it is on screen,
+// and the window leans a little towards the pointer. Clicking a page opens it in the photo viewer.
+interface Page { img: string; w: number; h: number; alt: string; label: string }
+interface Props { url: string; pages: Page[]; caption: string; project?: string }
+const { url, pages, caption, project } = Astro.props;
+const host = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+<figure class="browser" data-browser data-board>
+  <div class="browser__tilt" data-tilt>
+    <div class="browser__window">
+      <div class="browser__chrome">
+        <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        {pages.length > 1 ? (
+          <div class="browser__tabs" role="group" aria-label={`Pages of ${host}`}>
+            {pages.map((p, i) => <button type="button" class="browser__tab" data-site-tab={i} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}
+          </div>
+        ) : <span class="browser__tabs"><span class="browser__tab" aria-current="true">{pages[0].label}</span></span>}
+      </div>
+      <div class="browser__bar">
+        <a class="browser__url" href={url} rel="noopener" target="_blank">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+          <span>{host}</span>
+        </a>
+      </div>
+      <div class="browser__view">
+        {pages.map((p, i) => (
+          <a class:list={['browser__page', { 'is-active': i === 0 }]} href={p.img} data-photo data-page={i} aria-label={`Enlarge: ${p.alt}`} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+            <img src={p.img} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" />
+            <span hidden data-caption>{`${host}: ${p.label}`}</span>
+          </a>
+        ))}
+        <span class="browser__zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" /></svg></span>
+      </div>
+    </div>
+  </div>
+  <figcaption class="browser__caption">
+    <span>{caption}</span>
+    {project && <a class="set__project" href={`/projects/${project}`}>See the project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>}
+  </figcaption>
+</figure>
+
+<script>
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cleanups: (() => void)[] = [];
+  const setup = (root: HTMLElement) => {
+    const tilt = root.querySelector<HTMLElement>('[data-tilt]')!;
+    const pages = [...root.querySelectorAll<HTMLElement>('[data-page]')], tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-site-tab]')];
+    let current = 0, timer = 0, onScreen = false, hover = false;
+    const show = (i: number) => {
+      current = i;
+      pages.forEach((p, j) => { const on = j === i; p.classList.toggle('is-active', on); if (on) { p.removeAttribute('aria-hidden'); p.removeAttribute('tabindex'); } else { p.setAttribute('aria-hidden', 'true'); p.tabIndex = -1; } });
+      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === i)));
+    };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const run = () => { stop(); if (pages.length > 1 && onScreen && !hover && !reduced()) timer = window.setInterval(() => show((current + 1) % pages.length), 4500); };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { show(i); run(); }));
+    // Lean towards the pointer, a few degrees at most
+    const move = (e: PointerEvent) => {
+      if (reduced() || e.pointerType !== 'mouse') return;
+      const r = root.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = `perspective(1400px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    };
+    const enter = () => { hover = true; stop(); }, leave = () => { hover = false; tilt.style.transform = ''; run(); };
+    root.addEventListener('pointermove', move); root.addEventListener('pointerenter', enter); root.addEventListener('pointerleave', leave);
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) { root.classList.add('is-in'); run(); } else stop(); }, { threshold: 0.35 });
+    io.observe(root);
+    cleanups.push(() => { io.disconnect(); stop(); });
+  };
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-browser]').forEach(setup));
+  document.addEventListener('astro:before-swap', () => { cleanups.forEach((c) => c()); cleanups = []; });
+</script>

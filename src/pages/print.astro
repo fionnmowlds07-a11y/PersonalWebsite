@@ -1,0 +1,283 @@
+---
+// The PDF archive copy, laid out for A4 paper rather than printed from the website.
+// scripts/pdf.mjs prints this page twice: once to find where each section starts, then with
+// those page numbers filled into the contents (passed as ?p=about:1,learn-more:2,...).
+// Everything comes from the same data files as the site, so the two never drift apart.
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection } from 'astro:content';
+import { about } from '../data/about';
+import { aboutMe, learnMore, talks, industry, beyond, developed, slanLabels, next, type Activity, type EvidenceItem } from '../data/portfolio';
+import { sections } from '../data/sections';
+import { featured } from '../data/featured';
+import { projectThumb } from '../data/sections';
+import github from '../data/github.json';
+
+const site = (Astro.site?.href ?? '').replace(/\/$/, '');
+const bare = (u: string) => u.replace(/^(mailto:|https?:\/\/(www\.)?)/, '').replace(/\/$/, '');
+const link = (label: string) => about.links.find((l) => l.label === label)!.href;
+const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+const sec = (id: string) => sections.find((s) => s.id === id)!;
+const today = new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
+const contributions = github.days.reduce((t: number, d: { count: number }) => t + d.count, 0);
+
+// The one picture shown for an activity: its main photo if that file exists, else its evidence (a video shows its poster)
+const found = (base: string) => ['webp', 'jpg', 'jpeg', 'png'].map((e) => `${base}.${e}`).find((f) => existsSync(join(process.cwd(), 'public', f)));
+const picture = (a: Activity): { src: string; caption: string } | undefined => {
+  const main = a.photo && found(a.photo.src);
+  if (main) return { src: main, caption: a.photo!.caption };
+  const e: EvidenceItem = a.evidence;
+  const src = e.img ?? e.poster;
+  return src ? { src, caption: e.caption } : undefined;
+};
+const allActivities = [industry.hackathon, ...beyond.activities];
+
+const projects = Object.fromEntries((await getCollection('projects')).map((p) => [p.id, p.data]));
+const shown = featured.filter((f) => projects[f.id]);
+---
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <title>{about.name} · CareersLab Professional Portfolio · Archive copy</title>
+  <style is:global>
+    @page { size: A4; margin: 17mm 15mm 16mm;
+      @top-left { content: "FIONN MOWLDS  /  PROFESSIONAL PORTFOLIO"; font: 400 6.5pt 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: #666; vertical-align: bottom; padding-bottom: 3mm; border-bottom: 0.5pt solid #111; }
+      @top-right { content: ""; font: 400 6.5pt 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: #111; vertical-align: bottom; padding-bottom: 3mm; border-bottom: 0.5pt solid #111; }
+      @bottom-left { content: "CAREERSLAB  /  ARCHIVE COPY  /  LIVE SITE: FIONNMOWLDS.WEBSITE"; font: 400 6.5pt 'JetBrains Mono', monospace; letter-spacing: 0.08em; color: #666; vertical-align: top; padding-top: 3mm; border-top: 0.5pt solid #ccc; }
+      @bottom-right { content: counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero); font: 400 6.5pt 'JetBrains Mono', monospace; color: #666; vertical-align: top; padding-top: 3mm; border-top: 0.5pt solid #ccc; }
+    }
+    @page about { @top-right { content: "01  /  ABOUT ME"; } }
+    @page learn-more { @top-right { content: "02  /  LEARN MORE"; } }
+    @page others { @top-right { content: "03  /  WHAT I LEARNED FROM OTHERS"; } }
+    @page industry { @top-right { content: "04  /  PROFESSIONAL & INDUSTRY"; } }
+    @page beyond { @top-right { content: "05  /  BEYOND THE CLASSROOM"; } }
+    @page developed { @top-right { content: "06  /  HOW I DEVELOPED THIS YEAR"; } }
+    @page next { @top-right { content: "07  /  WHERE AM I GOING NEXT?"; } }
+    @page projects { @top-right { content: "APPENDIX  /  PROJECTS"; } }
+
+    :root { --ink: #111; --muted: #5b5b5b; --rule: #d4d4d4; --soft: #f3f3f3; --head: 'Bricolage Grotesque', system-ui, sans-serif; --body: 'Figtree', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; }
+    * { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; font: 400 9.2pt/1.45 var(--body); color: var(--ink); }
+    a { color: inherit; text-decoration: underline; text-decoration-color: #999; text-underline-offset: 1.5pt; }
+    p { margin: 0 0 1.6mm; }
+    img { display: block; width: 100%; height: auto; }
+    h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; line-height: 1.12; break-after: avoid; }
+    .chapter { break-before: page; } .chapter:first-of-type { break-before: auto; }
+    #about { page: about; } #learn-more { page: learn-more; } #others { page: others; } #industry { page: industry; } #beyond { page: beyond; } #developed { page: developed; } #next { page: next; } #projects { page: projects; }
+    .chapter > h1 { font-size: 22pt; letter-spacing: -0.01em; margin-bottom: 1.5mm; }
+    .chapter > .intro { color: var(--muted); font-size: 9.5pt; margin-bottom: 5mm; padding-bottom: 4mm; border-bottom: 1.2pt solid var(--ink); }
+    .kicker { font: 400 6.5pt var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+    .label { display: block; font: 600 7.2pt var(--body); letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); margin: 1.8mm 0 0.4mm; }
+    .cap { font-size: 7.2pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.35; }
+    .item { display: grid; grid-template-columns: 50mm minmax(0, 1fr); gap: 6mm; padding: 3.6mm 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; }
+    .item:last-child { border-bottom: 0; }
+    .item h2 { font-size: 13pt; margin-bottom: 0.8mm; }
+    .meta { font-size: 8pt; color: var(--muted); margin-bottom: 2mm; } .meta strong { color: var(--ink); font-weight: 600; }
+    .reflect { border-left: 1.2pt solid var(--ink); padding: 0.2mm 0 0.2mm 3.5mm; margin-top: 2mm; }
+    .reflect .label:first-child { margin-top: 0; }
+    .notes { list-style: none; margin: 2mm 0 0; padding: 1.6mm 2.2mm; background: var(--soft); font: 400 6.3pt/1.4 var(--mono); color: #333; }
+    .notes li + li { margin-top: 0.8mm; } .notes li::before { content: '– '; color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+    .rows { border-top: 0.5pt solid var(--ink); }
+    .rows > div { display: grid; grid-template-columns: 34mm minmax(0, 1fr); gap: 5mm; padding: 2.2mm 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; }
+    .rows dt, .rows .rh { font: 600 8.5pt var(--body); } .rows dd { margin: 0; }
+    h3.sub { font-size: 11.5pt; margin: 6mm 0 2.5mm; }
+
+    /* Cover */
+    .cover { display: grid; grid-template-columns: minmax(0, 1fr) 52mm; gap: 7mm; }
+    .cover h1 { font-size: 30pt; letter-spacing: -0.015em; margin: 1mm 0 3mm; }
+    .cover .lead { font: 600 12pt/1.32 var(--head); margin-bottom: 3mm; }
+    .cover mark { background: none; font-weight: 600; }
+    .facts { margin: 4mm 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; border-top: 0.5pt solid var(--ink); }
+    .facts div { padding: 1.8mm 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; }
+    .facts dt { font: 400 6.5pt var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .facts dd { margin: 0.4mm 0 0; font-size: 8.2pt; line-height: 1.35; } .facts dd strong { display: block; font-weight: 600; font-size: 8.8pt; }
+    .contact { display: grid; gap: 0.6mm; margin-top: 3mm; font-size: 7.4pt; white-space: nowrap; } .contact span { color: var(--muted); display: inline-block; width: 11mm; }
+    .toc { margin-top: 6mm; border-top: 1.2pt solid var(--ink); }
+    .toc a { display: grid; grid-template-columns: 9mm minmax(0, 1fr) auto; padding: 1.7mm 0; border-bottom: 0.5pt solid var(--rule); text-decoration: none; font-size: 9.5pt; }
+    .toc .n, .toc .pg { font: 400 7.5pt var(--mono); color: var(--muted); align-self: center; }
+    .toc-head { display: flex; justify-content: space-between; font: 400 6.5pt var(--mono); letter-spacing: 0.08em; color: var(--muted); padding: 1.8mm 0; border-bottom: 0.5pt solid var(--rule); }
+    .note { margin-top: 3mm; font-size: 7.5pt; color: var(--muted); }
+
+    /* Goals and resources */
+    .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+    .goal { border-top: 1.2pt solid var(--ink); padding-top: 2mm; break-inside: avoid; }
+    .goal h2 { font-size: 10.5pt; margin-bottom: 1mm; }
+    .res { display: grid; grid-template-columns: 30mm minmax(0, 1fr); gap: 4mm; padding: 1.8mm 0; border-bottom: 0.5pt solid var(--rule); break-inside: avoid; font-size: 8.5pt; }
+    .res .k { font: 400 6.5pt var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 0.6mm; }
+    .res strong { font-weight: 600; } .res p { margin: 0.3mm 0 0; color: var(--muted); }
+    .quote { font: 600 9.5pt/1.35 var(--head); margin: 1.5mm 0 0.5mm; } .quote + .cap { margin-top: 0; }
+  </style>
+</head>
+<body>
+
+<!-- 01 About me: the cover, with contact details and contents -->
+<section class="chapter" id="about">
+  <div class="cover">
+    <div>
+      <p class="kicker">University of Limerick / Immersive Software Engineering</p>
+      <h1>{about.name}</h1>
+      <p class="lead">{about.lead}</p>
+      <p>{about.standout.start}<mark>{about.standout.mark}</mark>{about.standout.end}</p>
+      {aboutMe.interests.map((b) => <p>{b.text}</p>)}
+    </div>
+    <div>
+      <img src="/fionn.webp" alt="Fionn Mowlds in a Rowing Ireland top, holding an Irish flag" />
+      <p class="cap">Representing Ireland at the 2025 Junior Home International</p>
+      <div class="contact">
+        <div><span>Live site</span><a href={site}>{bare(site)}</a></div>
+        <div><span>LinkedIn</span><a href={link('LinkedIn')}>{bare(link('LinkedIn'))}</a></div>
+        <div><span>GitHub</span><a href={link('GitHub')}>{bare(link('GitHub'))}</a></div>
+        <div><span>Email</span><a href={link('Email')}>{bare(link('Email'))}</a></div>
+        <div><span>CV</span><a href={`${site}/cv`}>{bare(site)}/cv</a></div>
+      </div>
+    </div>
+  </div>
+  <dl class="facts">{about.facts.map((f) => <div><dt>{f.label}</dt><dd><strong>{f.title}</strong>{f.details.join(' · ')}</dd></div>)}</dl>
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-head"><span>CONTENTS</span><span>PAGE</span></div>
+    {sections.map((s, i) => <a href={`#${s.id}`}><span class="n">{String(i + 1).padStart(2, '0')}</span><span>{s.title}</span><span class="pg" data-pg={s.id}></span></a>)}
+    <a href="#projects"><span class="n"></span><span>Appendix: projects and key skills</span><span class="pg" data-pg="projects"></span></a>
+  </nav>
+  <p class="note">This is the archive copy for Brightspace. The live website at <a href={site}>{bare(site)}</a> is the graded version: it also has the videos, photo sets, slide decks and project case studies. {contributions.toLocaleString('en-IE')} GitHub contributions in the last year.</p>
+</section>
+
+<!-- 02 Learn more -->
+<section class="chapter" id="learn-more">
+  <h1>{sec('learn-more').title}</h1><p class="intro">{sec('learn-more').intro}</p>
+  <h3 class="sub" style="margin-top:0">Three values I work by</h3>
+  <div class="three">
+    {learnMore.values.map((v) => <div class="goal"><h2>{v.name}</h2>{v.prompts.map((p) => <Fragment><span class="label">{p.label}</span><p>{p.body.text}</p></Fragment>)}</div>)}
+  </div>
+  <p style="margin-top:3mm">{learnMore.alignment.text}</p>
+  <h3 class="sub">Key strengths</h3>
+  <dl class="rows">{learnMore.strengths.map((s) => <div><dt>{s.title}</dt><dd>{s.body.text}</dd></div>)}</dl>
+  <h3 class="sub">Experience</h3>
+  <dl class="rows">{about.experience.map((j) => <div><dt>{j.role}<span class="cap" style="display:block;font-weight:400">{j.when}</span></dt><dd><strong>{j.org}</strong><br />{j.note}</dd></div>)}</dl>
+</section>
+
+<!-- 03 What I Learned from Others: one block per talk -->
+<section class="chapter" id="others">
+  <h1>{sec('others').title}</h1><p class="intro">{sec('others').intro}</p>
+  {talks.map((t) => {
+    const photo = t.photos?.[0];
+    const [session, ...rest] = t.prompts;
+    return (
+      <article class="item">
+        <div>
+          {photo && <Fragment><img src={photo.img} alt={photo.alt} /><p class="cap">{photo.caption}</p></Fragment>}
+          {t.notes.length > 0 && <ul class="notes" aria-label="My notes">{t.notes.slice(0, 2).map((n) => <li>{n}</li>)}</ul>}
+        </div>
+        <div>
+          <h2>{t.name}</h2>
+          <p class="meta"><strong>{t.topic}</strong> · {t.meta.text}</p>
+          <span class="label" style="margin-top:0">{session.label}</span><p>{session.body.text}</p>
+          <div class="reflect">{rest.map((p) => <Fragment><span class="label">{p.label}</span><p>{p.body.text}</p></Fragment>)}</div>
+        </div>
+      </article>
+    );
+  })}
+</section>
+
+<!-- 04 Professional & Industry -->
+<section class="chapter" id="industry">
+  <h1>{sec('industry').title}</h1><p class="intro">{sec('industry').subtitle}. {sec('industry').intro}</p>
+  <h3 class="sub" style="margin-top:0">Career Connect, Tines Day, 2 December 2026</h3>
+  <dl class="rows">{industry.steps.map((s) => <div><dt>{s.title}<span class="cap" style="display:block;font-weight:400;text-transform:uppercase;font-family:var(--mono)">{s.label}</span></dt><dd>{s.body.text}</dd></div>)}</dl>
+  {[industry.hackathon].map((a) => { const pic = picture(a); return (
+    <article class="item" style="margin-top:3mm">
+      <div>{pic && <Fragment><img src={pic.src} alt="" /><p class="cap">{pic.caption}</p></Fragment>}<img src={a.evidence.img} alt={a.evidence.alt} style="margin-top:2mm" /><p class="cap">{a.evidence.caption}</p></div>
+      <div><h2>{a.title}</h2><p class="meta"><strong>{a.when}</strong> · {a.tags.join(' · ')}</p>{a.facets.map((f) => <Fragment><span class="label">{f.label}</span><p>{f.body.text}</p></Fragment>)}</div>
+    </article>
+  ); })}
+</section>
+
+<!-- 05 Beyond the Classroom -->
+<section class="chapter" id="beyond">
+  <h1>{sec('beyond').title}</h1><p class="intro">{sec('beyond').intro}</p>
+  {beyond.activities.map((a) => { const pic = picture(a); return (
+    <article class="item">
+      <div>
+        {pic && <Fragment><img src={pic.src} alt="" /><p class="cap">{pic.caption}</p></Fragment>}
+        {a.trip && a.trip.people.filter((p) => p.quote).map((p) => <Fragment><p class="quote">“{p.quote!.replace(/\s*🙂$/u, '')}”</p><p class="cap">{p.name}, {p.role}, {p.club}</p></Fragment>)}
+      </div>
+      <div>
+        <h2>{a.title}</h2><p class="meta"><strong>{a.when}</strong> · {a.tags.join(' · ')}</p>
+        <div class="two">{a.facets.map((f) => <div><span class="label">{f.label}</span><p>{f.body.text}</p></div>)}</div>
+      </div>
+    </article>
+  ); })}
+  {beyond.more.filter((e) => e.img).length > 0 && <Fragment>
+    <h3 class="sub">More evidence</h3>
+    <div class="three">{beyond.more.filter((e) => e.img).map((e) => <figure style="margin:0;break-inside:avoid"><img src={e.img} alt={e.alt} /><figcaption class="cap">{e.caption}</figcaption></figure>)}</div>
+  </Fragment>}
+</section>
+
+<!-- 06 How I Developed This Year -->
+<section class="chapter" id="developed">
+  <h1>{sec('developed').title}</h1><p class="intro">{sec('developed').intro}</p>
+  {developed.map((d) => (
+    <article class="item">
+      <div>
+        {d.evidence.img ? <Fragment><img src={d.evidence.img} alt={d.evidence.alt} /><p class="cap">{d.evidence.caption}</p></Fragment>
+          : d.evidence.notes && <ul class="notes" style="margin-top:0" aria-label={d.evidence.caption}>{d.evidence.notes.map((n) => <li>{n}</li>)}</ul>}
+      </div>
+      <div>
+        <h2>{d.title}</h2><p class="meta"><strong>{d.kind}</strong> · {d.tags.join(' · ')}</p>
+        {d.steps.map((b, i) => <Fragment><span class="label">{slanLabels[i]}</span><p>{b.text}</p></Fragment>)}
+      </div>
+    </article>
+  ))}
+</section>
+
+<!-- 07 Where Am I Going Next? -->
+<section class="chapter" id="next">
+  <h1>{sec('next').title}</h1><p class="intro">{sec('next').intro}</p>
+  <h3 class="sub" style="margin-top:0">Goals for the next 12 months</h3>
+  <div class="goals">{next.goals.map((g) => (
+    <div class="goal"><h2>{g.title}: {g.name.text}</h2>
+      <span class="label">Why it matters</span><p>{g.why.text}</p>
+      <span class="label">Actions</span><p>{g.actions.text}</p>
+      <span class="label">Target date</span><p>{g.target.text}</p></div>
+  ))}</div>
+  <h3 class="sub">Who I am becoming</h3>
+  <dl class="rows">{next.reflections.map((r) => <div><dt>{r.label}</dt><dd>{r.body.text}</dd></div>)}</dl>
+  <h3 class="sub">Reading and resources</h3>
+  <div>{next.resources.map((r) => <div class="res"><span class="k">{r.kind}</span><div><strong><a href={r.href}>{r.title}</a></strong><p>{r.note}</p></div></div>)}</div>
+</section>
+
+<!-- Appendix: projects and key skills -->
+<section class="chapter" id="projects">
+  <h1>Projects and key skills</h1><p class="intro">Software I build and run outside of ISE. Each has a full case study on the live site.</p>
+  {shown.map((f) => { const p = projects[f.id]; const t = projectThumb[f.id]; return (
+    <article class="item" style="grid-template-columns: 48mm minmax(0, 1fr)">
+      <div>{t && <img src={t.src} alt="" />}</div>
+      <div>
+        <h2>{p.title}</h2>
+        <p class="meta">{f.status && <strong>{f.status} · </strong>}{p.role}</p>
+        <p>{f.line}</p>
+        <p class="cap" style="margin:0">{p.tech}</p>
+        <p class="cap"><a href={`${site}/projects/${f.id}`}>{bare(site)}/projects/{f.id}</a>{f.external && <Fragment> · <a href={f.external.href}>{bare(f.external.href)}</a></Fragment>}</p>
+      </div>
+    </article>
+  ); })}
+  <h3 class="sub">Key skills</h3>
+  <dl class="rows">{about.skills.map((s) => <div><dt>{s.group}</dt><dd>{s.items}</dd></div>)}</dl>
+</section>
+
+<script is:inline>
+  // Page numbers for the contents, found by scripts/pdf.mjs on a first print
+  const p = new URLSearchParams(location.search).get('p');
+  if (p) for (const pair of p.split(',')) { const [id, n] = pair.split(':'); const el = document.querySelector(`[data-pg="${id}"]`); if (el) el.textContent = String(n).padStart(2, '0'); }
+</script>
+</body>
+</html>

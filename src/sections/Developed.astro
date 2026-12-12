@@ -1,0 +1,23 @@
+---
+import Block from '../components/Block.astro';
+import Evidence from '../components/Evidence.astro';
+import Tags from '../components/Tags.astro';
+import { draftMode } from '../data/sections';
+import { developed, slanLabels } from '../data/portfolio';
+---
+{developed.map((d) => (
+  <section class="section">
+    <h2>{d.title}</h2>
+    <div class="dev">
+      <ol class="pipe tile">
+        {d.steps.map((b, i) => (
+          <li class:list={['reveal', { 'is-open': b.status === 'slot' || i === 3 }]} style={`--n:${i}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" />{b.status === 'slot' || i === 3 ? <circle class="dot" cx="12" cy="12" r="3" /> : <path d="M7.5 12.5l3 3 6-6.5" />}</svg>
+            <Block block={b} label={slanLabels[i]} />
+          </li>
+        ))}
+      </ol>
+      <div class="dev__side"><Evidence item={d.evidence} required={d.required} /><p class="mono">{draftMode && d.required ? 'Required by the brief' : d.kind}</p><Tags items={d.tags} /></div>
+    </div>
+  </section>
+))}

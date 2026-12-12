@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Onward from '../components/Onward.astro';
+import Body from '../sections/LearnMore.astro';
+import { sectionById } from '../data/sections';
+---
+<Base title={sectionById('learn-more').title} section="learn-more">
+  <div class="sections">
+    <Head id="learn-more" />
+    <div class="flow" data-section-body="learn-more"><Body /></div>
+  </div>
+  <Onward id="learn-more" />
+</Base>

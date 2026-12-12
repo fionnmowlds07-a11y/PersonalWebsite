@@ -1,10 +1,10 @@
-// Page changes. Between tabs: rows of blocks sweep across in tab order, the page name types itself and stays long enough to read, then the rows sweep off.
+// Page changes. Between tabs: rows of blocks sweep across in tab order, the page name types itself as they arrive, then the rows sweep off.
 // Project to project: the pages push each other sideways, as on the original site.
 import { gsap } from 'gsap';
 
 // Seconds. HOLD is how long the finished name stays on screen: raise it to linger, lower it to speed up.
-const HOLD = 0.6;
-const ROWS_IN = 0.34, ROWS_OUT = 0.4, JITTER = 0.11, TYPE = 0.35, TYPE_AT = 0.4;
+const HOLD = 0.08;
+const ROWS_IN = 0.22, ROWS_OUT = 0.26, JITTER = 0.06, TYPE = 0.16, TYPE_AT = 0.08;
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tabs = (): string[] => JSON.parse(document.body.dataset.tabs ?? '[]');
@@ -34,14 +34,14 @@ const cover = (label: string) => new Promise<void>((done) => {
   // Another tab chosen part way through: close the rows from wherever they are
   if (already) tl.to(rows(), { xPercent: 0, duration: 0.2, ease: 'power2.out' }, 0);
   else tl.fromTo(rows(), { xPercent: -130 * dir }, { xPercent: 0, duration: ROWS_IN, ease: 'power3.out', stagger: jitter }, 0);
-  tl.to(typed, { n: label.length, duration: TYPE, ease: 'none', onUpdate: () => { text().textContent = label.slice(0, Math.round(typed.n)); } }, already ? 0.15 : TYPE_AT)
+  tl.to(typed, { n: label.length, duration: TYPE, ease: 'none', onUpdate: () => { text().textContent = label.slice(0, Math.round(typed.n)); } }, already ? 0.1 : TYPE_AT)
     .to({}, { duration: HOLD });
 });
 const uncover = () => {
   tl?.kill();
   tl = gsap.timeline({ onComplete: () => { root().hidden = true; } })
     .to('.sweep__label', { opacity: 0, duration: 0.15 }, 0)
-    .to(rows(), { xPercent: 130 * dir, duration: ROWS_OUT, ease: 'power3.in', stagger: (i: number) => jitter(i + 3) }, 0.05);
+    .to(rows(), { xPercent: 130 * dir, duration: ROWS_OUT, ease: 'power2.in', stagger: (i: number) => jitter(i + 3) }, 0.05);
 };
 
 export const startTransitions = () => {
@@ -84,13 +84,14 @@ export const startTransitions = () => {
     if (!covered) return;
     covered = false;
     // Wait for a heavy page (the CV viewer) to finish drawing, but never for long
-    if (document.querySelector('[data-viewer]')) {
+    if (document.querySelector('[data-viewer][data-src]')) { // the CV page only, not the photo viewer dialog
       await Promise.race([
         new Promise((r) => document.addEventListener('viewer-ready', r, { once: true })),
-        new Promise((r) => setTimeout(r, 2500)),
+        new Promise((r) => setTimeout(r, 600)),
       ]);
     }
-    await document.fonts?.ready;
+    // Fonts are cached after the first page, but the check can still take a few hundred ms: don't hold the rows for it
+    await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 60))]);
     const mine = tl;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (tl === mine) uncover(); // unless another tab was chosen meanwhile

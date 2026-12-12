@@ -1,0 +1,22 @@
+---
+import Block from '../components/Block.astro';
+import { about } from '../data/about';
+import { learnMore } from '../data/portfolio';
+---
+<section class="section">
+  <h2>Three values I work by</h2>
+  <div class="values">{learnMore.values.map((v, n) => <article class="tile reveal" style={`--n:${n}`}><h3>{v.name}</h3>{v.prompts.map((p) => <Block block={p.body} label={p.label} />)}</article>)}</div>
+  <div class="values__note"><Block block={learnMore.alignment} /></div>
+</section>
+<section class="section">
+  <h2>Key strengths</h2>
+  <ul class="jobs">{learnMore.strengths.map((s, n) => <li class="reveal" style={`--n:${n}`}><h3>{s.title}</h3><Block block={s.body} /></li>)}</ul>
+</section>
+<section class="section">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    {about.experience.map((job, n) => (
+      <li class="reveal" style={`--n:${n}`}><p class="jobs__when mono">{job.when}</p><div><h3>{job.role}</h3><p class="jobs__org">{job.org}</p><p>{job.note}</p></div></li>
+    ))}
+  </ol>
+</section>

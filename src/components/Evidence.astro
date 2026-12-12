@@ -1,0 +1,38 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import NotesPane from './NotesPane.astro';
+import type { EvidenceItem } from '../data/portfolio';
+interface Props { item: EvidenceItem; required?: boolean }
+const { item, required = false } = Astro.props;
+// A video is given without its extension: the first of these found in public/ is used
+const kinds: Record<string, string> = { mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+const videoExt = item.video ? Object.keys(kinds).find((ext) => existsSync(join(process.cwd(), 'public', `${item.video}.${ext}`))) : undefined;
+---
+{item.notes ? <NotesPane lines={item.notes} file={item.file ?? 'notes.md'} /> : (
+<figure class:list={['evidence reveal', { 'evidence--required': required && !item.img }]}>
+  {item.video ? (videoExt ? (
+    <div class="evidence__frame evidence__frame--video">
+      <video controls autoplay loop playsinline muted preload="auto" poster={item.poster} aria-label={item.alt}><source src={`${item.video}.${videoExt}${item.poster ? '' : '#t=0.1'}`} type={kinds[videoExt]} /></video>
+    </div>
+  ) : (
+    <div class="evidence__frame evidence__blank">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13h26v22H6zM32 21l10-6v18l-10-6z" /></svg>
+      <span>Video to add</span>
+      <span class="evidence__path">public{item.video}.mp4</span>
+    </div>
+  )) : item.img ? (
+    <a class="evidence__frame" {...(item.project ? { href: `/projects/${item.project}`, 'aria-label': `See the project: ${item.caption}` } : { href: item.img, 'data-photo': '', 'aria-label': `Enlarge: ${item.caption}` })}>
+      <img src={item.img} width={item.w} height={item.h} alt={item.alt} loading="lazy" decoding="async" />
+      {item.project && <span class="evidence__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>}
+    </a>
+  ) : (
+    <div class="evidence__frame evidence__blank">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12h10l3-5h10l3 5h10v27H6zM24 33a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z" /></svg>
+      <span>Evidence to add</span>
+    </div>
+  )}
+  <figcaption>{item.caption}</figcaption>
+  {item.project && item.img && <a class="set__project" href={`/projects/${item.project}`}>See the project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>}
+</figure>
+)}

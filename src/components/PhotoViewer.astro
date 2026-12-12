@@ -1,0 +1,236 @@
+---
+// In-page photo viewer for the pinboard prints: the photo lifts off the board and zooms to fill the screen.
+// Scroll, click or pinch to zoom, drag to look around, arrow keys to step through the board, Esc to put it back.
+---
+<dialog class="viewer" data-viewer aria-label="Photo viewer">
+  <div class="viewer__veil" data-veil></div>
+  <div class="viewer__stage" data-stage><img class="viewer__img" data-vimg alt="" draggable="false" /></div>
+  <div class="viewer__ui" data-ui>
+    <div class="viewer__bar">
+      <p class="viewer__cap" data-vcap></p>
+      <span class="viewer__count" data-vcount></span>
+    </div>
+    <p class="viewer__hint" data-vhint>Scroll or click to zoom · drag to look around</p>
+    <button type="button" class="viewer__btn viewer__close" data-vclose aria-label="Close the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    <button type="button" class="viewer__btn viewer__prev" data-vprev aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button type="button" class="viewer__btn viewer__next" data-vnext aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+</dialog>
+
+<script>
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const MAX = 4;
+
+  let dialog: HTMLDialogElement, img: HTMLImageElement, veil: HTMLElement, ui: HTMLElement, stage: HTMLElement;
+  let links: HTMLAnchorElement[] = [];
+  let group: HTMLElement = document.body;
+  let index = 0;
+  let busy = false;
+  // Zoom and pan: the image is drawn at its fitted size, then moved by (tx, ty) and scaled by z about its centre
+  let z = 1, tx = 0, ty = 0;
+  let fit = { left: 0, top: 0, width: 0, height: 0 };
+
+  const holder = (a: HTMLAnchorElement) => a.closest('figure') ?? a;
+  const tiltOf = (a: HTMLAnchorElement) => parseFloat(getComputedStyle(holder(a)).getPropertyValue('--r')) || 0;
+  const thumb = (a: HTMLAnchorElement) => a.querySelector('img')!;
+
+  // The largest box of the photo's shape that fits the screen, leaving room for the buttons and caption
+  const fitFor = (a: HTMLAnchorElement) => {
+    const t = thumb(a);
+    const ratio = (t.naturalWidth || t.width) / (t.naturalHeight || t.height);
+    const sideRoom = innerWidth < 640 ? 16 : 96;
+    const w = innerWidth - sideRoom * 2, h = innerHeight - (innerWidth < 640 ? 150 : 170);
+    let width = w, height = w / ratio;
+    if (height > h) { height = h; width = h * ratio; }
+    return { left: (innerWidth - width) / 2, top: (innerHeight - height) / 2 - 10, width, height };
+  };
+  const place = () => {
+    Object.assign(img.style, { left: `${fit.left}px`, top: `${fit.top}px`, width: `${fit.width}px`, height: `${fit.height}px` });
+  };
+  const clamp = () => {
+    const mx = (fit.width * (z - 1)) / 2, my = (fit.height * (z - 1)) / 2;
+    tx = Math.max(-mx, Math.min(mx, tx));
+    ty = Math.max(-my, Math.min(my, ty));
+  };
+  const apply = (animate = false) => {
+    img.style.transition = animate && !reduced() ? `transform 450ms ${ease}` : 'none';
+    img.style.transform = `translate(${tx}px, ${ty}px) scale(${z})`;
+    stage.classList.toggle('is-zoomed', z > 1.01);
+  };
+  // Zoom to `next`, keeping the screen point (px, py) still under the pointer
+  const zoomAt = (next: number, px: number, py: number, animate = false) => {
+    next = Math.max(1, Math.min(MAX, next));
+    const cx = fit.left + fit.width / 2, cy = fit.top + fit.height / 2;
+    const qx = (px - cx - tx) / z, qy = (py - cy - ty) / z;
+    z = next; tx = px - cx - z * qx; ty = py - cy - z * qy;
+    clamp(); apply(animate);
+    dialog.querySelector('[data-vhint]')?.classList.add('is-gone');
+  };
+  const resetZoom = () => { z = 1; tx = 0; ty = 0; apply(); };
+
+  // From the print on the board to the fitted box: the "flip" that makes the photo lift off the board
+  const flipFrom = (a: HTMLAnchorElement) => {
+    const s = thumb(a).getBoundingClientRect();
+    const dx = s.left + s.width / 2 - (fit.left + fit.width / 2);
+    const dy = s.top + s.height / 2 - (fit.top + fit.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${s.width / fit.width}) rotate(${tiltOf(a)}deg)`;
+  };
+
+  const show = (i: number) => {
+    index = (i + links.length) % links.length;
+    const a = links[index];
+    const t = thumb(a);
+    img.src = a.getAttribute('href')!;
+    img.alt = t.alt;
+    dialog.querySelector('[data-vcap]')!.textContent = holder(a).querySelector('figcaption, [data-caption]')?.textContent ?? '';
+    dialog.querySelector('[data-vcount]')!.textContent = links.length > 1 ? `${index + 1} / ${links.length}` : '';
+    dialog.classList.toggle('is-single', links.length < 2);
+    fit = fitFor(a);
+    place();
+  };
+
+  const open = async (a: HTMLAnchorElement) => {
+    if (busy) return;
+    // Step through the photos that belong together: a board or photo set, otherwise the section
+    group = a.closest<HTMLElement>('[data-board], .section') ?? document.body;
+    links = [...group.querySelectorAll<HTMLAnchorElement>('a[data-photo]')];
+    z = 1; tx = 0; ty = 0; apply();
+    show(links.indexOf(a));
+    dialog.querySelector('[data-vhint]')?.classList.remove('is-gone');
+    dialog.showModal();
+    document.documentElement.classList.add('viewer-open');
+    holder(a).classList.add('is-lifted');
+    if (reduced()) return;
+    busy = true;
+    const d = 700;
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    ui.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 280, easing: ease, fill: 'backwards' });
+    await img.animate([
+      { transform: flipFrom(a), boxShadow: '0 4px 10px rgb(0 0 0 / 0.3)', borderRadius: '2px' },
+      { transform: 'translate(0, -2%) scale(1.04) rotate(-0.6deg)', offset: 0.55 },
+      { transform: 'none', boxShadow: '0 40px 90px -20px rgb(0 0 0 / 0.75)', borderRadius: '4px' },
+    ], { duration: d, easing: ease }).finished.catch(() => {});
+    busy = false;
+  };
+
+  const close = async () => {
+    if (busy || !dialog.open) return;
+    const a = links[index];
+    busy = true;
+    // Let a photo set turn to this photo first, so it flies back to the right place
+    group.dispatchEvent(new CustomEvent('photoviewer:closing', { detail: { index } }));
+    if (!reduced()) {
+      const from = img.style.transform || 'none';
+      img.style.transition = 'none';
+      ui.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+      await img.animate([{ transform: from }, { transform: flipFrom(a) }], { duration: 520, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    }
+    dialog.close();
+    dialog.getAnimations({ subtree: true }).forEach((x) => x.cancel());
+    document.querySelectorAll('.is-lifted').forEach((p) => p.classList.remove('is-lifted'));
+    document.documentElement.classList.remove('viewer-open');
+    resetZoom();
+    busy = false;
+    a.focus({ preventScroll: true });
+  };
+
+  // Step to another photo on the same board: the current one slides away, the next slides in
+  const step = async (dir: 1 | -1) => {
+    if (busy || links.length < 2) return;
+    busy = true;
+    const prev = links[index];
+    const shift = Math.min(innerWidth * 0.25, 220) * dir;
+    if (!reduced()) await img.animate([{ transform: img.style.transform || 'none', opacity: 1 }, { transform: `translateX(${-shift}px) scale(0.92) rotate(${-2 * dir}deg)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+    holder(prev).classList.remove('is-lifted');
+    resetZoom();
+    show(index + dir);
+    holder(links[index]).classList.add('is-lifted');
+    img.getAnimations().forEach((x) => x.cancel());
+    if (!reduced()) await img.animate([{ transform: `translateX(${shift}px) scale(0.92) rotate(${2 * dir}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: ease }).finished.catch(() => {});
+    busy = false;
+  };
+
+  const setup = () => {
+    const d = document.querySelector<HTMLDialogElement>('dialog[data-viewer]');
+    if (!d || d.dataset.ready) return;
+    d.dataset.ready = '1';
+    dialog = d;
+    img = d.querySelector('[data-vimg]')!;
+    veil = d.querySelector('[data-veil]')!;
+    ui = d.querySelector('[data-ui]')!;
+    stage = d.querySelector('[data-stage]')!;
+
+    d.querySelector('[data-vclose]')!.addEventListener('click', close);
+    d.querySelector('[data-vprev]')!.addEventListener('click', () => step(-1));
+    d.querySelector('[data-vnext]')!.addEventListener('click', () => step(1));
+    d.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    // Capture on the document, so the keys work wherever focus is while the viewer is open
+    document.addEventListener('keydown', (e) => {
+      if (!d.open) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); step(-1); }
+      else if (e.key === '+' || e.key === '=') zoomAt(z * 1.5, innerWidth / 2, innerHeight / 2, true);
+      else if (e.key === '-') zoomAt(z / 1.5, innerWidth / 2, innerHeight / 2, true);
+    }, true);
+
+    // Wheel or trackpad pinch: zoom about the pointer
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      zoomAt(z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Drag to pan; a click without a drag zooms in, or back out
+    const pointers = new Map<number, { x: number; y: number }>();
+    let moved = 0, pinch = 0;
+    stage.addEventListener('pointerdown', (e) => {
+      if (busy) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      stage.setPointerCapture(e.pointerId);
+      moved = 0;
+      if (pointers.size === 2) { const [p, q] = [...pointers.values()]; pinch = Math.hypot(p.x - q.x, p.y - q.y); }
+      stage.classList.add('is-dragging');
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const last = pointers.get(e.pointerId);
+      if (!last) return;
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (pointers.size === 2) {
+        const [p, q] = [...pointers.values()];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (pinch) zoomAt(z * (dist / pinch), (p.x + q.x) / 2, (p.y + q.y) / 2);
+        pinch = dist;
+      } else if (z > 1) { tx += dx; ty += dy; clamp(); apply(); }
+    });
+    const up = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = 0;
+      if (pointers.size === 0) stage.classList.remove('is-dragging');
+      if (moved > 6 || e.type === 'pointercancel') return;
+      const r = img.getBoundingClientRect();
+      const onImage = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!onImage && z === 1) { close(); return; }
+      if (z > 1.01) zoomAt(1, e.clientX, e.clientY, true); else zoomAt(2.5, e.clientX, e.clientY, true);
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+
+    addEventListener('resize', () => { if (!dialog.open) return; fit = fitFor(links[index]); place(); clamp(); apply(); });
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-photo]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.closest('[data-swiping]')) return; // the end of a swipe, not a click
+    e.stopPropagation();
+    setup();
+    open(a);
+  }, true); // capture: handle it before the page router treats it as a link
+  document.addEventListener('astro:page-load', setup);
+</script>

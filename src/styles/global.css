@@ -269,7 +269,7 @@ a.link:hover { background: var(--accent); border-color: var(--accent); color: va
 
 /* Project to project: the next page slides in as a solid card over the current one, which sinks back and dims.
    Everything stays inside the content column: the group clips it, so nothing crosses the panel or the bar. */
-:root { --push: cubic-bezier(0.16, 1, 0.3, 1); --push-time: 640ms; }
+:root { --push: cubic-bezier(0.16, 1, 0.3, 1); --push-time: 420ms; }
 main { background: var(--bg); }
 html[data-push]::view-transition-group(content) { animation: none !important; overflow: clip; }
 html[data-push]::view-transition-image-pair(content) { isolation: auto; }

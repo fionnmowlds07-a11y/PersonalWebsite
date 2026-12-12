@@ -1,13 +1,15 @@
 ---
 import Block from '../components/Block.astro';
 import Featured from '../components/Featured.astro';
+import GitHub from '../components/GitHub.astro';
 import { about } from '../data/about';
 import { aboutMe } from '../data/portfolio';
-import { draftMode, sectionById } from '../data/sections';
+import { draftMode, sectionById, sections } from '../data/sections';
 const s = sectionById('about');
 ---
 <div class="sections">
         <section class="about section" id="about" aria-labelledby="about-h">
+          <p class="eyebrow" aria-hidden="true">01 <span>/ {String(sections.length).padStart(2, '0')}</span></p>
           <h1 id="about-h" class="headline">About me</h1>
           <div class="about__grid">
             <div class="about__main">
@@ -29,6 +31,7 @@ const s = sectionById('about');
               </dl>
           </div>
         </section>
+        <GitHub />
         <Featured />
         <section class="section" aria-labelledby="interests-h">
           <h2 id="interests-h">Career interests</h2>

@@ -8,38 +8,29 @@ web
 
 ## Stack
 
-Astro static site with TypeScript (approved in the plan). Hosting and domain undecided.
+Astro static site with TypeScript and GSAP. v4 mockup: a dark redesign of fionnmowlds.website (v3, the light navy version, is kept in `previous-v3/`).
 
 ## Users
 
-Recruiters screening candidates for software engineering internships, usually spending well under a minute per candidate, often arriving from a CV or LinkedIn link.
+CareersLab markers grading Assignment 1 against the brief in `brief/`, then recruiters and residency partners scanning quickly.
 
 ## Product Purpose
 
-The personal portfolio of Fionn Mowlds, a software engineer seeking internships. Success: after about 30 seconds a recruiter remembers that Fionn ships real things, and knows how to get in touch.
-
-## Positioning
-
-Fionn builds and launches working products for real people, beyond coursework.
+Fionn Mowlds' professional portfolio as an emerging software engineer. One tab per heading in the brief, in the brief's order.
 
 ## Capabilities and Constraints
 
-- Home page is an About Me section only. No project previews on it.
-- Projects live on a separate index and one page each: StudyRightIreland, Kidscope, Leaving Cert notes, in that order.
-- No contact form. Contact links sit on the About Me page and in the footer.
-- Undecided: all About Me facts and project details. They are explicit placeholders until Fionn supplies them.
+- The brief's seven headings are the first seven tabs, in order, then Projects. Tabs live in the navy panel on every page.
+- LinkedIn and CV are in the top bar on every page.
+- No declarations on the site. They go in with the submission.
+- Reflections must be Fionn's own words. Unwritten parts stay visibly marked.
 
 ## Brand Commitments
 
-Professional first: must not feel pop, flashy, generic, or dull. One personal detail is welcome (a rowing blade in navy, white and light blue), and reading speed comes first.
-
-## Evidence on Hand
-
-None yet. No project descriptions, metrics, screenshots, testimonials, employers, or grades have been supplied. Never invent them.
+Dark and bold. One dark ground, one accent, colour set only through role tokens in `src/styles/global.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent`, `--accent-ink`, `--blade-a/b/c`). Palettes under trial: night (default), ember, violet, mono, each with a light and a dark mode (dark is the default without JS; otherwise the system setting or the toggle). Bricolage Grotesque for headings, Figtree for text, JetBrains Mono for dates, tags, notes and the `01 / 07` section numbers. The oar blade (logo, the Projects oar with its feather and ripple, the tab sweep) is the one personal detail: no other rowing elements. Print always falls back to black on white. Take ideas from jamieruane.ie (same brief), never its look: no lime accent, Space Grotesk, particles or terminal gimmicks.
 
 ## Product Principles
 
-- Show the work rather than claim skill.
-- A recruiter should get the point without scrolling or waiting.
-- Sound like a person, not a CV.
-- Everything stated must be true and supplied by Fionn.
+- Reflection and evidence over description.
+- Never invent events, people, feelings, certificates, metrics or goals.
+- Content is readable without JavaScript, with motion paused, and on a phone.

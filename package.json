@@ -8,7 +8,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "words": "node scripts/words.mjs"
+    "words": "node scripts/words.mjs",
+    "github": "node scripts/github.mjs",
+    "prebuild": "node scripts/github.mjs",
+    "pdf": "node scripts/pdf.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.3.0",

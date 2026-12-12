@@ -1,0 +1,65 @@
+---
+import Block from '../components/Block.astro';
+import NotesPane from '../components/NotesPane.astro';
+import { talks } from '../data/portfolio';
+// A slight tilt for each thing pinned to the board, so it looks placed by hand
+const tilts = [-2.2, 1.6, -1.1, 2.4, -1.8, 0.9];
+---
+{talks.map((t, n) => (
+  <section class="section talk" id={t.id}>
+    <div class="board" data-board>
+      <div class="board__items">
+        <div class="board__col">
+        <header class="pinned paper talk__head" style={`--r:${tilts[(n + 3) % tilts.length]}deg`}><i class="pin" aria-hidden="true"></i><h2>{t.name}</h2><p class="jobs__org">{t.topic}</p><Block block={t.meta} /></header>
+        <div class="pinned paper pinned--notes" style={`--r:${tilts[n % tilts.length]}deg`}><i class="pin" aria-hidden="true"></i><NotesPane lines={t.notes} file={`${t.id}.md`} /></div>
+        </div>
+        {t.photos?.map((p, i) => (
+          <figure class:list={['pinned print', p.w! > p.h! ? 'print--wide' : 'print--tall']} style={`--r:${tilts[(n + i + 1) % tilts.length]}deg`}>
+            <i class="pin" aria-hidden="true"></i>
+            <a href={p.img} data-photo aria-label={`View the photo: ${p.caption}`}><img src={p.img} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" /></a>
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+        ))}
+        <div class="board__cards">
+        {t.prompts.map((p, i) => (
+          <div class="pinned paper card" style={`--r:${tilts[(n + i + 4) % tilts.length] * 0.7}deg`}><i class="pin" aria-hidden="true"></i><Block block={p.body} label={p.label} /></div>
+        ))}
+        </div>
+      </div>
+      <svg class="board__string" aria-hidden="true"></svg>
+    </div>
+  </section>
+))}
+
+<script>
+  // Twine from pin to pin, run behind the paper so it never crosses the writing, redrawn whenever the board changes size
+  const NS = 'http://www.w3.org/2000/svg';
+  const draw = (board: HTMLElement) => {
+    const svg = board.querySelector<SVGSVGElement>('.board__string');
+    if (!svg) return;
+    const box = board.getBoundingClientRect();
+    const pts = [...board.querySelectorAll('.pin')].map((p) => {
+      const r = p.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    });
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    let d = '';
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const sag = Math.min(70, Math.hypot(b.x - a.x, b.y - a.y) * 0.14);
+      d += `M${a.x} ${a.y}Q${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + sag} ${b.x} ${b.y}`;
+    }
+    svg.replaceChildren();
+    const path = (cls: string) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); svg.append(p); };
+    if (d) { path('string-shadow'); path('string'); }
+  };
+  let ro: ResizeObserver | undefined;
+  document.addEventListener('astro:page-load', () => {
+    ro?.disconnect();
+    const boards = [...document.querySelectorAll<HTMLElement>('[data-board]')];
+    if (!boards.length) return;
+    ro = new ResizeObserver((entries) => entries.forEach((e) => draw(e.target as HTMLElement)));
+    boards.forEach((b) => { ro!.observe(b); b.querySelectorAll('img').forEach((img) => img.addEventListener('load', () => draw(b))); });
+    document.fonts?.ready.then(() => boards.forEach(draw));
+  });
+</script>

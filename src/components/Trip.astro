@@ -1,0 +1,415 @@
+---
+// The Cork trip, told in four chapters that play like a short film:
+// 01 the drive from UL to the Marina, on a real map and the real road; 02 eyeballing angles, with the Shandon photo;
+// 03 RowVision measuring the same clip live from its pose data, then on the laptop; 04 who saw it.
+// Without JavaScript (and in print) everything is laid out at once; with motion reduced the chapters switch without moving.
+import { tripMap as M } from '../data/trip-map';
+interface Shot { img: string; w: number; h: number; alt: string; caption: string }
+interface Person { name: string; role: string; club: string; note?: string; quote?: string }
+interface Props { photo: Shot; screen: Shot; people: Person[]; chapters: { kicker: string; title: string; text: string }[] }
+const { photo, screen, people, chapters } = Astro.props;
+
+const pl = M.places;
+const pts: string[] = [];
+for (let i = 0; i < M.route.length; i += 2) pts.push(`${M.route[i]},${M.route[i + 1]}`);
+const road = pts.join(' ');
+// The framing used without JavaScript: the whole route
+const fx = (pl.ul[0] + pl.shandon[0]) / 2, fy = (pl.ul[1] + pl.shandon[1]) / 2, fk = 900 / ((pl.shandon[1] - pl.ul[1]) * 1.3);
+const cam = `translate(800 450) scale(${fk}) translate(${-fx} ${-fy})`;
+const labels: { at: keyof typeof pl; name: string; kind: 'route' | 'wide' | 'club' | 'start' }[] = [
+  { at: 'dublin', name: 'Dublin', kind: 'wide' }, { at: 'galway', name: 'Galway', kind: 'wide' }, { at: 'limerick', name: 'Limerick', kind: 'wide' }, { at: 'cork', name: 'Cork', kind: 'wide' },
+  { at: 'ul', name: 'University of Limerick', kind: 'start' },
+  { at: 'croom', name: 'Croom', kind: 'route' }, { at: 'charleville', name: 'Charleville', kind: 'route' }, { at: 'buttevant', name: 'Buttevant', kind: 'route' }, { at: 'mallow', name: 'Mallow', kind: 'route' },
+  { at: 'shandon', name: 'Shandon Boat Club', kind: 'club' }, { at: 'corkbc', name: 'Cork Boat Club', kind: 'club' },
+];
+const initials = (n: string) => n.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).slice(0, 2).join('');
+const names = ['The drive', 'By eye', 'With RowVision', 'Who saw it'];
+---
+<div class="cine" data-cine data-board data-km={M.km}>
+  <div class="cine__stage" aria-label="The Cork trip, in four parts">
+
+    <!-- 01 The drive -->
+    <div class="cine__layer cine__map" data-layer="0">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`The ${M.km} km drive from the University of Limerick down the N20 through Croom, Charleville and Mallow to the Marina in Cork, home of Shandon Boat Club, with Cork Boat Club just along the river`} data-map>
+        <defs>
+          <radialGradient id="cine-beam" cx="0" cy="0.5" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+        </defs>
+        <g transform={cam} data-cam>
+          <path class="cine__land" d={M.coast} vector-effect="non-scaling-stroke" />
+          <polyline class="cine__road" points={road} vector-effect="non-scaling-stroke" />
+          <polyline class="cine__glow" points={road} vector-effect="non-scaling-stroke" data-driven />
+          <polyline class="cine__driven" points={road} vector-effect="non-scaling-stroke" data-driven />
+          {labels.map((l) => (
+            <g class={`cine__label cine__label--${l.kind}`} data-label={l.kind} data-name={l.name} data-x={pl[l.at][0]} data-y={pl[l.at][1]} transform={`translate(${pl[l.at][0]} ${pl[l.at][1]}) scale(${1.7 / fk})`}>
+              {l.kind === 'club' ? <><circle class="cine__pulse" r="16" /><circle r="7" /></> : <circle r={l.kind === 'wide' ? 3.5 : 5} />}
+              <text data-wide-x={l.at === 'shandon' ? -14 : 12} data-short={l.kind === 'start' ? 'UL' : undefined} x={l.at === 'shandon' ? -14 : 12} y={l.kind === 'club' ? (l.at === 'shandon' ? -14 : 24) : 5} text-anchor={l.at === 'shandon' ? 'end' : 'start'}>{l.name}</text>
+            </g>
+          ))}
+          <g class="cine__car" data-car transform={`translate(${pl.shandon[0]} ${pl.shandon[1]}) scale(${1.7 / fk})`}>
+            <g data-car-turn>
+              <path class="cine__beam" d="M10 0 L70 -26 A70 70 0 0 1 70 26Z" fill="url(#cine-beam)" />
+              <circle class="cine__halo" r="22" />
+              <rect x="-13" y="-7.5" width="26" height="15" rx="5" />
+              <rect class="cine__glass" x="2.5" y="-5.5" width="6" height="11" rx="2" />
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="cine__vignette" aria-hidden="true"></div>
+      <p class="cine__credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>, Natural Earth</p>
+      <div class="cine__hud">
+        <p class="cine__kicker"><span>01</span> {chapters[0].kicker}</p>
+        <p class="cine__title">{chapters[0].title}</p>
+        <p class="cine__text">{chapters[0].text}</p>
+      </div>
+      <div class="cine__ticker" aria-hidden="true">
+        <span class="cine__place" data-place>Arrived at the Marina, Cork</span>
+        <span class="cine__km"><b data-km-now>{M.km}</b> / {M.km} km</span>
+      </div>
+    </div>
+
+    <!-- 02 By eye, 03 With RowVision -->
+    <div class="cine__layer cine__demo" data-layer="1">
+      <div class="cine__heads">
+        {[1, 2].map((c) => (
+          <div class="cine__hud" data-head={c}>
+            <p class="cine__kicker"><span>0{c + 1}</span> {chapters[c].kicker}</p>
+            <p class="cine__title">{chapters[c].title}</p>
+            <p class="cine__text">{chapters[c].text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="cine__pair">
+        <div class="cine__left">
+          <a class="cine__shot cine__photo" href={photo.img} data-photo data-shot="photo" aria-label={`Enlarge: ${photo.caption}`}>
+            <img src={photo.img} width={photo.w} height={photo.h} alt={photo.alt} loading="lazy" decoding="async" />
+            <span class="cine__chip">At Shandon Boat Club</span>
+            <span hidden data-caption>{photo.caption}</span>
+          </a>
+          <div class="cine__shot cine__laptop" data-shot="laptop" role="img" aria-label={screen.alt}>
+            <span class="laptop">
+              <span class="laptop__lid" data-lid><span class="laptop__screen">
+                <span class="lapp" aria-hidden="true">
+                  <span class="lapp__top"><b>RowVision</b><span><i></i>pair · stroke seat</span></span>
+                  <span class="lapp__grid">
+                    {[['body', 'Body angle'], ['knee', 'Knee'], ['elbow', 'Elbow'], ['rate', 'Rate']].map(([k, l]) => (
+                      <span class:list={['lapp__tile', { 'lapp__tile--lead': k === 'body' }]}><small>{l}</small><b data-lv={k}>–</b></span>
+                    ))}
+                  </span>
+                  <span class="lapp__track" data-ltrack><i data-lhead></i></span>
+                </span>
+              </span></span>
+              <span class="laptop__base" aria-hidden="true"></span>
+            </span>
+          </div>
+        </div>
+        <div class="cine__clip" aria-hidden="true">
+          <div class="cine__vz" data-vz><video muted playsinline loop preload="none" poster="/rowvision/media/pair-poster.jpg" data-clip></video><canvas data-overlay></canvas></div>
+          <span class="cine__chip cine__chip--clip" data-clip-chip>By eye</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 Who saw it -->
+    <div class="cine__layer cine__people" data-layer="2">
+      <div class="cine__hud">
+        <p class="cine__kicker"><span>04</span> {chapters[3].kicker}</p>
+        <p class="cine__title">{chapters[3].title}</p>
+        <p class="cine__text">{chapters[3].text}</p>
+      </div>
+      <ul class="cine__cards">
+        {people.map((p) => (
+          <li class:list={['cine__card', { 'cine__card--quote': p.quote }]} data-card>
+            <span class="cine__mono" aria-hidden="true">{initials(p.name)}</span>
+            <span class="cine__who"><b>{p.name}</b><span>{p.role}</span><span class="cine__club">{p.club}</span></span>
+            {p.note && <span class="cine__note">{p.note}</span>}
+            {p.quote && <blockquote class="cine__quote"><p>“{p.quote.replace(/\s*🙂$/u, '')} <span class="emoji" role="img" aria-label="smiley face">🙂</span>”</p></blockquote>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="cine__bar" hidden data-bar>
+    <button type="button" class="cine__play" data-play aria-label="Pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14" /><path class="i-play" d="M7 4.5v15l12.5-7.5z" /><path class="i-again" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" /></svg>
+    </button>
+    <div class="cine__chapters">
+      {names.map((n, i) => (
+        <button type="button" class="cine__chapter" data-chapter={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="cine__track"><i data-fill-bar></i></span>
+          <span class="cine__name"><span class="cine__n">0{i + 1}</span> {n}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</div>
+<!-- The printed (PDF archive) version: the story as plain text, the two photos and the quotes -->
+<div class="cine-print" aria-hidden="true">
+  <ol>{chapters.map((c) => <li><strong>{c.title}.</strong> {c.text}</li>)}</ol>
+  <div class="cine-print__shots"><img src={photo.img} width={photo.w} height={photo.h} alt="" /><img src={screen.img} width={screen.w} height={screen.h} alt="" /></div>
+  <ul>{people.filter((p) => p.quote || p.note).map((p) => <li><strong>{p.name}</strong>, {p.role}, {p.club}: {p.quote ? `“${p.quote.replace(/\s*🙂$/u, '')}”` : p.note}</li>)}</ul>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { tripMap as M } from '../data/trip-map';
+  import { loadPose, loadClip, setClip, follower, tag, drawMeasured, frameOf, type Pose, type Pt } from '../scripts/rowvision-pose';
+
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cleanups: (() => void)[] = [];
+
+
+  const setup = (root: HTMLElement) => {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const $$ = <T extends Element>(s: string) => [...root.querySelectorAll<T>(s)];
+    const svg = $<SVGSVGElement>('[data-map]'), camG = $<SVGGElement>('[data-cam]');
+    const driven = $$<SVGPolylineElement>('[data-driven]');
+    const car = $<SVGGElement>('[data-car]'), turn = $<SVGGElement>('[data-car-turn]');
+    const labels = $$<SVGGElement>('[data-label]').map((g) => ({ g, kind: g.dataset.label!, name: g.dataset.name!, x: +g.dataset.x!, y: +g.dataset.y!, at: 0 }));
+    const layers = $$<HTMLElement>('[data-layer]');
+    const heads = $$<HTMLElement>('[data-head]');
+    const photoShot = $<HTMLElement>('[data-shot="photo"]'), laptopShot = $<HTMLElement>('[data-shot="laptop"]');
+    const lid = $<HTMLElement>('[data-lid]'), lapp = $<HTMLElement>('.lapp'), lhead = $<HTMLElement>('[data-lhead]'), ltrack = $<HTMLElement>('[data-ltrack]');
+    const lv = Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-lv]')].map((e) => [e.dataset.lv!, e]));
+    const setLv = (k: string, v: string) => { if (lv[k].textContent !== v) lv[k].textContent = v; };
+    let ticks = false;
+    const vz = $<HTMLElement>('[data-vz]'), clipBox = $<HTMLElement>('.cine__clip'), video = $<HTMLVideoElement>('[data-clip]'), canvas = $<HTMLCanvasElement>('[data-overlay]'), clipChip = $<HTMLElement>('[data-clip-chip]');
+    const cards = $$<HTMLElement>('[data-card]');
+    const placeEl = $<HTMLElement>('[data-place]'), kmEl = $<HTMLElement>('[data-km-now]');
+    const bar = $<HTMLElement>('[data-bar]'), playBtn = $<HTMLButtonElement>('[data-play]');
+    const chapterBtns = $$<HTMLButtonElement>('[data-chapter]'), fills = $$<HTMLElement>('[data-fill-bar]');
+    const live = $<HTMLElement>('[data-live]');
+    root.classList.add('is-live'); bar.hidden = false;
+
+    // ---------- the road: lengths along it, so the car, the drawn line and the towns share one measure ----------
+    const R: Pt[] = []; for (let i = 0; i < M.route.length; i += 2) R.push([M.route[i], M.route[i + 1]]);
+    const cum = [0]; for (let i = 1; i < R.length; i++) cum.push(cum[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1]));
+    const L = cum[cum.length - 1];
+    const seg = (d: number) => { let lo = 0, hi = cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; } return lo; };
+    const pointAt = (d: number): Pt => { d = Math.max(0, Math.min(L, d)); const i = seg(d), b = R[i + 1] ?? R[i], a = R[i], u = (d - cum[i]) / (((cum[i + 1] ?? cum[i]) - cum[i]) || 1); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    labels.forEach((l) => { let best = 0, bd = Infinity; R.forEach((p, i) => { const dd = (p[0] - l.x) ** 2 + (p[1] - l.y) ** 2; if (dd < bd) { bd = dd; best = cum[i]; } }); l.at = best / L; });
+    const routeTowns = labels.filter((l) => l.kind === 'route').sort((a, b) => a.at - b.at);
+    const ul = labels.find((l) => l.kind === 'start')!, shandon = labels.find((l) => l.name.startsWith('Shandon'))!, corkbc = labels.find((l) => l.name.startsWith('Cork Boat'))!;
+
+    // ---------- the camera: a framing, blended with following the car ----------
+    const shots = {
+      island: { x: 165, y: 215, k: 1.9 },
+      start: { x: ul.x - 4, y: ul.y + 22, k: 9 },
+      cork: { x: (shandon.x + corkbc.x) / 2, y: shandon.y + 0.6, k: 40 },
+    };
+    const S = { x: shots.island.x, y: shots.island.y, k: shots.island.k, follow: 0, t: 0, m: 0 };
+    let vw = 1600, vh = 900, unit = 1, ox = 0, oy = 0, dpr = 1;
+    const follow = follower(2.6);
+    const size = () => {
+      vw = svg.clientWidth || 1600; vh = svg.clientHeight || 900; unit = Math.sqrt((vw / 1600) * (vh / 900));
+      // Keep the road clear of the words: to the right on a wide frame, lower down on a tall one
+      ox = vw > vh * 1.2 ? vw * 0.17 : 0; oy = vw > vh * 1.2 ? 0.02 * vh : vh * 0.14;
+      svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+      const narrow = vw < 560;
+      labels.forEach((l) => {
+        const t = l.g.querySelector('text')!;
+        if (l.kind === 'start') { t.dataset.long ??= t.textContent!; t.textContent = narrow ? t.dataset.short! : t.dataset.long; }
+        if (l.kind === 'club') {
+          const top = l.name.startsWith('Shandon');
+          t.setAttribute('text-anchor', narrow ? 'middle' : top ? 'end' : 'start');
+          t.setAttribute('x', narrow ? '0' : t.dataset.wideX!);
+          t.setAttribute('y', narrow ? (top ? '-24' : '36') : top ? '-14' : '24');
+        }
+      });
+      dpr = Math.min(2, devicePixelRatio || 1);
+      if (lapp.parentElement!.clientWidth) lapp.style.fontSize = `${lapp.parentElement!.clientWidth / 100}px`;
+      const w = clipBox.clientWidth, h = clipBox.clientHeight, zMax = 2.6;
+      if (w) { canvas.width = Math.round(w * dpr * zMax); canvas.height = Math.round(h * dpr * zMax); }
+    };
+    const fade = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+    let lastLine = '';
+    const drawMap = () => {
+      const d = S.t * L, p = pointAt(d), q = pointAt(d + 0.8), o = pointAt(d - 0.8);
+      const fx = p[0] * 0.7 + 132 * 0.3, fy = p[1] + 4;
+      const x = S.x + (fx - S.x) * S.follow, y = S.y + (fy - S.y) * S.follow, k = S.k, s = k * unit;
+      camG.setAttribute('transform', `translate(${vw / 2 + ox} ${vh / 2 + oy}) scale(${s}) translate(${-x} ${-y})`);
+      // The line behind the car
+      const i = seg(d), line = R.slice(0, i + 1).map((r) => `${r[0]},${r[1]}`); line.push(`${p[0]},${p[1]}`);
+      const str = line.join(' '); if (str !== lastLine) { lastLine = str; driven.forEach((pl) => pl.setAttribute('points', str)); }
+      car.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(${1 / s})`);
+      if (q[0] !== o[0] || q[1] !== o[1]) turn.setAttribute('transform', `rotate(${Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI})`);
+      const carOp = String(fade(k, 3, 6) * (1 - fade(k, 24, 36))); if (car.style.opacity !== carOp) car.style.opacity = carOp;
+      // Labels stay one size on screen; which show depends on how close the camera is
+      labels.forEach((l) => {
+        const passed = S.t >= l.at - 0.004;
+        let op = 1;
+        if (l.kind === 'wide') op = 1 - fade(k, 3, 6);
+        else if (l.kind === 'route') op = fade(k, 4, 7) * (1 - fade(k, 14, 24)) * (passed ? 1 : 0.45);
+        else if (l.kind === 'start') op = fade(k, 4, 7) * (1 - fade(k, 14, 24));
+        else if (l.kind === 'club') op = fade(k, 20, 34);
+        const o = op.toFixed(3); if (l.g.style.opacity !== o) l.g.style.opacity = o;
+        l.g.classList.toggle('is-passed', passed);
+        l.g.setAttribute('transform', `translate(${l.x} ${l.y}) scale(${1 / s})`);
+      });
+      let here = 'Leaving the University of Limerick';
+      routeTowns.forEach((w) => { if (S.t >= w.at - 0.004) here = `Passing ${w.name}`; });
+      if (S.t > 0.93) here = 'Into Cork';
+      if (S.t >= 0.999) here = 'Arrived at the Marina, Cork';
+      if (placeEl.textContent !== here) placeEl.textContent = here;
+      kmEl.textContent = String(Math.round(S.t * M.km));
+    };
+
+    // ---------- the clip: by eye, then RowVision drawing the skeleton and the angles ----------
+    let pose: Pose | undefined;
+    const drawClip = (now: number) => {
+      const g = canvas.getContext('2d'); if (!g) return;
+      const W = canvas.width, H = canvas.height; g.clearRect(0, 0, W, H);
+      if (!pose || video.readyState < 2) return;
+      const P = pose, f = frameOf(P, video), p = P.at(f), X = (k: string): Pt => [p[k][0] * W, p[k][1] * H];
+      // Follow the rower, as RowVision does; sizes are in screen pixels whatever the zoom
+      const { z, zx, bw } = follow(vz, clipBox, p);
+      const fi = Math.floor(f), b = P.back[fi] ?? 0;
+      setLv('body', `${Math.abs(Math.round(b))}° ${b >= 0 ? 'fwd' : 'back'}`); setLv('knee', `${Math.round(P.knee[fi] ?? 0)}°`); setLv('elbow', `${Math.round(P.elbow[fi] ?? 0)}°`); setLv('rate', `${P.rate}/min`);
+      lhead.style.left = `${(f / (P.N - 1)) * 100}%`; lapp.classList.toggle('is-catch', P.catches.some((c) => Math.abs(c - f) < 4));
+      if (!ticks) { ticks = true; P.catches.forEach((c) => { const t = document.createElement('b'); t.style.left = `${(c / (P.N - 1)) * 100}%`; ltrack.append(t); }); }
+      const s = (W / bw) / z, fs = 14 * s, back = P.back[Math.floor(f)] ?? 0;
+      const hp = X('hp'), sh = X('sh'), len = Math.hypot(sh[0] - hp[0], sh[1] - hp[1]) * 1.25;
+      const cut = S.m <= 0 ? -1 : S.m >= 1 ? W + 1 : ((S.m * bw - zx) / z) * (W / bw);
+      g.lineCap = g.lineJoin = 'round';
+      // By eye: a guess that won't sit still
+      if (cut < W) {
+        g.save(); g.beginPath(); g.rect(Math.max(0, cut), 0, W, H); g.clip();
+        const guess = back + 10 * Math.sin(now * 1.7) + 6 * Math.sin(now * 3.1 + 1.3), a = (guess * P.facing) * Math.PI / 180;
+        g.setLineDash([5 * s, 5 * s]); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(hp[0], hp[1]); g.lineTo(hp[0], hp[1] - len); g.stroke();
+        const up = -Math.PI / 2, ga = up + a;
+        g.setLineDash([]); g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(hp[0], hp[1]); g.arc(hp[0], hp[1], len * 0.55, Math.min(up, ga), Math.max(up, ga)); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 6 * s; g.beginPath(); g.moveTo(hp[0], hp[1]); g.lineTo(hp[0] + Math.sin(a) * len, hp[1] - Math.cos(a) * len); g.stroke();
+        g.strokeStyle = '#fff'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(hp[0], hp[1]); g.lineTo(hp[0] + Math.sin(a) * len, hp[1] - Math.cos(a) * len); g.stroke();
+        tag(g, `${Math.abs(Math.round(guess))}° ?`, hp[0] - 48 * s * P.facing, hp[1] + 26 * s, fs, 'rgba(12,12,12,.82)');
+        g.restore();
+      }
+      // With RowVision: measured, frame by frame
+      if (cut > 0) {
+        g.save(); g.beginPath(); g.rect(0, 0, cut, H); g.clip();
+        drawMeasured(g, P, f, W, H, s);
+        g.restore();
+      }
+      if (cut > 0 && cut < W) { const gr = g.createLinearGradient(cut - 40 * s, 0, cut, 0); gr.addColorStop(0, 'rgba(75,227,138,0)'); gr.addColorStop(1, 'rgba(75,227,138,.5)'); g.fillStyle = gr; g.fillRect(cut - 40 * s, 0, 40 * s, H); g.fillStyle = '#4be38a'; g.fillRect(cut - 1.5 * s, 0, 3 * s, H); }
+    };
+
+    // ---------- which chapter is on ----------
+    const T = { eye: 9.4, measure: 15.6, people: 23.2, end: 27 };
+    const starts = [0, T.eye, T.measure, T.people, T.end];
+    let chapter = -1;
+    let tl: gsap.core.Timeline | undefined;
+    const playing = () => !!tl && !tl.paused() && tl.progress() < 1;
+    const setChapter = (c: number) => {
+      if (c === chapter) return; chapter = c;
+      chapterBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === c)));
+      layers.forEach((l, i) => { l.inert = i !== (c === 0 ? 0 : c === 3 ? 2 : 1); });
+      photoShot.inert = c !== 1;
+      clipChip.textContent = c >= 2 ? 'RowVision' : 'By eye';
+      live.textContent = `Part ${c + 1} of 4: ${root.querySelectorAll('.cine__title')[c]?.textContent ?? ''}`;
+      if (c === 1 || c === 2) { loadPose().then((p) => { pose = p; }); loadClip().then((u) => { setClip(video, u); if (playing()) video.play().catch(() => {}); }); }
+      else video.pause();
+    };
+    const sync = () => {
+      const t = tl ? tl.time() : T.end;
+      setChapter(t < T.eye ? 0 : t < T.measure ? 1 : t < T.people ? 2 : 3);
+      fills.forEach((f, i) => { f.style.transform = `scaleX(${fade(t, starts[i], starts[i + 1])})`; });
+      const done = !!tl && tl.progress() >= 1;
+      root.classList.toggle('is-done', done);
+      root.classList.toggle('is-paused', !!tl && tl.paused() && !done);
+      playBtn.setAttribute('aria-label', done ? 'Play again' : tl?.paused() ? 'Play' : 'Pause');
+    };
+
+    // ---------- the film ----------
+    const build = () => {
+      gsap.set(layers, { autoAlpha: 0 }); gsap.set(layers[0], { autoAlpha: 1 });
+      return gsap.timeline({ paused: true, onUpdate: sync, onComplete: sync, defaults: { ease: 'power2.inOut' } })
+        // 01 the drive
+        .fromTo(layers[0].querySelectorAll('.cine__hud > *'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out' }, 0.1)
+        .fromTo(S, { x: shots.island.x, y: shots.island.y, k: shots.island.k }, { x: shots.start.x, y: shots.start.y, k: shots.start.k, duration: 2.4, ease: 'power3.inOut' }, 0.5)
+        .fromTo(S, { follow: 0 }, { follow: 1, duration: 1.2, ease: 'sine.inOut' }, 2.6)
+        .fromTo(S, { t: 0 }, { t: 1, duration: 5.2, ease: 'power1.inOut' }, 2.6)
+        .fromTo(layers[0].querySelector('.cine__ticker'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 2.4)
+        .to(S, { x: shots.cork.x, y: shots.cork.y, k: shots.cork.k, duration: 2, ease: 'power3.inOut' }, 6.9)
+        .to(S, { k: shots.cork.k * 1.35, duration: 1.4, ease: 'power2.in' }, T.eye - 0.9)
+        .to(S, { follow: 0, duration: 1.4, ease: 'sine.inOut' }, 6.9)
+        // 02 by eye
+        .to(layers[0].querySelectorAll('.cine__hud > *, .cine__ticker'), { autoAlpha: 0, y: -10, duration: 0.45, stagger: 0.04, ease: 'power2.in' }, T.eye - 1.3)
+        // what comes next waits, hidden, until its own entrance
+        .set([...heads[0].children, photoShot, layers[1].querySelector('.cine__clip'), heads[1], laptopShot], { autoAlpha: 0 }, T.eye - 1.3)
+        .set(heads[0], { autoAlpha: 1, y: 0 }, T.eye - 1.3)
+        .fromTo(layers[0], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.9, ease: 'power1.inOut', immediateRender: false }, T.eye - 0.6)
+        .fromTo(layers[1], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: 'power1.inOut', immediateRender: false }, T.eye - 0.45)
+        .fromTo(heads[0].children, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', immediateRender: false }, T.eye)
+        .fromTo(photoShot, { autoAlpha: 0, x: -30, scale: 0.97 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.9, ease: 'power3.out', immediateRender: false }, T.eye + 0.1)
+        .fromTo(photoShot.querySelector('img'), { scale: 1.08 }, { scale: 1, duration: 7, ease: 'none', immediateRender: false }, T.eye + 0.1)
+        .fromTo(layers[1].querySelector('.cine__clip'), { autoAlpha: 0, x: 30, scale: 0.97 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.9, ease: 'power3.out', immediateRender: false }, T.eye + 0.3)
+        // 03 with RowVision: the scan sweeps the clip, the photo gives way to the laptop
+        .to(heads[0], { autoAlpha: 0, y: -12, duration: 0.5 }, T.measure - 0.3)
+        .fromTo(heads[1], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', immediateRender: false }, T.measure)
+        .fromTo(S, { m: 0 }, { m: 1, duration: 1.6, ease: 'power2.inOut', immediateRender: false }, T.measure + 0.2)
+        .to(photoShot, { autoAlpha: 0, x: -20, duration: 0.6 }, T.measure + 0.9)
+        .fromTo(laptopShot, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', immediateRender: false }, T.measure + 1.1)
+        .fromTo(lid, { rotateX: -80 }, { rotateX: 0, duration: 1.2, ease: 'power3.out', immediateRender: false }, T.measure + 1.3)
+        .fromTo(lapp.querySelectorAll('.lapp__tile'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out', immediateRender: false }, T.measure + 2)
+        // 04 who saw it
+        .to(heads[1], { autoAlpha: 0, y: -10, duration: 0.45, ease: 'power2.in' }, T.people - 1.1)
+        .set([...layers[2].querySelectorAll('.cine__hud > *'), ...cards], { autoAlpha: 0 }, T.people - 1.1)
+        .to(layers[1], { autoAlpha: 0, duration: 0.8, ease: 'power1.inOut' }, T.people - 0.6)
+        .fromTo(layers[2], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'power1.inOut', immediateRender: false }, T.people - 0.4)
+        .fromTo(layers[2].querySelectorAll('.cine__hud > *'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', immediateRender: false }, T.people)
+        .fromTo(cards, { autoAlpha: 0, y: 28, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.18, ease: 'power3.out', immediateRender: false }, T.people + 0.4)
+        .set({}, {}, T.end);
+    };
+
+    // With motion reduced: no film, just the four chapters, each shown still
+    const still = (c: number) => {
+      Object.assign(S, { follow: 0, t: 1, m: c >= 2 ? 1 : 0 }, c === 0 ? { x: 132, y: (ul.y + shandon.y) / 2, k: 7 } : shots.cork);
+      gsap.set(layers, { autoAlpha: 0 }); gsap.set(layers[c === 0 ? 0 : c === 3 ? 2 : 1], { autoAlpha: 1 });
+      gsap.set([heads[0], photoShot], { autoAlpha: c === 1 ? 1 : 0 }); gsap.set([heads[1], laptopShot], { autoAlpha: c === 2 ? 1 : 0 });
+      chapter = -1; setChapter(c);
+      fills.forEach((f, i) => { f.style.transform = `scaleX(${i <= c ? 1 : 0})`; });
+      if (c === 1 || c === 2) Promise.all([loadPose(), loadClip()]).then(([p, u]) => {
+        pose = p; if (video.dataset.src === u) return; setClip(video, u);
+        video.addEventListener('loadeddata', () => { video.currentTime = (p.catches[1] ?? 0) / p.fps; }, { once: true });
+      });
+    };
+
+    const render = () => { drawMap(); if (chapter === 1 || chapter === 2) drawClip(performance.now() / 1000); };
+    size(); addEventListener('resize', size);
+    gsap.ticker.add(render);
+    let userPaused = false;
+    if (reduced()) { root.classList.add('is-still'); still(0); }
+    else { tl = build(); sync(); }
+
+    const resumeVideo = () => { if (chapter === 1 || chapter === 2) video.play().catch(() => {}); };
+    chapterBtns.forEach((b, i) => b.addEventListener('click', () => {
+      if (!tl) { still(i); return; }
+      userPaused = false; tl.play(starts[i] + (i ? 0.05 : 0)); sync(); resumeVideo();
+    }));
+    playBtn.addEventListener('click', () => {
+      if (!tl) return;
+      if (tl.progress() >= 1) { userPaused = false; tl.play(0); }
+      else if (tl.paused()) { userPaused = false; tl.play(); resumeVideo(); }
+      else { userPaused = true; tl.pause(); video.pause(); }
+      sync();
+    });
+
+    // Plays when it is on screen, rests when it is not
+    const io = new IntersectionObserver(([e]) => {
+      if (!tl) return;
+      if (e.intersectionRatio >= 0.5) { if (!userPaused && tl.progress() < 1) { tl.play(); resumeVideo(); } }
+      else if (e.intersectionRatio < 0.2) { tl.pause(); video.pause(); }
+      sync();
+    }, { threshold: [0, 0.2, 0.5] });
+    io.observe(root);
+    // Fetch the clip and its pose a little before they are needed
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); loadPose(); loadClip(); } }, { rootMargin: '600px 0px' });
+    near.observe(root);
+
+    cleanups.push(() => { io.disconnect(); near.disconnect(); tl?.kill(); gsap.ticker.remove(render); removeEventListener('resize', size); video.pause(); });
+  };
+
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-cine]').forEach(setup));
+  document.addEventListener('astro:before-swap', () => { cleanups.forEach((c) => c()); cleanups = []; });
+</script>

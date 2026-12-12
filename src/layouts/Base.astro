@@ -19,6 +19,7 @@ const pageTitle = title ? `${title} | ${about.name}` : `${about.name} | Software
 const projects = Object.fromEntries((await getCollection('projects')).map((p) => [p.id, { order: p.data.order, title: p.data.title }]));
 const linkedin = about.links.find((l) => l.label === 'LinkedIn')!.href;
 const onCv = Astro.url.pathname.startsWith('/cv');
+import PhotoViewer from '../components/PhotoViewer.astro';
 ---
 <!doctype html>
 <html lang="en-IE">
@@ -62,6 +63,7 @@ const onCv = Astro.url.pathname.startsWith('/cv');
           <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
           <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
         </button>
+        <a href="/fionn-mowlds-portfolio.pdf" target="_blank" rel="noopener" title="The whole portfolio as one PDF">PDF archive</a>
         <a href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
         <a href="/cv" data-cv aria-current={onCv ? 'page' : undefined}>CV</a>
       </nav>
@@ -73,6 +75,7 @@ const onCv = Astro.url.pathname.startsWith('/cv');
       <Panel />
       <main id="main" tabindex="-1" transition:name="content"><slot /></main>
     </div>
+    <PhotoViewer />
     <footer class="foot">
       <span>{about.name}</span>
       <ul>
