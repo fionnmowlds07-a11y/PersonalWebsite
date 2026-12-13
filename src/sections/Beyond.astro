@@ -4,4 +4,4 @@ import Activity from '../components/Activity.astro';
 import { beyond } from '../data/portfolio';
 ---
 {beyond.activities.map((a) => <Activity a={a} />)}
-<section class="section"><h2>More evidence</h2><div class="shots">{beyond.more.map((e) => <Evidence item={e} />)}</div></section>
+{beyond.more.length > 0 && <section class="section"><h2>More evidence</h2><div class="shots">{beyond.more.map((e) => <Evidence item={e} />)}</div></section>}

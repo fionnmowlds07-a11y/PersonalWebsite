@@ -8,8 +8,8 @@ export interface Section { id: string; href: string; title: string; subtitle?: s
 export const sections: Section[] = [
   { id: 'about', href: '/', title: 'About me', intro: '', words: [150, 250] },
   { id: 'learn-more', href: '/learn-more', title: 'Learn more', intro: 'The values and strengths behind the work.', words: [250, 350] },
-  { id: 'others', href: '/learned-from-others', title: 'What I Learned from Others', intro: 'Eight talks, my notes from each, and what I took from them.', words: [450, 600] },
-  { id: 'industry', href: '/professional-industry', title: 'Professional & Industry', subtitle: 'How I engaged with my profession', intro: 'Career Connect and the Tines × ISE Hackathon.', words: [200, 300] },
+  { id: 'others', href: '/learned-from-others', title: 'What I Learned from Others', intro: 'Seven talks, my notes from each, and what I took from them.', words: [450, 600] },
+  { id: 'industry', href: '/professional-industry', title: 'Professional & Industry', subtitle: 'How I engaged with my profession', intro: 'Career Connect, Hilt interview preparation, networking, the Tines × ISE Hackathon and the Whop hackathon.', words: [200, 300] },
   { id: 'beyond', href: '/beyond-the-classroom', title: 'Beyond the Classroom', intro: 'Volunteering, coaching and mentoring.', words: [250, 350] },
   { id: 'developed', href: '/how-i-developed', title: 'How I Developed This Year', intro: 'What I did, what I learned, how I used it and what comes next.', words: [250, 350] },
   { id: 'next', href: '/where-next', title: 'Where Am I Going Next?', intro: 'My plan for the next 12 months.', words: [200, 300] },

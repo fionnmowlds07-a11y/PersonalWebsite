@@ -28,15 +28,15 @@ export const learnMore = {
     {
       name: 'Honesty',
       prompts: [
-        { label: 'Why it matters to me', body: final('My rule for a CV is my rule for software: only claim what I could be asked about tomorrow.') },
+        { label: 'Why it matters to me', body: final('My rule for a CV is my rule for software: only claim what I could be asked about tomorrow. If I can’t defend it in an interview, it doesn’t go on the page.') },
         { label: 'How I work with others', body: final("If a teammate stops contributing, I'd warn them, give them a fair time to reply, then have the group document openly what was and wasn't done.") },
-        { label: 'Where it takes me', body: final("RowVision says “not scored” rather than show a number it can't defend. I want to build software people can trust.") },
+        { label: 'Where it takes me', body: final("RowVision says “not scored” rather than show a number it can't defend, and every result carries an accuracy rating. I want to build software people can trust.") },
       ],
     },
     {
       name: 'Respect',
       prompts: [
-        { label: 'Why it matters to me', body: final('Respect starts with giving people my attention and hearing them out before I decide anything.') },
+        { label: 'Why it matters to me', body: final('Respect starts with giving people my attention and hearing them out before I decide anything. Everyone I’ve worked with, from rowing coaches to clinical staff, knows something I don’t.') },
         { label: 'How I work with others', body: final("When a class drifted during a guest's talk, I'd be more attentive myself and ask a question, so the guest had someone to talk to.") },
         { label: 'Where it takes me', body: final('At Kidscope I listened to clinical staff before building anything. I want to keep working with people whose expertise differs from mine.') },
       ],
@@ -44,19 +44,23 @@ export const learnMore = {
     {
       name: 'Hard work',
       prompts: [
-        { label: 'Why it matters to me', body: final('I wrote down a line from George F. Dierberger: “Luck is the residue of design.” The harder you work, the luckier you get.') },
+        { label: 'Why it matters to me', body: final('I wrote down a line from George F. Dierberger: “Luck is the residue of design.” The harder you work, the luckier you get. Rowing taught me the same: 20 hours of training a week is what shows up on race day.') },
         { label: 'How I work with others', body: final('Stuck on a bug as an intern, I’d research it, talk it through with colleagues, then ask a senior engineer privately.') },
-        { label: 'Where it takes me', body: final('StudyRight Ireland has passed 780 commits. I want to bring that persistence to a residency.') },
+        { label: 'Where it takes me', body: final('StudyRight Ireland has passed 780 commits, and RowVision has more than 900 automated tests. I want to bring that persistence to a residency.') },
       ],
     },
   ],
   teamwork: { img: '/evidence/hackathon/teamwork.webp', w: 1600, h: 1202, alt: 'Fionn and his teammates Jenna, Helena and Joseph working on laptops around a table at the Tines × ISE Hackathon', caption: 'Building Chimley with Jenna, Helena and Joseph at the Tines × ISE Hackathon' },
-  alignment: final("Of the University of Limerick's values, mine sit closest to ethical, supportive, and ambitious and driven."),
+  leadership: { img: '/evidence/prefects.webp', w: 984, h: 678, alt: 'The prefects photo from the school yearbook, with Fionn second from the right in the back row', caption: 'Elected School Prefect in 6th year. Second from the right, back row.' },
+  leadershipNote: final('My year voted me School Prefect in 6th year. That trust came from the same values: being honest, respecting people and putting in the work.'),
+  alignment: final("Of the University of Limerick's values, mine sit closest to ethical, supportive, and ambitious and driven. Ethical is my honesty: RowVision won't show a number it can't defend. Supportive is five years of mentoring beginners at Shandon Boat Club's learn-to-row camps. Ambitious and driven is shipping three live projects alongside rowing for UL."),
   strengths: [
     { title: 'Asking before building', body: final('The Kidscope site came from requirements I gathered first. It is now live and in active use.') },
     { title: 'Testing what I build', body: final('RowVision has more than 900 automated tests in GitHub Actions, and every change to the measuring is rerun on real clips.') },
     { title: 'Working in a team', body: final('At the Tines × ISE Hackathon, four of us built Chimley in one day and won Most innovative.') },
     { title: 'Finishing and shipping', body: final('RowVision, StudyRight Ireland and Kidscope are all live, with real people using them.') },
+    { title: 'Explaining technical work', body: final('I presented RowVision to coaches at Shandon Boat Club and Cork Boat Club, people outside software, by showing the problem before the solution.') },
+    { title: 'Managing my time', body: final('I train 20 hours a week with the University of Limerick Boat Club alongside my degree, StudyRight Ireland, Kidscope and part-time IT support.') },
   ],
 };
 
@@ -72,15 +76,16 @@ export const talks: Talk[] = [
     notes: [
       'Adaptability is a huge skill: using your old hardware from a previous project and reshaping it into a new project when you see a gap in the market',
       'With our new skills we need to look at old software systems we can update and create new companies out of',
+      'Help other people as well as asking for help',
     ],
     photos: [
       { img: '/evidence/talks/eoin-problems-pivots-profits.webp', w: 1400, h: 1050, alt: "Eoin O'Brien presenting his title slide, Problems, Pivots, Profits: 10 Years of Starting Things", caption: 'Problems, Pivots, Profits' },
     ],
     prompts: prompts(
-      final('Eoin co-founded Tracworx, which pivoted from tracking patients to tracking supply-chain assets. Adaptability is a huge skill.'),
-      final('One company and one set of hardware, in two completely different markets.'),
-      final('Old software systems aren’t dead ends. They can become new companies.'),
-      final('Chimley reused WhatsApp and Messenger instead of a new app. The talk also gave me an idea: a wristband alert for lone workers.'),
+      final('Eoin co-founded Tracworx, which pivoted from tracking patients to tracking supply-chain assets, and is now building Stokka. Adaptability is a huge skill: when you see a gap in the market, you can reshape the hardware from an old project into a new one.'),
+      final('One company and one set of hardware, in two completely different markets. A pivot didn’t mean starting again from nothing.'),
+      final('Old software systems aren’t dead ends. With the skills we’re learning in ISE, we can look at old systems, update them and build new companies out of them.'),
+      final('Chimley reused WhatsApp and Messenger instead of building a new app, which is the same idea: build on what people already use. The talk also gave me an idea of my own: a wristband alert for lone workers.'),
     ),
   },
   {
@@ -90,15 +95,17 @@ export const talks: Talk[] = [
       'As well as big companies on your CV, go to a smaller start-up for developmental skills',
       "Don't just think about the salary for residencies",
       'You get a return offer through being a reliable teammate, not trying to reinvent the wheel',
+      'A breadth of different companies looks better on your portfolio than just big companies',
+      'They are looking for not what you have done, but what you could do for them',
     ],
     photos: [
       { img: '/evidence/talks/ise-students-journey.webp', w: 1400, h: 1050, alt: 'Óran Fleming and Ciaran Lynch presenting in front of a slide titled The ISE Journey', caption: 'The ISE Journey' },
     ],
     prompts: prompts(
-      final('Big companies mean big codebases and less room to grow. Breadth beats a list of big names.'),
-      final('Salary shouldn’t be what decides a residency.'),
-      final('Get stuck into a company you’re not interested in, and don’t go niche too quickly.'),
-      final('I’ve built a desktop app, an Android app, websites and a Linux tool. A start-up residency would keep that range.'),
+      final('Big companies mean big codebases and less exposure to developmental skills. As well as big names on your CV, go to a smaller start-up. Breadth beats a list of big names, and in software engineering a jack of all trades is an advantage.'),
+      final('Salary shouldn’t be what decides a residency. Companies look at what you could do for them, not just what you have done.'),
+      final('Get stuck into a company you’re not interested in, and don’t go niche too quickly. RowVision is a niche, so this made me think about range.'),
+      final('I’ve built a desktop app, an Android app, websites and a Linux tool. A start-up residency would keep that range. In every residency I’ll help teammates as well as ask for help, because a return offer comes from being a reliable teammate, not from reinventing the wheel.'),
     ),
   },
   {
@@ -108,6 +115,8 @@ export const talks: Talk[] = [
       'Lessons learned: underestimating the competitive field',
       'You have to be comfortable with risk',
       '“Luck is the residue of design”: the harder you work, the luckier you get',
+      '95% incremental change, 3-4% semi-radical, 1% radical',
+      'You need to be both a radical thinker and a communal thinker',
     ],
     photos: [
       { img: '/evidence/talks/george-title.webp', w: 1400, h: 1050, alt: 'George Dierberger beside his title slide, How to do Everything right and still fail', caption: 'How to do everything right and still fail' },
@@ -116,10 +125,10 @@ export const talks: Talk[] = [
       { img: '/evidence/talks/george-lessons-learned.webp', w: 1054, h: 1400, alt: 'A slide titled Lessons Learned: Why we failed', caption: 'Lessons learned: why we failed' },
     ],
     prompts: prompts(
-      final('95% of change is incremental, 1% radical. His test: is it real, can you win, is it worth it?'),
-      final('Big companies reward mediocrity, because it carries less risk.'),
-      final('You have to be comfortable with risk and familiar with failure.'),
-      final('RowCoach passes “is it real?”. “Can you win?” is harder, so I’ll size up the competition first.'),
+      final('George sorted change into three kinds. About 95% is incremental: colour, size or speed. 3 to 4% is semi-radical, like electric cars. Only 1% is radical enough to change how customers behave. His test for any idea: is it real, can you win, and is it worth it?'),
+      final('Big companies reward mediocrity, because it carries less risk. One of his own lessons learned was underestimating the competitive field.'),
+      final('You have to be comfortable with risk, familiar with failure, and able to defend your own ideas powerfully. You need to be both a radical thinker and a communal thinker.'),
+      final('RowCoach passes “is it real?”. “Can you win?” is harder, so I’ll size up the competition first, since underestimating it was where he went wrong. “Luck is the residue of design” is now one of my values.'),
     ),
   },
   {
@@ -129,6 +138,8 @@ export const talks: Talk[] = [
       'Teamwork is the most important skill as a software engineer',
       'You can build something right, but did you build the right thing?',
       'Record and display your achievements: “you are remarkable”',
+      'Everything in life is a project: scope → time → cost → quality',
+      'Surround yourself with good role models, mentors and sponsors',
     ],
     photos: [
       { img: '/evidence/talks/gillian-project-triangle.webp', w: 1400, h: 1054, alt: 'The project management triangle slide on the classroom screen', caption: 'The project management triangle' },
@@ -136,10 +147,10 @@ export const talks: Talk[] = [
       { img: '/evidence/talks/gillian-tower-team.webp', w: 1050, h: 1400, alt: 'Fionn and four teammates standing behind their finished tower', caption: 'Our team and the finished tower' },
     ],
     prompts: prompts(
-      final('Software reaches every industry, even saving lives in healthcare. Teamwork is the most important skill.'),
-      final('She didn’t know she’d love aeronautics and healthcare until she tried them.'),
-      final('“No one is coming to save you”: I have to advocate for myself.'),
-      final('“Did you build the right thing?” is why I asked Kidscope’s clinical staff what they needed first.'),
+      final('Software reaches every industry, even saving lives in healthcare. Everybody uses software, so every company wants software engineers. Teamwork is the most important skill, and everything in life is a project: scope, time, cost and quality.'),
+      final('She loves maths and didn’t know she’d love aeronautics and healthcare until she tried them. You don’t know what you don’t like until you try it.'),
+      final('“No one is coming to save you”: I have to advocate for myself and prove myself. She also said to surround yourself with good role models, mentors and sponsors.'),
+      final('“Did you build the right thing?” is why I asked Kidscope’s clinical staff what they needed first. I’ll try industries I know nothing about before ruling them out, and keep a record of what I achieve. This portfolio is part of that.'),
     ),
   },
   {
@@ -148,15 +159,17 @@ export const talks: Talk[] = [
       'The engineering org is very small: a lot of ownership, even as an intern',
       'Encouraged to do all three: engineering, design and product',
       'Interns ship code that customers use; your impact is seen',
+      'One of the best things: using the tools they built in Tines, full circle',
+      'Massive support on being encouraged to ask questions',
     ],
     photos: [
       { img: '/evidence/talks/tines-story.webp', w: 1400, h: 1054, alt: 'A slide titled The Tines story on the classroom screen', caption: 'The Tines story' },
     ],
     prompts: prompts(
-      final('Tines’ engineering org is small, so interns get real ownership and ship code customers use.'),
-      final('How much responsibility interns are trusted with.'),
-      final('Doing engineering, design and product, not just engineering.'),
-      final('That’s how I work on RowVision: I design, build and ship it to real rowers. I want a small team like that.'),
+      final('Tines’ engineering org is small, so interns get real ownership and ship code customers use. One of the best parts is using the tools they built in Tines themselves: full circle.'),
+      final('How much responsibility interns are trusted with, and how much support they get to take it on and to ask questions.'),
+      final('Doing engineering, design and product, not just engineering. An engineer at Tines is encouraged to keep learning across all three.'),
+      final('That’s how I work on RowVision: I design, build and ship it to real rowers. I want a residency at a company like Tines: one that ships fast and trusts its interns with real work.'),
     ),
   },
   {
@@ -166,15 +179,17 @@ export const talks: Talk[] = [
       'The ask for an intern is to work as an engineer: you are treated as one',
       'Judging how you think, not so much how you code',
       'Deeply understand the systems you have built and the decisions you made',
+      "What is built must meet high security and trust standards or it won't be deployed",
+      'Show your interest in the interview; your purpose is to learn',
     ],
     photos: [
       { img: '/evidence/talks/tines-engineers-call.webp', w: 1400, h: 1054, alt: 'Two Tines engineers on a Teams call shown on the classroom screen', caption: 'The Teams call with Tines engineers' },
     ],
     prompts: prompts(
-      final('Ship fast and iterate often. Interns are treated as engineers, not as interns.'),
-      final('Around 30 features shipped a month.'),
-      final('The interview judges how you think, not so much how you code.'),
-      final('In Hardware Inspector we checked our JVM cache measurements against Linux. I want to explain why we built things.'),
+      final('Ship fast and iterate often, with feedback at the core. Nothing is deployed unless it meets high security and trust standards. Interns are treated as engineers, not as interns, and build real features.'),
+      final('Around 30 features shipped a month on the Tines story product.'),
+      final('The paired technical interview judges how you think and break down problems, not so much how you code. How well you understand what you’ve built matters more than how many things you’ve built.'),
+      final('In Hardware Inspector we checked our JVM cache measurements against Linux. Before I apply, I want to be able to explain every decision in RowVision and StudyRight Ireland: why we built things, not just what.'),
     ),
   },
   {
@@ -191,40 +206,29 @@ export const talks: Talk[] = [
       { img: '/evidence/talks/brian-post-residency.webp', w: 1400, h: 1054, alt: 'Brian Flynn presenting a slide on post-residency opportunities', caption: 'Post-residency opportunities' },
     ],
     prompts: prompts(
-      final('Most industries are like restaurants: nothing unique, so returns decay. Pick an industry with high returns.'),
-      final('Launching any business costs around 10% in opportunity cost.'),
-      final('Thinking like an investor about which industry to build in.'),
-      final('What makes StudyRight Ireland different? Answers marked against SEC marking schemes, not just past papers.'),
-    ),
-  },
-  {
-    id: 'michelle', name: 'Michelle Gallagher', topic: 'Hilt recruitment agency: interview preparation', meta: final('9 December 2026'),
-    notes: [
-      'First question: tell me about yourself. The rest are about your key skills and strengths',
-      'Use the STAR method',
-      'Building blocks: education → work experience → skills → strong finish (why a residency at this company?)',
-    ],
-    photos: [
-      { img: '/evidence/talks/michelle-workshop.webp', w: 1400, h: 1050, alt: 'Michelle Gallagher presenting a slide titled What we will cover: build, connect, contribute, protect', caption: 'Professional branding and LinkedIn, 4 November' },
-      { img: '/evidence/talks/michelle-linkedin-room.webp', w: 1400, h: 1050, alt: 'A full classroom of ISE students watching Michelle Gallagher present LinkedIn for ISE Students', caption: 'LinkedIn for ISE students' },
-    ],
-    prompts: prompts(
-      final('Answer “tell me about yourself” in blocks: education, experience, skills, why this company. Then use STAR.'),
-      final('All work experience is relevant.'),
-      final('Finishing strong: why this residency, not just any.'),
-      final('I wrote STAR answers for teamwork and communication. Next is Chimley: four of us, one day, one award.'),
+      final('Shannonside Capital builds AI systems to speed up human investment research, and the whole firm, residency included, is remote first. Most industries are like restaurants: nothing unique, so returns decay. Pick an industry with a high return on capital.'),
+      final('Launching any business costs around 10% in opportunity cost: could my money do better placed somewhere else?'),
+      final('Thinking like an investor about which industry to build in, not just about what to build.'),
+      final('What makes StudyRight Ireland different? Answers marked against SEC marking schemes, not just past papers. If I start another company, I’ll choose the industry as carefully as the product.'),
     ),
   },
 ];
+
+export const othersSummary = final('Across these seven talks, three ideas kept coming back. Ownership beats a big name: Eoin and the ISE students pointed me towards start-ups for range, and both Tines talks showed a company that ships fast and trusts its interns with real work. Build the right thing: Gillian’s question and George’s “is it real, can you win, is it worth it?” are now how I test my own projects. And understand what you build: Tines judges how you think, and Brian asked what makes a company different. Together they shaped my plan: a residency where interns are trusted with real work, and projects I can explain in depth.');
 
 /* 4. Professional & Industry */
 export const industry = {
   steps: [
     { label: 'before', title: 'What I expected', body: final('It was my first hackathon, so I expected a coding challenge in random teams under time pressure, not a creative environment. I’d never heard of Tines. I wanted to see if I’d like them for a residency, and to meet their engineers.') },
-    { label: 'during', title: 'What I learned', body: final('Tines interns get freedom, responsibility and the trust to ship good products. That matches how I see myself working, so I now want a smaller company with more responsibility and range.') },
+    { label: 'during', title: 'What I learned', body: final('Tines interns get freedom, responsibility and the trust to ship good products. That matches how I see myself working, so I now want a company that ships fast and trusts its interns with responsibility and range.') },
     { label: 'during', title: 'What stood out', body: final('I asked Conor and Eoghan how they built trust as new engineers. Their answer: trust your own skills. Trust comes once people see you’re reliable, competent and a good teammate.') },
     { label: 'after', title: 'What I will do', body: final('I connected with Conor and Eoghan on LinkedIn, and I’d definitely apply to Tines. At my Hilt interview on 9 December, the hackathon was my teamwork answer, and it went really well.') },
   ],
+  photos: [
+    { img: '/evidence/talks/tines-story.webp', w: 1400, h: 1054, alt: 'A slide titled The Tines story on the classroom screen', caption: 'Conor and Eoghan on the Tines story' },
+    { img: '/evidence/talks/tines-engineers-call.webp', w: 1400, h: 1054, alt: 'Two Tines engineers on a Teams call shown on the classroom screen', caption: 'Our Teams call with Tines engineers Seamus Dillon and Nico' },
+    { img: '/evidence/hackathon/teamwork.webp', w: 1600, h: 1202, alt: 'Fionn and his teammates working on laptops around a table at the hackathon', caption: 'Building Chimley that afternoon' },
+  ] as EvidenceItem[],
   // The Tines × ISE Hackathon was part of Career Connect (Tines) Day, 2 December 2026
   hackathon: {
     title: 'Tines × ISE Hackathon, Most innovative award', when: '2 December 2026', tags: ['Hackathon', 'Teamwork', 'Award'],
@@ -245,6 +249,47 @@ export const industry = {
       { label: 'Skills gained', body: final('Tines workflows, the Messenger Platform, React, and building in parallel with teammates against a one-day deadline.') },
     ],
   } as Activity,
+  hilt: {
+    title: 'Hilt: interview preparation with Sinead English', when: 'Career Connect, 9 December 2026', tags: ['Career Connect', 'Interviews', 'STAR(R)'],
+    evidence: { img: '/evidence/talks/hilt-star-method.webp', w: 1210, h: 589, alt: 'A slide titled Use the STAR(R) method: Situation, Task, Action, Result and Reflection', caption: 'The STAR(R) method from Sinead’s slides' },
+    facets: [
+      { label: 'What I learned', body: final('Sinead English, founder of the people consulting business Hilt, showed us how to prepare for residency interviews. Answer “tell me about yourself” in blocks: education, work experience, skills, then a strong finish on why this company. Answer the rest with STAR(R): situation, task, action, result, and a reflection ready for follow-up questions.') },
+      { label: 'What stood out', body: final('All work experience is relevant. Running a bar alone on Cork Harbour Cruises counts as much as code. And finish strong: why this residency, not just any.') },
+      { label: 'My Hilt interview', body: final('In my interview with Hilt on 9 December, Chimley was my teamwork answer: four of us, one day, one award. It went really well.') },
+      { label: 'What I will do', body: final('I have written STAR(R) answers for teamwork and communication. Before the residency rounds in January, I will prepare a real reason for every company I apply to.') },
+    ],
+  } as Activity,
+  linkedin: {
+    title: 'LinkedIn workshop with Michelle Gallagher', when: '4 November 2026', tags: ['LinkedIn', 'Professional branding', 'Networking'],
+    evidence: { img: '/evidence/talks/michelle-workshop.webp', w: 1400, h: 1050, alt: 'Michelle Gallagher presenting a slide titled What we will cover: build, connect, contribute, protect', caption: 'Build, connect, contribute, protect' },
+    gallery: [
+      { img: '/evidence/talks/michelle-linkedin-room.webp', w: 1400, h: 1050, alt: 'A full classroom of ISE students watching Michelle Gallagher present LinkedIn for ISE Students', caption: 'LinkedIn for ISE students' },
+    ],
+    facets: [
+      { label: 'The workshop', body: final('Michelle Gallagher showed us how to build a professional LinkedIn: build your profile, connect with people, contribute, and protect your reputation. Start small, be accurate, be yourself, and build steadily.') },
+      { label: 'What I did next', body: final('I created my LinkedIn account that same day, and the first person I messaged was Brendan Tuohy.') },
+    ],
+  } as Activity,
+  brendan: {
+    phone: true,
+    title: 'Connecting with Brendan Tuohy, Chair of EirGrid', when: 'LinkedIn, 4 November 2026', tags: ['Networking', 'LinkedIn', 'Energy'],
+    evidence: { img: '/evidence/linkedin/brendan-tuohy.webp', w: 1008, h: 1520, alt: 'A LinkedIn conversation in which Fionn asks Brendan Tuohy to connect, tells him about the ISE course, and Brendan replies: Stay enthusiastic and push the boundaries', caption: 'Our LinkedIn conversation, 4 November 2026' },
+    facets: [
+      { label: 'How we met', body: final('I met Brendan Tuohy, Chair of EirGrid and former Secretary General of the Department of Communications, Energy and Natural Resources, when I went with my dad to a maritime event in Ringaskiddy.') },
+      { label: 'What it taught me', body: final('The power of networking. One conversation at an event gave me a direct line to an industry leader who chairs EirGrid, MaREI and TILDA and once led a government department. His advice to me, “Stay enthusiastic and push the boundaries”, is something I now hold myself to.') },
+      { label: 'Why it matters', body: final('Brendan sees across energy, research and government. As I look for residencies, a contact with that view can point me to people and opportunities I would never find through job ads.') },
+      { label: 'What I will do', body: final('Go to more industry events, follow up on LinkedIn the same day, and keep Brendan updated as I start my residencies.') },
+    ],
+  } as Activity,
+  whop: {
+    title: 'Whop hackathon, where RowVision started', when: 'Whop hackathon, November 2026', tags: ['Hackathon', 'RowVision', 'Pitching'],
+    evidence: { img: '/evidence/whop/whop-hackathon.webp', w: 1316, h: 502, alt: 'The ISE class waving at the camera at the Whop hackathon, with a Whop t-shirt reading Building cool sh*t with my friends in the foreground', caption: 'The class at the Whop hackathon', project: 'rowvision' },
+    facets: [
+      { label: 'My contribution', body: final('I designed a home page for RowVision with Whop. That page is what sparked the idea for RowVision.') },
+      { label: 'What I learned', body: final('Seeing the home page made the idea feel real, before I had written any of the app.') },
+      { label: 'Where it led', body: final('RowVision is now a desktop app with more than 900 automated tests, which I have presented to coaches at Shandon Boat Club and Cork Boat Club.') },
+    ],
+  } as Activity,
 };
 
 /* 5. Beyond the Classroom */
@@ -255,6 +300,12 @@ export interface Activity { title: string; when: string; tags: string[]; evidenc
   // trip: shown as the animated drive and demo (Trip.astro) in place of the evidence, full width
   // live: shown as RowVision running on Fionn's pair clip (RowVisionLive.astro) in place of the evidence
   live?: boolean;
+  // phone: shows the evidence as a tall phone screenshot in a phone frame, at its own aspect ratio
+  phone?: boolean;
+  // portrait: shows a tall photo of a person in the site's portrait frame, in a narrow column
+  portrait?: boolean;
+  // aside: a second photo pinned off to the right, with a hand-drawn arrow and a short note pointing at it
+  aside?: Shot & { note: string };
   // site: shown as the live website in a browser window (Browser.astro) in place of the evidence
   site?: { url: string; pages: { img: string; w: number; h: number; alt: string; label: string }[] };
   trip?: { chapters: { kicker: string; title: string; text: string }[]; photo: Shot; screen: Shot; people: { name: string; role: string; club: string; note?: string; quote?: string }[] };
@@ -275,12 +326,12 @@ export const beyond: { activities: Activity[]; more: EvidenceItem[] } = {
         screen: { img: '/evidence/rowvision-1-results-overview.webp', w: 1400, h: 1214, alt: 'RowVision on a laptop, reading the body angle, knee, elbow and stroke rate from the clip', caption: 'Then showing him RowVision on the laptop' },
         people: [
           { name: 'Ross O’Donovan', role: 'Junior men’s coach', club: 'Shandon Boat Club', quote: 'Judging angles by eye from a video is really hard. RowVision measures them for you, and it’s simple to use.' },
-          { name: 'Louise O’Rahilly', role: 'Club captain', club: 'Shandon Boat Club', quote: 'Hey, thanks a million for coming down and showing me your app, it’s very cool, has great potential to help rowers get insight into their stroke 🙂' },
+          { name: 'Louise O’Rahilly', role: 'Club captain', club: 'Shandon Boat Club', quote: 'Hey, thanks a million for coming down and showing me your app, it’s very cool, has great potential to help rowers get insight into their stroke' },
           { name: 'Junior women’s rower', role: 'Cork Boat Club', club: 'Blackrock Road, Cork', quote: 'Seeing my stroke measured made it so much easier to understand what my coach keeps telling me.' },
         ],
       },
       facets: [
-        { label: 'My contribution', body: final('I presented RowVision to Shandon Boat Club and Cork Boat Club.') },
+        { label: 'My contribution', body: final('I drove from UL to Cork to present RowVision to Shandon Boat Club and Cork Boat Club. I first showed Ross O’Donovan, Shandon’s junior men’s coach, how hard it is to judge angles by eye from a video, then ran RowVision on the laptop so he could see it measure them. I also showed it to Louise O’Rahilly, the club captain, and to rowers at Cork Boat Club.') },
         { label: 'Impact on others', body: final('Ross O’Donovan, Shandon’s junior men’s coach, and Louise O’Rahilly, the club captain, both saw how RowVision helps rowers understand their stroke.') },
         { label: 'Impact on me', body: final('Showing the problem before the solution is what made RowVision click for Ross.') },
         { label: 'Skills gained', body: final('Presenting to coaches, and explaining technical work to people outside software.') },
@@ -298,17 +349,18 @@ export const beyond: { activities: Activity[]; more: EvidenceItem[] } = {
       ],
     },
     {
-      title: 'UL Rowing', when: 'University of Limerick Rowing Club', tags: ['Rowing', 'Sport', 'Teamwork'],
+      title: 'University of Limerick Boat Club', when: 'Rowing for UL', tags: ['Rowing', 'Sport', 'Teamwork'],
       // Drop a video at public/evidence/ul-rowing.mp4 (or .webm / .mov) and it shows here
       evidence: { video: '/evidence/ul-rowing', poster: '/evidence/ul-rowing-poster.webp', alt: 'Drone footage of Fionn rowing in a UL eight at sunrise', caption: 'Rowing in the UL eight at sunrise' },
       facets: [
-        { label: 'My contribution', body: final('I row for the University of Limerick Rowing Club. In 2025 I represented Ireland at the Junior Home International.') },
+        { label: 'My contribution', body: final('I row for the University of Limerick Boat Club. In 2025 I represented Ireland at the Junior Home International.') },
         { label: 'Impact on others', body: final('In a crew, everyone depends on everyone else turning up and pulling their weight. I bring that reliability to every session.') },
         { label: 'Impact on me', body: final('Training 20 hours a week alongside my degree taught me to manage my time. I use that in every project I build.') },
         { label: 'Skills gained', body: final('Time management, teamwork, and planning and executing under pressure.') },
       ],
     },
     {
+      aside: { img: '/evidence/leaving-cert-notes.webp', w: 1400, h: 876, alt: 'The Leaving Cert notes site Fionn shared with classmates, with Physics, Leaving Cert PE and Computer Science', caption: 'The notes site I shared with classmates', note: 'where it started' },
       title: 'Peer mentoring and StudyRight Ireland', when: 'Leaving Cert, and since January 2025', tags: ['Peer mentoring', 'Community project', 'Education'],
       evidence: { img: '/evidence/studyrightireland-1-home.webp', w: 1400, h: 873, alt: 'The StudyRight Ireland home page', caption: 'StudyRight Ireland, used in schools across Cork', project: 'studyrightireland' },
       site: { url: 'https://studyrightireland.com', pages: [
@@ -322,12 +374,21 @@ export const beyond: { activities: Activity[]; more: EvidenceItem[] } = {
         { label: 'Skills gained', body: final('Explaining ideas clearly, web development, and running a live site.') },
       ],
     },
+    {
+      portrait: true,
+      title: 'Volunteer coach, Shandon Boat Club', when: 'Learn-to-row summer camps, five years running', tags: ['Volunteering', 'Coaching', 'Rowing'],
+      aside: { img: '/evidence/shandon/ireland-junior-four.webp', w: 1400, h: 933, alt: 'Fionn at stroke, nearest the camera, in the Ireland junior men’s four, in green Rowing Ireland kit', caption: 'Stroking the Ireland junior men’s four, 2025', note: 'me, at stroke' },
+      evidence: { img: '/evidence/shandon/shandon-coach.webp', w: 471, h: 1145, alt: 'Fionn in Shandon Boat Club rowing gear, arms folded and smiling', caption: 'In my Shandon Boat Club gear' },
+      facets: [
+        { label: 'My contribution', body: final('I volunteer as a coach at Shandon Boat Club’s learn-to-row summer camps whenever I can, and have done for five years. I take the new rowers out on the water, teach them the technique of rowing step by step, and show them how fun rowing can be.') },
+        { label: 'Impact on others', body: final('Beginners learn the stroke from someone who has stroked an Ireland crew and still races, so they pick up good habits from the start. For many of them, a learn-to-row camp is their first taste of the sport.') },
+        { label: 'Impact on me', body: final('Teaching a beginner means breaking the stroke into simple steps they can feel, and being patient when it doesn’t click straight away. It is the same skill I use when I explain RowVision to coaches.') },
+        { label: 'Skills gained', body: final('Coaching, patience, leadership, explaining technique simply, and keeping beginners safe on the water.') },
+      ],
+    },
   ],
-  more: [
-    { img: '/evidence/rowing-ireland.webp', w: 1400, h: 940, alt: 'Fionn in a Rowing Ireland top holding an Irish flag beside a lake', caption: 'Junior Home International, 2025. Member of the University of Limerick Rowing Club.' },
-    { img: '/evidence/leaving-cert-notes.webp', w: 1400, h: 876, alt: 'The Leaving Cert notes site', caption: 'The notes site I shared with classmates' },
-    { img: '/evidence/prefects.webp', w: 984, h: 678, alt: 'The prefects photo from the school yearbook, with Fionn second from the right in the back row', caption: 'Elected School Prefect, 6th year. Second from the right, back row.' },
-  ],
+  // Left empty: the flag and prefect photos are already on About me and Learn more, and the notes site sits with Peer mentoring
+  more: [],
 };
 
 /* 6. How I Developed This Year: Situation, Learning, Application, Next Step */
@@ -349,7 +410,7 @@ export const developed: Development[] = [
     steps: [
       final('A CareersLab session on reading job specs and writing a CV, using Stripe’s software engineer intern ad.'),
       final('Read ads like a recruiter, and write each project as an action, the stack and a result you can defend.'),
-      final('My CV now says how RowVision is tested: pytest, Vitest and Playwright in GitHub Actions.'),
+      final('My CV now says how RowVision is tested: pytest, Vitest and Playwright in GitHub Actions. Each project is written as an action, the stack and a result.'),
       final('Rate my languages honestly, and keep that list up to date.'),
     ],
     evidence: { caption: 'My notes from the session', file: 'careers-lab.md', notes: ['Read Ads like recruiters', 'You don\'t want to lie on the cv, only things you have experience in.', 'Action + stack/skill + Result you can defend', 'Dont just list tasks, show how well you did them'] },
@@ -357,7 +418,7 @@ export const developed: Development[] = [
   {
     title: 'RowVision', kind: 'Technical project', tags: ['Python', 'TypeScript', 'Testing'],
     steps: [
-      final('I built a desktop app that turns phone footage from a coaching launch into a breakdown of every stroke.'),
+      final('I built a desktop app that turns phone footage from a coaching launch into a breakdown of every stroke: body angle, knee, elbow and stroke rate.'),
       final('Twice, a change passed every test and still made real clips worse. Passing tests and being right are different things.'),
       final('Every change to the measuring is now rerun on every real clip, and each result carries an accuracy rating.'),
       final('Detecting when footage is filmed from overhead, and switching to blade angle and reach measurements for it.'),
@@ -374,19 +435,42 @@ export const developed: Development[] = [
     ],
     evidence: { img: '/evidence/rowcoach-1-title.webp', w: 1400, h: 788, alt: 'The RowCoach title slide', caption: 'RowCoach', project: 'rowcoach' },
   },
+  {
+    title: 'Hardware Inspector', kind: 'Team project', tags: ['Java', 'Linux', 'Multithreading'],
+    steps: [
+      final('A team project for Computer Architecture: a Java tool that reads a Linux machine’s hardware from /proc and /sys and measures its caches from inside the JVM. Four of us worked on feature branches with pull requests.'),
+      final('I wrote the PCI and USB scanning and the parallel benchmark. Each thread works out its own rows of the matrix, so no two threads write to the same place and no locks are needed.'),
+      final('The benchmark runs on 1 to 16 threads and prints the measured speedup next to what Amdahl’s law predicts. We checked our cache measurements against what Linux reports.'),
+      final('More work in a shared codebase. RowCoach with another ISE student is my next team project.'),
+    ],
+    evidence: { img: '/evidence/hardware-inspector-1-cache-measurements.webp', w: 1400, h: 1327, alt: 'Hardware Inspector cache measurements in the terminal', caption: 'Hardware Inspector cache measurements', project: 'hardware-inspector' },
+  },
+  {
+    title: 'Running StudyRight Ireland like a team', kind: 'Professional practice', tags: ['CI', 'Testing', 'Pull requests'],
+    steps: [
+      final('StudyRight Ireland started as a solo project. Once schools were using it, one bad change could break the site for students mid-study.'),
+      final('Every change now starts as an issue with a user story, gets its own branch and goes through a pull request. The main branch is protected, so nothing merges until CI passes.'),
+      final('CI runs ESLint, Playwright tests on a desktop and a phone with accessibility scans, and rebuilds the database from its migrations to test it. Merging deploys to the live site.'),
+      final('Finishing the upgrade to the AI corrector, started on 1 December 2026, behind the same tests.'),
+    ],
+    evidence: { img: '/evidence/studyrightireland-1-title.webp', w: 1400, h: 788, alt: 'The StudyRight Ireland title slide', caption: 'StudyRight Ireland', project: 'studyrightireland' },
+  },
 ];
 
 /* 7. Where Am I Going Next? */
 export const next = {
   goals: [
-    { title: 'Goal 1', name: final('Detect overhead footage in RowVision, and measure blade angles and reach from it.'), why: final('So RowVision works on more of the footage clubs actually film.'), actions: final('Build the overhead detector, test it on real overhead clips, and keep every existing test passing.'), target: final('June 2027') },
-    { title: 'Goal 2', name: final('Build RowCoach in a team with another ISE student.'), why: final('My projects so far are solo. I want practice in code review and shared ownership.'), actions: final('Test it on the water at Castleconnell, then split the work through pull requests, each one reviewed by the other.'), target: final('April 2027') },
-    { title: 'Goal 3', name: final('Get a residency at a small product company, like Tines.'), why: final('Small teams give interns ownership and range, which is what I want.'), actions: final('Tailor my CV to each ad, prepare STAR answers, and keep in touch with the contacts I made at Career Connect.'), target: final('Applications in 2027') },
-    { title: 'Goal 4', name: final('Practise technical interviews every week.'), why: final('Tines’ paired interview judges how you think, not just how you code.'), actions: final('Solve one HackerRank problem a week, explaining my thinking out loud as I go.'), target: final('Weekly, through 2027') },
+    { title: 'Goal 1', name: final('Detect overhead footage in RowVision, and measure blade angles and reach from it.'), why: final('So RowVision works on more of the footage clubs actually film. Today it only scores side-on footage, up to 60° off, and gives filming advice for everything else.'), actions: final('Build the overhead detector, test it on real overhead clips, keep all 900+ tests passing, and rerun every real clip before each change is kept.'), target: final('June 2027') },
+    { title: 'Goal 2', name: final('Build RowCoach in a team with another ISE student.'), why: final('My projects so far are mostly solo. I want practice in code review and shared ownership. RowCoach is covered by unit tests, screenshot tests and replays of real sessions, but it hasn’t been tested on the water yet.'), actions: final('Test it on the water at Castleconnell, then split the work through pull requests, each one reviewed by the other.'), target: final('April 2027') },
+    { title: 'Goal 3', name: final('Get a residency at a company that ships fast and trusts its interns, like Tines.'), why: final('I learn most when I own real work, and companies like Tines treat interns as engineers. Eoin and the ISE students also showed me why range matters more than a big name.'), actions: final('Tailor my CV to each ad, use the STAR(R) answers I prepared after Hilt, have a real reason for each company, and keep in touch with Conor, Eoghan and Brendan Tuohy.'), target: final('Residency rounds, January 2027') },
+    { title: 'Goal 4', name: final('Practise technical interviews every week.'), why: final('Tines’ paired interview judges how you think, not just how you code.'), actions: final('Solve one HackerRank problem a week, explaining my thinking out loud as I go, and be ready to explain every decision in RowVision and StudyRight Ireland.'), target: final('Weekly, through 2027') },
+    { title: 'Goal 5', name: final('Finish upgrading StudyRight Ireland’s AI corrector.'), why: final('Students rely on it to mark their answers against the SEC marking schemes. It has to be right before the June exams.'), actions: final('Load the marking schemes for every subject, so it only says “marked against the official scheme” when that is true, and ship every change behind the same CI tests.'), target: final('Before the June 2027 Leaving Cert') },
+    { title: 'Goal 6', name: final('Get RowVision into more Irish rowing clubs.'), why: final('Presenting in Cork showed me coaches see the value once they see their own crews measured.'), actions: final('Present it to more clubs the way I did at Shandon and Cork Boat Club: the problem first, then RowVision on their own footage.'), target: final('The 2027 regatta season') },
   ],
   reflections: [
     { label: 'How my professional identity has evolved', body: final('I started the module listing what I’d built. Now I think about what I could do for a company, and which kind of company suits me.') },
     { label: 'The impression I want to leave', body: final('Reliable, honest about what my software can and can’t do, and ambitious enough to ship it.') },
+    { label: 'The thread through my projects', body: final('Every project I’ve built started with a real person’s problem: my own stroke, Leaving Cert students, a clinic’s parents and a food bank coordinator. That is the thread I want to follow into my residencies.') },
     { label: 'What still needs work', body: final('Advocating for myself, and working on a shared codebase in a team instead of on my own projects.') },
   ],
   // The brief asks for 5 to 10. Shown as links, and left out of the word count like captions.
@@ -403,3 +487,12 @@ export const next = {
     { kind: 'Academic resource', title: 'Cite it Right, Glucksman Library', href: 'https://libguides.ul.ie/citeitright', note: 'UL’s Harvard referencing guide, for the referencing questions I got wrong in the Assignment Toolkit.' },
   ],
 };
+
+/* Declaration of Generative AI and AI-assisted technologies, required by the brief */
+export const aiDeclaration = [
+  { label: 'My work', body: final('The material on this site is mine. The reflections, values, goals, talk notes, photos and projects come from my own notes and experiences. I made the design choices for the website and critiqued its code.') },
+  { label: 'Tool used', body: final('Claude, by Anthropic, used through Claude Code.') },
+  { label: 'Why I used it', body: final('Claude assisted in coding the website: building the pages, layout and interactive features to my design choices. It also helped fix my grammar and expand some reflections from my own notes.') },
+  { label: 'How I checked it', body: final('I reviewed every page, rewrote anything that wasn’t in my own words, and checked every fact against my notes, photos and projects.') },
+  { label: 'Records', body: final('I have kept my prompts and Claude’s responses, as the brief asks, and can share them on request.') },
+];

@@ -1,7 +1,7 @@
 ---
 import Block from '../components/Block.astro';
 import NotesPane from '../components/NotesPane.astro';
-import { talks } from '../data/portfolio';
+import { talks, othersSummary } from '../data/portfolio';
 // A slight tilt for each thing pinned to the board, so it looks placed by hand
 const tilts = [-2.2, 1.6, -1.1, 2.4, -1.8, 0.9];
 ---
@@ -30,6 +30,10 @@ const tilts = [-2.2, 1.6, -1.1, 2.4, -1.8, 0.9];
     </div>
   </section>
 ))}
+<section class="section">
+  <h2>Bringing it together</h2>
+  <Block block={othersSummary} />
+</section>
 
 <script>
   // Twine from pin to pin, run behind the paper so it never crosses the writing, redrawn whenever the board changes size

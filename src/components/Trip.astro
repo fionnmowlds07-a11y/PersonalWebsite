@@ -123,7 +123,7 @@ const names = ['The drive', 'By eye', 'With RowVision', 'Who saw it'];
             <span class="cine__mono" aria-hidden="true">{initials(p.name)}</span>
             <span class="cine__who"><b>{p.name}</b><span>{p.role}</span><span class="cine__club">{p.club}</span></span>
             {p.note && <span class="cine__note">{p.note}</span>}
-            {p.quote && <blockquote class="cine__quote"><p>“{p.quote.replace(/\s*🙂$/u, '')} <span class="emoji" role="img" aria-label="smiley face">🙂</span>”</p></blockquote>}
+            {p.quote && <blockquote class="cine__quote"><p>“{p.quote.replace(/\s*🙂$/u, '')}”</p></blockquote>}
           </li>
         ))}
       </ul>

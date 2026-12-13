@@ -124,7 +124,7 @@ a.link:hover { background: var(--accent); border-color: var(--accent); color: va
 .about__grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 30vw, 36rem); grid-template-rows: auto 1fr; gap: 1.75rem clamp(1.5rem, 3vw, 3rem); align-items: start; }
 .about__main { grid-column: 1; grid-row: 1; }
 .about__grid > .facts { grid-column: 1; grid-row: 2; }
-.about__grid > .portrait { grid-column: 2; grid-row: 1 / span 2; }
+.about__grid > .portrait, .about__grid > .about__side { grid-column: 2; grid-row: 1 / span 2; }
 .about__main { min-width: 0; }
 /* The photo sits in a card like the fact cards: surface, hairline border, accent top edge, and an offset outline behind it */
 .portrait { position: relative; margin: 0 0.9rem 0.9rem 0; padding: 0.6rem 0.6rem 0.75rem; background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--accent); box-shadow: 0 28px 50px -28px var(--shadow); }
@@ -309,7 +309,7 @@ html[data-push='right']::view-transition-new(content) { animation-name: card-ove
   .bar__nav a { padding: 0 0.55rem; }
   .bar__nav a::after { left: 0.55rem; right: 0.55rem; }
   .about__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .about__main, .about__grid > .facts, .about__grid > .portrait { grid-column: 1; grid-row: auto; }
+  .about__main, .about__grid > .facts, .about__grid > .portrait, .about__grid > .about__side { grid-column: 1; grid-row: auto; }
   .about__intro { padding-right: 2rem; }
   .portrait { order: -1; max-width: 24rem; }
   .portrait img { aspect-ratio: 1 / 1; object-position: 50% 35%; }

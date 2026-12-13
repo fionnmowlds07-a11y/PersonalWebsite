@@ -40,7 +40,7 @@ const print = (query = '') => new Promise((resolve, reject) => execFile(chrome, 
 
 // Each section's running header ("03  /  WHAT I LEARNED ...") is on every page of it, so the first
 // page whose text has it is where the section starts. Those numbers go into the contents on a second print.
-const markers = { about: '01 / ABOUT ME', 'learn-more': '02 / LEARN MORE', others: '03 / WHAT I LEARNED', industry: '04 / PROFESSIONAL', beyond: '05 / BEYOND', developed: '06 / HOW I DEVELOPED', next: '07 / WHERE AM I', projects: 'APPENDIX / PROJECTS' };
+const markers = { about: '01 / ABOUT ME', 'learn-more': '02 / LEARN MORE', others: '03 / WHAT I LEARNED', industry: '04 / PROFESSIONAL', beyond: '05 / BEYOND', developed: '06 / HOW I DEVELOPED', next: '07 / WHERE AM I', projects: 'APPENDIX / PROJECTS', declarations: 'DECLARATIONS' };
 try {
   await print();
   let query = '';

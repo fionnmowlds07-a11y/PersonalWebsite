@@ -25,11 +25,22 @@ const { main, gallery } = resolve(a);
 ---
 <section class="section">
   <h2>{a.title}</h2>
-  <div class:list={['activity', { 'activity--wide': main.video || a.trip }]}>
+  <div class:list={['activity', { 'activity--wide': main.video || a.trip, 'activity--narrow': a.phone || a.portrait, 'activity--aside': a.aside }]}>
     <div class="activity__side">
-      {a.trip ? <Trip {...a.trip} /> : a.live ? <RowVisionLive caption={main.caption} project={main.project} /> : a.site ? <Browser {...a.site} caption={main.caption} project={main.project} /> : main.img ? <PhotoSet items={[main, ...gallery]} label={`Photos: ${a.title}`} /> : <Evidence item={main} />}
+      {a.portrait && main.img ? <figure class="portrait portrait--tall"><a class="portrait__img" href={main.img} data-photo aria-label={`View the photo: ${main.caption}`}><img src={main.img} width={main.w} height={main.h} alt={main.alt} loading="lazy" decoding="async" /></a><figcaption>{main.caption}</figcaption></figure> : a.phone && main.img ? <figure class="phone"><a class="phone__screen" href={main.img} data-photo aria-label={`Enlarge: ${main.caption}`}><img src={main.img} width={main.w} height={main.h} alt={main.alt} loading="lazy" decoding="async" /></a><figcaption class="set__caption">{main.caption}</figcaption></figure> : a.trip ? <Trip {...a.trip} /> : a.live ? <RowVisionLive caption={main.caption} project={main.project} /> : a.site ? <Browser {...a.site} caption={main.caption} project={main.project} /> : main.img ? <PhotoSet items={[main, ...gallery]} label={`Photos: ${a.title}`} /> : <Evidence item={main} />}
       <p class="mono">{a.when}</p><Tags items={a.tags} />
     </div>
     <div class="facets">{a.facets.map((f) => <Block block={f.body} label={f.label} class="reveal" />)}</div>
+    {a.aside && (
+      <div class="aside">
+        <p class="aside__note mono" aria-hidden="true">{a.aside.note}</p>
+        <svg class="aside__arrow" viewBox="0 0 120 110" aria-hidden="true"><path d="M8 10 C 30 2, 52 14, 44 30 C 38 42, 22 36, 28 26 C 36 14, 60 22, 70 40 C 80 58, 86 72, 104 90" /><path d="M90 88 L 105 91 L 103 76" /></svg>
+        <figure class="pinned print aside__print" style="--r:2.2deg">
+          <i class="pin" aria-hidden="true"></i>
+          <a href={a.aside.img} data-photo aria-label={`View the photo: ${a.aside.caption}`}><img src={a.aside.img} width={a.aside.w} height={a.aside.h} alt={a.aside.alt} loading="lazy" decoding="async" /></a>
+          <figcaption>{a.aside.caption}</figcaption>
+        </figure>
+      </div>
+    )}
   </div>
 </section>

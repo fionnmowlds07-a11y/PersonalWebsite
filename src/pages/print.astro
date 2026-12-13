@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCollection } from 'astro:content';
 import { about } from '../data/about';
-import { aboutMe, learnMore, talks, industry, beyond, developed, slanLabels, next, type Activity, type EvidenceItem } from '../data/portfolio';
+import { aboutMe, learnMore, talks, othersSummary, aiDeclaration, industry, beyond, developed, slanLabels, next, type Activity, type EvidenceItem } from '../data/portfolio';
 import { sections } from '../data/sections';
 import { featured } from '../data/featured';
 import { projectThumb } from '../data/sections';
@@ -61,6 +61,7 @@ const shown = featured.filter((f) => projects[f.id]);
     @page developed { @top-right { content: "06  /  HOW I DEVELOPED THIS YEAR"; } }
     @page next { @top-right { content: "07  /  WHERE AM I GOING NEXT?"; } }
     @page projects { @top-right { content: "APPENDIX  /  PROJECTS"; } }
+    @page declarations { @top-right { content: "DECLARATIONS"; } }
 
     :root { --ink: #111; --muted: #5b5b5b; --rule: #d4d4d4; --soft: #f3f3f3; --head: 'Bricolage Grotesque', system-ui, sans-serif; --body: 'Figtree', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; }
     * { box-sizing: border-box; }
@@ -71,7 +72,7 @@ const shown = featured.filter((f) => projects[f.id]);
     img { display: block; width: 100%; height: auto; }
     h1, h2, h3 { font-family: var(--head); font-weight: 700; margin: 0; line-height: 1.12; break-after: avoid; }
     .chapter { break-before: page; } .chapter:first-of-type { break-before: auto; }
-    #about { page: about; } #learn-more { page: learn-more; } #others { page: others; } #industry { page: industry; } #beyond { page: beyond; } #developed { page: developed; } #next { page: next; } #projects { page: projects; }
+    #about { page: about; } #learn-more { page: learn-more; } #others { page: others; } #industry { page: industry; } #beyond { page: beyond; } #developed { page: developed; } #next { page: next; } #projects { page: projects; } #declarations { page: declarations; }
     .chapter > h1 { font-size: 22pt; letter-spacing: -0.01em; margin-bottom: 1.5mm; }
     .chapter > .intro { color: var(--muted); font-size: 9.5pt; margin-bottom: 5mm; padding-bottom: 4mm; border-bottom: 1.2pt solid var(--ink); }
     .kicker { font: 400 6.5pt var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
@@ -147,6 +148,7 @@ const shown = featured.filter((f) => projects[f.id]);
     <div class="toc-head"><span>CONTENTS</span><span>PAGE</span></div>
     {sections.map((s, i) => <a href={`#${s.id}`}><span class="n">{String(i + 1).padStart(2, '0')}</span><span>{s.title}</span><span class="pg" data-pg={s.id}></span></a>)}
     <a href="#projects"><span class="n"></span><span>Appendix: projects and key skills</span><span class="pg" data-pg="projects"></span></a>
+    <a href="#declarations"><span class="n"></span><span>Declarations: plagiarism and generative AI</span><span class="pg" data-pg="declarations"></span></a>
   </nav>
   <p class="note">This is the archive copy for Brightspace. The live website at <a href={site}>{bare(site)}</a> is the graded version: it also has the videos, photo sets, slide decks and project case studies. {contributions.toLocaleString('en-IE')} GitHub contributions in the last year.</p>
 </section>
@@ -159,6 +161,7 @@ const shown = featured.filter((f) => projects[f.id]);
     {learnMore.values.map((v) => <div class="goal"><h2>{v.name}</h2>{v.prompts.map((p) => <Fragment><span class="label">{p.label}</span><p>{p.body.text}</p></Fragment>)}</div>)}
   </div>
   <p style="margin-top:3mm">{learnMore.alignment.text}</p>
+  <div class="item" style="margin-top:3mm"><figure style="margin:0;break-inside:avoid"><img src={learnMore.leadership.img} alt={learnMore.leadership.alt} /><figcaption class="cap">{learnMore.leadership.caption}</figcaption></figure><div><span class="label" style="margin-top:0">Leadership</span><p>{learnMore.leadershipNote.text}</p></div></div>
   <h3 class="sub">Key strengths</h3>
   <dl class="rows">{learnMore.strengths.map((s) => <div><dt>{s.title}</dt><dd>{s.body.text}</dd></div>)}</dl>
   <figure style="margin:3mm 0 0;width:90mm;break-inside:avoid"><img src={learnMore.teamwork.img} alt={learnMore.teamwork.alt} /><figcaption class="cap">{learnMore.teamwork.caption}</figcaption></figure>
@@ -187,6 +190,8 @@ const shown = featured.filter((f) => projects[f.id]);
       </article>
     );
   })}
+  <h3 class="sub">Bringing it together</h3>
+  <p>{othersSummary.text}</p>
 </section>
 
 <!-- 04 Professional & Industry -->
@@ -194,9 +199,9 @@ const shown = featured.filter((f) => projects[f.id]);
   <h1>{sec('industry').title}</h1><p class="intro">{sec('industry').subtitle}. {sec('industry').intro}</p>
   <h3 class="sub" style="margin-top:0">Career Connect, Tines Day, 2 December 2026</h3>
   <dl class="rows">{industry.steps.map((s) => <div><dt>{s.title}<span class="cap" style="display:block;font-weight:400;text-transform:uppercase;font-family:var(--mono)">{s.label}</span></dt><dd>{s.body.text}</dd></div>)}</dl>
-  {[industry.hackathon].map((a) => { const pic = picture(a); return (
+  {[industry.hilt, industry.linkedin, industry.brendan, industry.hackathon, industry.whop].map((a) => { const pic = picture(a); return (
     <article class="item" style="margin-top:3mm">
-      <div>{pic && <Fragment><img src={pic.src} alt="" /><p class="cap">{pic.caption}</p></Fragment>}<img src={a.evidence.img} alt={a.evidence.alt} style="margin-top:2mm" /><p class="cap">{a.evidence.caption}</p></div>
+      <div>{pic && <Fragment><img src={pic.src} alt="" /><p class="cap">{pic.caption}</p></Fragment>}{a.photo && <Fragment><img src={a.evidence.img} alt={a.evidence.alt} style="margin-top:2mm" /><p class="cap">{a.evidence.caption}</p></Fragment>}</div>
       <div><h2>{a.title}</h2><p class="meta"><strong>{a.when}</strong> · {a.tags.join(' · ')}</p>{a.facets.map((f) => <Fragment><span class="label">{f.label}</span><p>{f.body.text}</p></Fragment>)}</div>
     </article>
   ); })}
@@ -209,6 +214,7 @@ const shown = featured.filter((f) => projects[f.id]);
     <article class="item">
       <div>
         {pic && <Fragment><img src={pic.src} alt="" /><p class="cap">{pic.caption}</p></Fragment>}
+        {a.aside && <Fragment><img src={a.aside.img} alt={a.aside.alt} style="margin-top:2mm" /><p class="cap">{a.aside.caption}</p></Fragment>}
         {a.trip && a.trip.people.filter((p) => p.quote).map((p) => <Fragment><p class="quote">“{p.quote!.replace(/\s*🙂$/u, '')}”</p><p class="cap">{p.name}, {p.role}, {p.club}</p></Fragment>)}
       </div>
       <div>
@@ -273,6 +279,16 @@ const shown = featured.filter((f) => projects[f.id]);
   ); })}
   <h3 class="sub">Key skills</h3>
   <dl class="rows">{about.skills.map((s) => <div><dt>{s.group}</dt><dd>{s.items}</dd></div>)}</dl>
+</section>
+
+<!-- Declarations: the plagiarism declaration the brief asks for in every assignment, then the AI statement at the end -->
+<section class="chapter" id="declarations">
+  <h1>Declarations</h1><p class="intro">The plagiarism declaration and the statement on generative AI, as the CareersLab brief requires.</p>
+  <h3 class="sub" style="margin-top:0">Plagiarism Declaration – ISE 2026</h3>
+  <p>I declare that this material, which I now submit for assessment, is entirely my own work and has not been taken from the work of others, save and to the extent that such work has been cited and acknowledged within the text. I understand that plagiarism, collusion, and copying are grave and serious offences in the university and accept the penalties that would be imposed should I engage in plagiarism, collusion or copying. I understand that any use of AI or AI-assisted tools must be declared fully. I have read and understood the Assignment Regulations set out in the module documentation. This assignment, or any part of it, has not been previously submitted by me or any other person for assessment on this or any other course of study.</p>
+  <dl class="rows"><div><dt>Signed</dt><dd>Fionn Mowlds</dd></div><div><dt>ID</dt><dd>24633364</dd></div><div><dt>Date</dt><dd>{today}</dd></div></dl>
+  <h3 class="sub">Declaration of Generative AI and AI-assisted technologies</h3>
+  <dl class="rows">{aiDeclaration.map((r) => <div><dt>{r.label}</dt><dd>{r.body.text}</dd></div>)}</dl>
 </section>
 
 <script is:inline>

@@ -6,7 +6,13 @@ import { learnMore } from '../data/portfolio';
 <section class="section">
   <h2>Three values I work by</h2>
   <div class="values">{learnMore.values.map((v, n) => <article class="tile reveal" style={`--n:${n}`}><h3>{v.name}</h3>{v.prompts.map((p) => <Block block={p.body} label={p.label} />)}</article>)}</div>
-  <div class="values__note"><Block block={learnMore.alignment} /></div>
+  <div class="pair values__note">
+    <div class="stack"><Block block={learnMore.alignment} /><Block block={learnMore.leadershipNote} label="Leadership" /></div>
+    <figure class="portrait portrait--wide reveal">
+      <a class="portrait__img" href={learnMore.leadership.img} data-photo aria-label={`View the photo: ${learnMore.leadership.caption}`}><img src={learnMore.leadership.img} width={learnMore.leadership.w} height={learnMore.leadership.h} alt={learnMore.leadership.alt} loading="lazy" decoding="async" /></a>
+      <figcaption>{learnMore.leadership.caption}</figcaption>
+    </figure>
+  </div>
 </section>
 <section class="section">
   <h2>Key strengths</h2>

@@ -1,6 +1,6 @@
 ---
 import Block from '../components/Block.astro';
-import { next } from '../data/portfolio';
+import { next, aiDeclaration } from '../data/portfolio';
 ---
 <section class="section">
   <h2>Goals for the next 12 months</h2>
@@ -13,4 +13,8 @@ import { next } from '../data/portfolio';
 <section class="section">
   <h2>Reading and resources</h2>
   <ul class="jobs">{next.resources.map((r) => <li><p class="jobs__when mono">{r.kind}</p><div class="stack stack--tight"><p class="resource__title"><a href={r.href}>{r.title}</a></p><p class="resource__note">{r.note}</p></div></li>)}</ul>
+</section>
+<section class="section" id="ai-declaration">
+  <h2>Declaration of Generative AI and AI-assisted technologies</h2>
+  <ul class="jobs">{aiDeclaration.map((r) => <li><h3>{r.label}</h3><Block block={r.body} /></li>)}</ul>
 </section>
