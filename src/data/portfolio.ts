@@ -250,7 +250,7 @@ export const industry = {
     ],
   } as Activity,
   hilt: {
-    title: 'Hilt: interview preparation with Sinead English', when: 'Career Connect, 9 December 2026', tags: ['Career Connect', 'Interviews', 'STAR(R)'],
+    title: 'Hilt: interview preparation with Sinead English', when: 'Career Connect: talk 30 November, my interview 9 December 2026', tags: ['Career Connect', 'Interviews', 'STAR(R)'],
     evidence: { img: '/evidence/talks/hilt-star-method.webp', w: 1210, h: 589, alt: 'A slide titled Use the STAR(R) method: Situation, Task, Action, Result and Reflection', caption: 'The STAR(R) method from Sinead’s slides' },
     facets: [
       { label: 'What I learned', body: final('Sinead English, founder of the people consulting business Hilt, showed us how to prepare for residency interviews. Answer “tell me about yourself” in blocks: education, work experience, skills, then a strong finish on why this company. Answer the rest with STAR(R): situation, task, action, result, and a reflection ready for follow-up questions.') },
@@ -282,7 +282,7 @@ export const industry = {
     ],
   } as Activity,
   whop: {
-    title: 'Whop hackathon, where RowVision started', when: 'Whop hackathon, November 2026', tags: ['Hackathon', 'RowVision', 'Pitching'],
+    title: 'Whop hackathon, where RowVision started', when: 'Whop hackathon, 3 November 2026', tags: ['Hackathon', 'RowVision', 'Pitching'],
     evidence: { img: '/evidence/whop/whop-hackathon.webp', w: 1316, h: 502, alt: 'The ISE class waving at the camera at the Whop hackathon, with a Whop t-shirt reading Building cool sh*t with my friends in the foreground', caption: 'The class at the Whop hackathon', project: 'rowvision' },
     facets: [
       { label: 'My contribution', body: final('I designed a home page for RowVision with Whop. That page is what sparked the idea for RowVision.') },
@@ -398,7 +398,7 @@ export const developed: Development[] = [
   {
     title: 'Assignment Toolkit', kind: 'Library skills', tags: ['Academic', 'Research'], required: true,
     steps: [
-      final('The Glucksman Library Assignment Toolkit: modules on finding and evaluating sources, search tools, referencing and writing, then a quiz. I scored 24 out of 28 (86%).'),
+      final('The Glucksman Library Assignment Toolkit: modules on finding and evaluating sources, search tools, referencing and writing, then a quiz. I completed all 67 topics across the seven modules, and scored 24 out of 28 (86%) on the quiz.'),
       final('A rubric shows exactly how the marks are allocated, so reading it first tells you what a good grade needs.'),
       final('I built this portfolio from the brief: one tab per heading, each checked against its word count.'),
       final('Learn the four I got wrong: phrase searching with quotation marks, web domains, the CRAAP test, and citation vs reference list vs bibliography.'),
