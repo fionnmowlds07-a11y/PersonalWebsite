@@ -396,14 +396,14 @@ export interface Development { title: string; kind: string; tags: string[]; requ
 export const slanLabels = ['Situation', 'Learning', 'Application', 'Next step'];
 export const developed: Development[] = [
   {
-    title: 'Assignment Toolkit', kind: 'Completion', tags: ['Academic', 'Research'], required: true,
+    title: 'Assignment Toolkit', kind: 'Library skills', tags: ['Academic', 'Research'], required: true,
     steps: [
       final('The Glucksman Library Assignment Toolkit: modules on finding and evaluating sources, search tools, referencing and writing, then a quiz. I scored 24 out of 28 (86%).'),
       final('A rubric shows exactly how the marks are allocated, so reading it first tells you what a good grade needs.'),
       final('I built this portfolio from the brief: one tab per heading, each checked against its word count.'),
       final('Learn the four I got wrong: phrase searching with quotation marks, web domains, the CRAAP test, and citation vs reference list vs bibliography.'),
     ],
-    evidence: { img: '/evidence/assignment-toolkit.webp', w: 1400, h: 1933, alt: 'The Glucksman Library Assignment Toolkit with every module completed, and the toolkit quiz submitted on 12 December 2026 with a score of 24 out of 28', caption: 'Toolkit modules and quiz, 24 / 28' },
+    evidence: { img: '/evidence/assignment-toolkit-quiz.webp', w: 1400, h: 675, alt: 'The Library Assignment Toolkit Quiz, submitted on 12 December 2026, with an attempt score of 24 out of 28, 85.71%', caption: 'Toolkit quiz, 24 / 28' },
   },
   {
     title: 'CV and job-spec session', kind: 'Professional development', tags: ['Careers', 'CV'],
