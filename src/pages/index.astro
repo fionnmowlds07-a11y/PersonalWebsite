@@ -1,13 +1,25 @@
 ---
-import Base from '../layouts/Base.astro';
-import About from '../sections/About.astro';
-import Oar from '../components/Oar.astro';
-import Onward from '../components/Onward.astro';
+import Site from '../site/Site.astro';
+import FlyPast from '../site/FlyPast.astro';
+import '../site/home.css';
+import cv from '../content/CV.pdf?url';
+import { copy as c, jobs, links } from '../compare/copy';
+import github from '../data/github.json';
+const most = Math.max(...github.days.map((d) => d.count));
+const day = (s: string) => new Date(s + 'T12:00').toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base section="about">
-  <div class="water">
-    <div data-section-body="about"><About /></div>
-    <Onward id="about" />
-    <Oar />
-  </div>
-</Base>
+<Site title="Fionn Mowlds" about="Software engineer and rower, studying Immersive Software Engineering at the University of Limerick.">
+  <h1 class="sr">Fionn Mowlds</h1>
+  <FlyPast />
+  <section id="about" class="about">
+    <figure><img src="/evidence/shandon/ireland-junior-four.webp" width="1400" height="933" loading="lazy" alt="Fionn at stroke, nearest the camera, in the Ireland junior men’s four, in green Rowing Ireland kit" /></figure>
+    <div class="head"><h2>{c.about.title}</h2><p>{c.about.text}</p></div>
+    <table><caption class="sr">Experience</caption><tbody>{jobs.map(([role, org, when]) => <tr><th scope="row">{role}</th><td>{org}</td><td>{when}</td></tr>)}</tbody></table>
+    <div class="year"><p><b>{c.about.year}</b> <span data-day></span></p><div class="days" role="img" aria-label={c.about.year}>{github.days.map((d) => <i style={`--v:${(d.count / most).toFixed(4)}`} data-tip={`${d.count} on ${day(d.date)}`} class={d.count ? '' : 'none'}></i>)}</div></div>
+  </section>
+
+  <section id="contact" class="end on-dark">
+    <video src="/compare/sunrise.mp4" poster="/compare/sunrise.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div><h2>{c.contact.title}</h2><p>{c.contact.text}</p><div class="go"><a class="btn main" href={links.email}>Email me</a><a class="btn" href={links.linkedin}>LinkedIn</a><a class="btn" href={links.github}>GitHub</a><a class="btn" href={cv}>CV</a></div></div>
+  </section>
+</Site>

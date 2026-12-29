@@ -1,0 +1,17 @@
+---
+// The picture that stands for a project: on its card, at the top of its page, and at the end of the page before it.
+// Everything inside is sized from the picture's own box, so it can grow from a card to the full window.
+interface Props { slug: string; landed?: boolean }
+const { slug, landed } = Astro.props;
+---
+<div class:list={['face', `face-${slug}`, { landed }]} data-face={slug} aria-hidden="true">
+  {slug === 'rowvision' && <Fragment><canvas class="pic"></canvas><canvas class="joints"></canvas></Fragment>}
+  {slug === 'studyrightireland' && <video src="/site/sheets.mp4" poster="/site/sheets.webp" muted loop playsinline preload="auto"></video>}
+  {slug === 'rowcoach' && <Fragment><video src="/site/river.mp4" poster="/compare/overhead.webp" muted loop playsinline preload="auto"></video><div class="handset"><img src="/site/rowcoach-phone.webp" alt="" width="449" height="1000" /></div></Fragment>}
+  {slug === 'chimley' && <Fragment>
+    <div class="rota"><b>Saturday sorting</b><i>Dara</i><i>Niamh</i><i class="free"><span>Free place</span><span class="who">Aoife</span></i><i class="open">Free place</i></div>
+    <p class="msg wa"><b>WhatsApp</b>yeah grand, put me down for Saturday</p><p class="msg fb"><b>Messenger</b>Hi, it’s Aoife. I can do Sat sorting!</p><p class="msg wb"><b>Whiteboard</b>Aoife ✓</p>
+  </Fragment>}
+  {slug === 'hardware-inspector' && <video src="/site/laptop.mp4" poster="/site/laptop.webp" muted loop playsinline preload="auto"></video>}
+  {slug === 'kidscope' && <div class="handset light"><img src="/site/walk/ks-plain.webp" alt="" width="780" height="1738" /></div>}
+</div>

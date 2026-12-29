@@ -1,56 +1,25 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Fill from '../../components/Fill.astro';
-import Plaque from '../../components/Plaque.astro';
-import Gallery from '../../components/Gallery.astro';
-import Deck from '../../components/Deck.astro';
-import { projectThumb } from '../../data/sections';
-import { projectHome, sectionById } from '../../data/sections';
-
-export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
-}
-
-const { id, data, body } = Astro.props.project;
-const { Content } = await render(Astro.props.project);
-const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const at = all.findIndex((project) => project.id === id);
-const prev = all[(at - 1 + all.length) % all.length];
-const home = sectionById(projectHome[id] ?? 'developed');
-const next = all[(at + 1) % all.length];
+import Site from '../../site/Site.astro';
+import Face from '../../site/Face.astro';
+import StudyRight from '../../site/walk/StudyRight.astro';
+import RowCoach from '../../site/walk/RowCoach.astro';
+import Chimley from '../../site/walk/Chimley.astro';
+import Hardware from '../../site/walk/Hardware.astro';
+import Kidscope from '../../site/walk/Kidscope.astro';
+import subjects from '../../data/sheets.json';
+import Walk from '../../site/walk/Walk.astro';
+import RowVision from '../../site/walk/RowVision.astro';
+import { hasWalk } from '../../site/walk/chapters';
+import { projects, look } from '../../site/projects';
+export const getStaticPaths = () => projects.map((project, i) => ({ params: { slug: project.slug }, props: { project, next: projects[(i + 1) % projects.length] } }));
+const { project: p, next } = Astro.props;
 ---
-<Base title={data.title} description={`${data.title}, a project by Fionn Mowlds.`} section="projects">
-  <article class="page case">
-    <div class="case__grid">
-      <div class="case__text">
-        <a class="case__back" href="/projects">All projects</a>
-        <h1>{data.title}</h1>
-        <p class="case__summary"><Fill text={data.summary} /></p>
-        <div class="case__links">
-          {data.liveUrl && <Plaque label="Live site" href={data.liveUrl} />}
-          {data.repoUrl && <Plaque label="Source code" href={data.repoUrl} />}
-        </div>
-      </div>
-      {data.slidesUrl
-        ? <Deck class="case__deck" src={data.slidesUrl} title={data.title} poster={projectThumb[id]?.src} />
-        : <Gallery slug={id} title={data.title} />}
-    </div>
-    <dl class="case__facts">
-      <div><dt>My role</dt><dd><Fill text={data.role} /></dd></div>
-      <div><dt>Built with</dt><dd><Fill text={data.tech} /></dd></div>
-      <div class="case__highlight"><dt>Highlight</dt><dd><Fill text={data.highlight} /></dd></div>
-      <div><dt>Used as evidence in</dt><dd><a href={home.href}>{home.title}</a></dd></div>
-    </dl>
-    {body?.trim() && (
-      <section class="case__story" aria-label={`More about ${data.title}`}>
-        <Content />
-      </section>
-    )}
-    <nav class="case__more" aria-label="More projects">
-      <a href={`/projects/${prev.id}`} data-push="right" data-proj-prev><span>Previous</span>{prev.data.title}</a>
-      <a href={`/projects/${next.id}`} data-push="left" data-proj-next><span>Next</span>{next.data.title}</a>
-    </nav>
+<Site title={`${p.name} | Fionn Mowlds`} about={p.text} project={p.slug} icon={p.logo}>
+  <article style={look(p)}>
+    {hasWalk(p.slug) ? <Walk project={p}>{p.slug === 'rowvision' && <RowVision />}{p.slug === 'studyrightireland' && <StudyRight />}{p.slug === 'rowcoach' && <RowCoach />}{p.slug === 'chimley' && <Chimley />}{p.slug === 'hardware-inspector' && <Hardware />}{p.slug === 'kidscope' && <Kidscope />}<Fragment slot="b1">{p.slug === 'studyrightireland' && <fieldset class="pick"><legend>Sort another subject</legend>{subjects.map((s, i) => <label><input type="radio" name="subject" value={i} checked={s.name === 'Biology'} /><span>{s.name}</span></label>)}</fieldset>}</Fragment></Walk> : <Fragment>
+      <header class="top-pic"><Face slug={p.slug} landed /><h1 class="big rise"><span>{p.name}</span></h1></header>
+      <section class="about-it"><h2>{p.logo && <img src={p.logo} alt="" />}{p.line}</h2><div><p class="role">{p.role}</p><p>{p.text}</p>{p.note && <p>{p.note}</p>}{p.link && <p><a class="out" href={p.link[1]}>{p.link[0]}</a></p>}</div></section>
+    </Fragment>}
   </article>
-</Base>
+  <a class="next" href={`/projects/${next.slug}`} style={look(next)}><span>Next project</span><b>{next.logo && <img src={next.logo} alt="" />}{next.name}</b><div class="pic"><Face slug={next.slug} landed /></div></a>
+</Site>

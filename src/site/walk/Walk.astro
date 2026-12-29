@@ -1,0 +1,22 @@
+---
+// A project's walkthrough: one held screen, and a long scroll that moves it from chapter to chapter.
+import Face from '../Face.astro';
+import type { Project } from '../projects';
+import { chapters as all } from './chapters';
+import { PACE } from '../pace';
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const list = all[p.slug](p).map((c) => ({ ...c, len: c.len * PACE })), total = list.reduce((n, c) => n + c.len, 0); let n = 0;
+---
+<section class="walk" data-walk={p.slug} style={`height:${((total + 1) * 100).toFixed(0)}svh`}>
+  <div class="hold" style={`background:${list[0].tone[0]};color:${list[0].tone[1]}`}>
+    <slot />
+    <div class="cover"><Face slug={p.slug} landed /></div>
+    {p.logo && <img class="mark-big" src={p.logo} alt="" />}
+    <h1 class="big letters" aria-label={p.name}>{p.name.split(' ').map((w) => <span aria-hidden="true">{[...w].map((l) => <i style={`--n:${n++}`}>{l}</i>)}</span>)}</h1>
+    {list.map((c, i) => <div class="beat" id={`c-${c.name.toLowerCase()}`} data-len={c.len} data-from={c.from} data-side={c.side} data-bg={c.tone[0]} data-ink={c.tone[1]}>
+      {c.title && <Fragment><h2>{c.title.split(' ').map((w, k) => <Fragment><span class="w"><i style={`--n:${k}`}>{w}</i></span>{' '}</Fragment>)}</h2><div class="told">{c.text!.map((t) => <p>{t}</p>)}{c.link && p.link && <p class={i > 1 ? 'sign' : ''}>{i > 1 && p.logo && <img src={p.logo} alt="" />}<a class="out" href={p.link[1]}>{p.link[0]}</a></p>}{i > 0 && <slot name={`b${i}`} />}</div></Fragment>}
+    </div>)}
+    <nav class="rail" aria-label={`${p.name}, chapters`}>{list.map((c, i) => <button type="button" data-go={i}><span>{c.name}</span></button>)}</nav>
+  </div>
+</section>

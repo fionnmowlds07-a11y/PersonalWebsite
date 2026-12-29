@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+import '@fontsource-variable/bricolage-grotesque/index.css';
+import '@fontsource-variable/dm-sans/index.css';
+import '@fontsource-variable/lexend-mega/index.css';
+import '@fontsource-variable/lexend/index.css';
+import '@fontsource-variable/noto-sans-mono/index.css';
+import '@fontsource-variable/roboto/index.css';
+import '@fontsource-variable/archivo/standard.css';
+import '../compare/shell.css';
+import './site.css';
+import './flypast.css';
+import './walk/walk.css';
+import { ClientRouter } from 'astro:transitions';
+import cv from '../content/CV.pdf?url';
+interface Props { title: string; about: string; project?: string; /** the picture in the browser tab: the project's own, where it has one */ icon?: string }
+const { title, about, project, icon = '/favicon-fm.svg' } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en-IE" transition:animate="none">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{title}</title><link rel="icon" href={icon} /><meta name="description" content={about} />
+    <link rel="canonical" href={here} /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Fionn Mowlds" /><meta property="og:title" content={title} /><meta property="og:description" content={about} /><meta property="og:url" content={here} /><meta property="og:image" content={new URL('/og-river.jpg', Astro.site)} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Fionn Mowlds, over a rowing eight on a river" /><meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>(() => { const set = (d) => { try { if (localStorage.lights === 'down') d.documentElement.dataset.lights = 'down'; } catch {} }; set(document); document.addEventListener('astro:before-swap', (e) => set(e.newDocument)); })();</script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body data-project={project}>
+    <a class="skip" href={project ? '#main' : '#p-rowvision'}>{project ? 'Skip to the project' : 'Skip to my work'}</a>
+    <header class="bar">
+      <nav aria-label="Main">{project ? <a href="/" data-back>All projects</a> : <a href="#p-rowvision">Work</a>}<a href="/#about">About</a><a href={cv}>CV</a></nav>
+      <button type="button" class="lights" aria-pressed="false" aria-label="Turn the lights down"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></svg></button>
+    </header>
+    <main id="main"><slot /></main>
+    <script>import './site';</script>
+  </body>
+</html>

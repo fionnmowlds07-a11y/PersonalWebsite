@@ -1,0 +1,29 @@
+---
+// The river, then the six projects flying past. The window holds still for the whole of this section while scrolling drives it.
+import cv from '../content/CV.pdf?url';
+import { links } from '../compare/copy';
+import { projects, look } from './projects';
+import { CAROUSEL } from './pace';
+import Face from './Face.astro';
+---
+<section class="fly" id="work" aria-label="Projects" style={`--steps:${projects.length};--pace:${CAROUSEL}`}>
+  <div class="stage">
+    <canvas class="paint" aria-hidden="true"></canvas>
+    <div class="rooms">
+      {projects.map((p, i) => <article class="room" id={`p-${p.slug}`} data-room={i} style={look(p)}>
+        <div class="caption"><div><h2>{p.logo && <img src={p.logo} alt="" />}{p.name}</h2><p>{p.line}</p></div><a class="btn" href={`/projects/${p.slug}`} data-open={i}>Open {p.name}</a></div>
+      </article>)}
+    </div>
+    <div class="cards">
+      <div class="film" data-film>
+        <div class="hello" data-hello>
+          <canvas class="film-canvas" aria-hidden="true"></canvas>
+          <div class="say"><p>I'm a software engineer and a rower, studying Immersive Software Engineering at the University of Limerick. Available for residencies from summer 2027.</p>
+            <div class="go"><a class="btn main" href="#p-rowvision">See my work</a><a class="btn" href={cv}>CV</a><a class="btn" href={links.email}>Email me</a></div></div>
+        </div>
+      </div>
+      {projects.map((p, i) => <a class="card" href={`/projects/${p.slug}`} data-card={i} style={`--letters:${p.colour}`} tabindex="-1" aria-hidden="true"><Face slug={p.slug} /></a>)}
+    </div>
+    <ol class="where" aria-label="Jump to a project">{projects.map((p, i) => <li><a href={`#p-${p.slug}`} data-jump={i}>{p.name}</a></li>)}</ol>
+  </div>
+</section>
