@@ -34,3 +34,9 @@ canvas.pic, .face > canvas.pic { position: absolute; left: 0; top: 0; right: aut
 
 /* Leaving a project: the words go, and the picture stays to shrink back into its card */
 .big, .mark-big, .hold, .top-pic, article { transition: opacity 0.18s ease-out; } .leaving .big, .leaving .mark-big, .leaving .beat, .leaving .rail { opacity: 0 !important; transition: opacity 0.16s; } .leaving.deep article, .leaving.deep .next { opacity: 0; transition: opacity 0.18s; } .leaving.deep body { background: #070808; }
+
+/* Telling people to scroll */
+.cue { all: unset; box-sizing: border-box; position: fixed; left: 50%; z-index: 40; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px 0 19px; transform: translateX(-50%); border-radius: 999px; border: 1.5px solid var(--cue, rgb(243 245 243 / 0.7)); background: rgb(9 12 11 / 0.9); color: #f3f5f3; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; -webkit-tap-highlight-color: transparent; }
+.cue.on { opacity: 1; visibility: visible; transition: opacity 0.35s; } .opening .cue { display: none; } .cue svg { animation: nudge 1.6s ease-in-out infinite; } .cue.up svg { rotate: 180deg; } @keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
+.cuebar { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 39; background: rgb(255 255 255 / 0.12); pointer-events: none; opacity: 0; transition: opacity 0.3s; } .cuebar.on { opacity: 1; } .cuebar i { display: block; height: 100%; background: #f3f5f3; transform-origin: 0 50%; transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }

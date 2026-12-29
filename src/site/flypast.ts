@@ -3,7 +3,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects, ROOM } from './projects';
-import { GLIDE } from './pace';
+import { glide as lag } from './pace';
 import { wake, quiet, onFrame, redraw, type Face } from './faces';
 import { go, travel, trip, fetchEarly } from './open';
 import { stroke } from '../mockups/stroke';
@@ -75,7 +75,7 @@ const build = (root: HTMLElement) => {
   const resume = () => {
     const from = projects.findIndex((p) => p.slug === trip.from), deep = trip.deep; trip.from = ''; if (from >= 0) { faces[from].land(true); drawer.settle(projects[from].slug); }
     faces.forEach((f) => f.back()); state.open = -1; state.grow = 0; state.show = 1; bar = -2; const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) soon(); }); seen.observe(root); measure(); gsap.ticker.add(tick); const clipOn = onFrame(() => { if (Math.abs(state.r - 1) < 1 && inView) soon(); });
-    const glide = gsap.fromTo(state, { r: 0 }, { r: N + 0.25, ease: 'none', onUpdate: soon, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: GLIDE, onRefresh: () => { if (stage.clientWidth !== W || stage.clientHeight !== H) measure(); } } });
+    const glide = gsap.fromTo(state, { r: 0 }, { r: N + 0.25, ease: 'none', onUpdate: soon, scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: lag(), onRefresh: () => { if (stage.clientWidth !== W || stage.clientHeight !== H) measure(); } } });
     /* Coming back from a project: start on its card, still filling the window, and shrink it into place once the first pictures are out of the way */
     let begin = 0; if (from >= 0) {
       scrollTo({ top: spot(from), behavior: 'instant' }); ScrollTrigger.update(); glide.scrollTrigger!.getTween()?.progress(1); glide.progress((from + 1) / (N + 0.25)); state.open = from; state.grow = 1; state.show = deep ? 0 : 1; waiting = !drawer.ready(projects[from].slug, tall); render(); const since = performance.now(); let calm = 0, was = since;

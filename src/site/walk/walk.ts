@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ease, span } from '../view';
 import { quiet } from '../faces';
-import { GLIDE } from '../pace';
+import { glide as lag } from '../pace';
 gsap.registerPlugin(ScrollTrigger);
 export interface Stage { root: HTMLElement; el: HTMLElement; W: number; H: number; small: boolean; dpr: number; t: number; clock: number; dt: number; /** 0 to 1 just after the page opens */ enter: number; $: <E extends Element = HTMLElement>(s: string) => E; $$: <E extends Element = HTMLElement>(s: string) => E[]; on: (i: number, a?: number, b?: number, c?: number, d?: number) => number; stop: AbortSignal }
 export interface Scene { draw: (s: Stage) => void; size?: (s: Stage) => void; /** How the opening picture is left behind: where to dive in, how far, and until when */ dive?: { x: number; y: number; to: number; until?: number; fade?: number }; /** The scene carries the opening picture on by itself, and has hidden the cover */ own?: boolean; end?: () => void }
@@ -38,8 +38,8 @@ export const walk = (root: HTMLElement, make: Make) => {
   const frame = (now: number) => { if (!live || gone) return; requestAnimationFrame(frame); s.dt = Math.min(0.1, (now - before) / 1000); before = now; if (!quiet) s.clock += s.dt; if (scene && s.enter < 1) s.enter = Math.min(1, s.enter + s.dt / 0.9); paint(); };
   size(); Promise.resolve(make(s)).then((x) => { if (gone) { x.end?.(); return; } scene = x; scene.size?.(s); before = performance.now(); io.observe(el); if (quiet) paint(); });
   const io = new IntersectionObserver(([e]) => { const was = live; live = e.isIntersecting; if (live && !was) { before = performance.now(); requestAnimationFrame(frame); } }), ro = new ResizeObserver(size); ro.observe(el);
-  const glide = gsap.fromTo(state, { u: 0 }, { u: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: quiet ? true : GLIDE } });
-  const goTo = (i: number, smooth = true) => scrollTo({ top: root.offsetTop + (i ? (starts[i] + lens[i] * 0.5) * innerHeight : 0), behavior: smooth && !quiet ? 'smooth' : 'instant' });
+  const glide = gsap.fromTo(state, { u: 0 }, { u: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: quiet ? true : lag() } });
+  const goTo = (i: number, smooth = true) => scrollTo({ top: root.offsetTop + (i ? ((starts[i] + lens[i] * 0.5) / total) * (root.offsetHeight - innerHeight) : 0), behavior: smooth && !quiet ? 'smooth' : 'instant' });
   rail.forEach((r) => r.addEventListener('click', () => goTo(Number(r.dataset.go)), { signal: stop.signal }));
   // Tabbing to a link in a chapter that isn't showing brings that chapter in
   beats.forEach((b, i) => b.addEventListener('focusin', () => { if (Math.floor(s.t) !== i) goTo(i, false); }, { signal: stop.signal }));

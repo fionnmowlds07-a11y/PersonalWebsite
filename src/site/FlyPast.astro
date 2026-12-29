@@ -3,10 +3,10 @@
 import cv from '../content/CV.pdf?url';
 import { links } from '../compare/copy';
 import { projects, look } from './projects';
-import { CAROUSEL } from './pace';
+import { CAROUSEL, TOUCH_CAROUSEL } from './pace';
 import Face from './Face.astro';
 ---
-<section class="fly" id="work" aria-label="Projects" style={`--steps:${projects.length};--pace:${CAROUSEL}`}>
+<section class="fly" id="work" aria-label="Projects" style={`--steps:${projects.length};--slow:${CAROUSEL};--quick:${TOUCH_CAROUSEL}`}>
   <div class="stage">
     <canvas class="paint" aria-hidden="true"></canvas>
     <div class="rooms">

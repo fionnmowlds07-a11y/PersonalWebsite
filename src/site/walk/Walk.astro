@@ -3,12 +3,12 @@
 import Face from '../Face.astro';
 import type { Project } from '../projects';
 import { chapters as all } from './chapters';
-import { PACE } from '../pace';
+import { PACE, TOUCH } from '../pace';
 interface Props { project: Project }
 const { project: p } = Astro.props;
 const list = all[p.slug](p).map((c) => ({ ...c, len: c.len * PACE })), total = list.reduce((n, c) => n + c.len, 0); let n = 0;
 ---
-<section class="walk" data-walk={p.slug} style={`height:${((total + 1) * 100).toFixed(0)}svh`}>
+<section class="walk" data-walk={p.slug} style={`--long:${total.toFixed(2)};--quick:${((total * TOUCH) / PACE).toFixed(2)}`}>
   <div class="hold" style={`background:${list[0].tone[0]};color:${list[0].tone[1]}`}>
     <slot />
     <div class="cover"><Face slug={p.slug} landed /></div>

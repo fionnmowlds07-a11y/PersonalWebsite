@@ -2,6 +2,7 @@
 import { flypast } from './flypast';
 import { wake, quiet } from './faces';
 import { go, growBox, leave, trip } from './open';
+import { cue } from './cue';
 import type { Make } from './walk/walk';
 const scenes: Record<string, () => Promise<Make>> = { rowvision: () => import('./walk/rowvision').then((m) => m.rowvision), studyrightireland: () => import('./walk/studyright').then((m) => m.studyright), rowcoach: () => import('./walk/rowcoach').then((m) => m.rowcoach), chimley: () => import('./walk/chimley').then((m) => m.chimley), 'hardware-inspector': () => import('./walk/hardware').then((m) => m.hardware), kidscope: () => import('./walk/kidscope').then((m) => m.kidscope) };
 let ends: (() => void)[] = [];
@@ -16,6 +17,7 @@ const start = () => {
   document.querySelector<HTMLAnchorElement>('[data-back]')?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); leave('/'); }, on);
   const long = document.querySelector<HTMLElement>('[data-walk]'); if (long) { let gone = false; ends.push(() => { gone = true; }); Promise.all([import('./walk/walk'), scenes[long.dataset.walk!]()]).then(([w, make]) => { if (!gone) ends.push(w.walk(long, make)); }); }
   root.classList.toggle('still', quiet);
+  const told = long ?? (quiet ? null : document.querySelector<HTMLElement>('.fly')); if (told) ends.push(cue(told));
   document.querySelectorAll<HTMLVideoElement>('.end video').forEach((v) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !quiet) v.play().catch(() => {}); else v.pause(); }, { rootMargin: '30% 0px' }); io.observe(v); ends.push(() => io.disconnect()); });
   const days = document.querySelector('.days'); days?.addEventListener('pointerover', (e) => { const t = (e.target as HTMLElement).dataset.tip; if (t) document.querySelector('[data-day]')!.textContent = t; }, on);
 };
